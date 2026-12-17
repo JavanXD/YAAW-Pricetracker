@@ -50,7 +50,7 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - uses: actions/setup-java@d39982e883a68e66a6842968330398878be74ae1 # v5.1.0
+      - uses: actions/setup-java@f2beeb24e141e01a676f977032f5a29d81c9e27e # v5.1.0
         with:
           distribution: temurin
           java-version: '21'
@@ -64,7 +64,7 @@ jobs:
       - name: Assemble debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Upload debug APK
-        uses: actions/upload-artifact@f0d423ea63f1d19375fc2013872989845e7bd3b9 # v6.0.0
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: yaaw-debug-apk
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
@@ -86,7 +86,7 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - uses: actions/setup-java@d39982e883a68e66a6842968330398878be74ae1
+      - uses: actions/setup-java@f2beeb24e141e01a676f977032f5a29d81c9e27e # v5.1.0
         with:
           distribution: temurin
           java-version: '21'
@@ -141,7 +141,7 @@ jobs:
           echo "apk_path=$RUNNER_TEMP/YAAW-release.apk" >> "$GITHUB_OUTPUT"
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@4cf5f09c64c2d3fbb9e94c1c0baeff8181a174e4 # v2.5.0
+        uses: softprops/action-gh-release@a06a81a03ee405af7f2048a818ed3f03bbf83c7b # v2.5.0
         with:
           files: |
             ${{ steps.apk.outputs.apk_path }}

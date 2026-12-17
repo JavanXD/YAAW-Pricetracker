@@ -17,8 +17,11 @@ for wf in "$WF_DIR"/*.yml "$WF_DIR"/*.yaml; do
   if ! grep -A5 '^permissions:' "$wf" | grep -qE 'contents:\s*read'; then
     fail "$base must set permissions.contents: read"
   fi
-  if grep -qE 'contents:\s*write' "$wf" || grep -qE 'permissions:\s*write-all' "$wf"; then
-    fail "$base must not widen contents to write"
+  if grep -qE '^permissions:\s*write-all' "$wf"; then
+    fail "$base must not use permissions: write-all"
+  fi
+  if grep -A8 '^permissions:' "$wf" | grep -qE '^  contents:\s*write'; then
+    fail "$base top-level permissions must not use contents: write (use job-level permissions for releases)"
   fi
 
   while IFS= read -r line; do
