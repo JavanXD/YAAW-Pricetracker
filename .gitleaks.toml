@@ -10,6 +10,7 @@ paths = [
   '''core/secrets\.php\.example''',
   '''tests/''',
   '''phpunit\.xml''',
+  '''\.gitleaks\.baseline\.json''',
 ]
 regexTarget = "match"
 regexes = [
