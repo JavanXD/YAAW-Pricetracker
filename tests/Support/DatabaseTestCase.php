@@ -37,8 +37,25 @@ abstract class DatabaseTestCase extends TestCase
         if (self::$mysqli === null) {
             $this->markTestSkipped('No database');
         }
+        $this->clearPriceCache();
         $this->resetSchema();
         $this->seedFixtures();
+    }
+
+    protected function clearPriceCache(): void
+    {
+        if (!defined('YAAW_PRICE_CACHE_DIR')) {
+            return;
+        }
+        $dir = YAAW_PRICE_CACHE_DIR;
+        if (!is_dir($dir)) {
+            return;
+        }
+        foreach (glob($dir . '/*.json') ?: [] as $file) {
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
     }
 
     protected function resetSchema(): void

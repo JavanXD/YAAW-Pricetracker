@@ -26,8 +26,13 @@ if (!defined('YAAW_REFRESH_SECONDS')) {
     define('YAAW_REFRESH_SECONDS', 86400);
 }
 if (!defined('YAAW_PRICE_CACHE_DIR')) {
-    // Shared across subprocess control harness invocations (per-ASIN files, not per-PID).
-    define('YAAW_PRICE_CACHE_DIR', sys_get_temp_dir() . '/yaaw-phpunit-cache');
+    $sessionFile = sys_get_temp_dir() . '/yaaw-phpunit-cache-session-id';
+    if (!is_readable($sessionFile)) {
+        file_put_contents($sessionFile, bin2hex(random_bytes(8)));
+    }
+    $session = trim((string) file_get_contents($sessionFile));
+    // Shared across subprocess control harness invocations (same PHPUnit run).
+    define('YAAW_PRICE_CACHE_DIR', sys_get_temp_dir() . '/yaaw-phpunit-cache-' . $session);
 }
 
 require_once $root . '/vendor/autoload.php';
