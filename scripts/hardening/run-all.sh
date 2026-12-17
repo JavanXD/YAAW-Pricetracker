@@ -11,6 +11,8 @@ php scripts/hardening/verify-disable-functions.php
 php scripts/hardening/verify-user-ini.php
 php scripts/hardening/verify-php-outbound-tls.php
 php scripts/hardening/verify-admin-auth.php
+php scripts/hardening/verify-no-admin-query.php
+php tests/paapi5/run.php
 php scripts/hardening/verify-secrets-example.php
 php scripts/hardening/verify-php-snippet-posture.php
 

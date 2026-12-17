@@ -2,7 +2,7 @@
 
 /**
  * Admin authentication for cron-only endpoints (autoload, unittest).
- * Supports migration from ?admin= in query strings to X-Yaaw-Admin header.
+ * Credential is sent only via X-Yaaw-Admin header (never query strings).
  */
 
 function yaaw_admin_is_authenticated(): bool
@@ -12,17 +12,11 @@ function yaaw_admin_is_authenticated(): bool
     }
 
     $expected = (string) ADMIN_PASSWORD;
-
-    if (isset($_GET['admin']) && is_string($_GET['admin'])) {
-        if (hash_equals($expected, $_GET['admin'])) {
-            return true;
-        }
-    }
-
     $header = $_SERVER['HTTP_X_YAAW_ADMIN'] ?? '';
-    if (is_string($header) && $header !== '' && hash_equals($expected, $header)) {
-        return true;
+
+    if (!is_string($header) || $header === '') {
+        return false;
     }
 
-    return false;
+    return hash_equals($expected, $header);
 }

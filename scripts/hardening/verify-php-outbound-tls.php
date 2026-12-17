@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
-$path = $root . '/core/functions/getAmazonPrice.php';
+$path = $root . '/core/functions/paapi5/Client.php';
 $code = file_get_contents($path);
 if ($code === false) {
     fwrite(STDERR, "missing getAmazonPrice.php\n");

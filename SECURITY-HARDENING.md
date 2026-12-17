@@ -12,7 +12,9 @@ GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on ev
 | `verify-user-ini.php` | `core/.user.ini` hardened keys/values |
 | `verify-php-snippet-posture.php` | `php-production.ini.snippet` + `open_basedir.plesk.template` present |
 | `verify-php-outbound-tls.php` | Amazon cURL `SSL_VERIFYPEER` / `VERIFYHOST` |
-| `verify-admin-auth.php` | `yaaw_admin_is_authenticated()` query + `X-Yaaw-Admin` header |
+| `verify-admin-auth.php` | `X-Yaaw-Admin` header only (`hash_equals`) |
+| `verify-no-admin-query.php` | No `$_GET['admin']` / `?admin=` in app sources |
+| `tests/paapi5/run.php` | SigV4 key, parser, mocked GetItems / `getAmazonPrice()` |
 | `verify-secrets-example.php` | `secrets.php.example` defines + `.gitignore` blocks `core/secrets.php` |
 | `verify-htaccess.sh` | Root + `core/.htaccess` deny/index rules |
 | `verify-github-actions.sh` | Workflow `permissions.contents: read`; actions pinned to 40-char SHA |

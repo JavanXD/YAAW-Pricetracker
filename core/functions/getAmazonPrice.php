@@ -1,107 +1,58 @@
 <?php
 
-require_once ('../secrets.php');
-
-error_reporting(E_ALL & ~E_NOTICE);
-
-//  REQUIREMENTS - cURL and CLI
-if ( !function_exists('curl_setopt') OR !function_exists('curl_setopt')  ) {
-    echo 'Requires cURL and CLI installations.' ; exit ;
+if (!defined('ASSOCIATE_TAG')) {
+    require_once __DIR__ . '/../secrets.php';
 }
+require_once __DIR__ . '/paapi5/Client.php';
+require_once __DIR__ . '/paapi5/Parser.php';
 
-function getAmazonPrice($region, $asin) {
+/**
+ * Fetch product price/title for an Amazon ASIN.
+ *
+ * @param string $region Shop region code (e.g. "de", "com") as stored in Products.Region
+ * @param string $asin   10-character ASIN
+ * @return array{code: string, price: string, image: string, url: string, title: string}|false
+ */
+function getAmazonPrice(string $region, string $asin): array|false
+{
+    $asin = trim($asin);
+    if (strlen($asin) !== 10) {
+        error_log('YAAW getAmazonPrice: invalid ASIN length');
 
-	$xml = aws_signed_request($region, array(
-		"Operation" => "ItemLookup",
-		"ItemId" => $asin,
-		"IncludeReviewsSummary" => False,
-		"ResponseGroup" => "Medium,OfferSummary",
-	));
-
-	$item = $xml->Items->Item;
-	$title = htmlentities((string) $item->ItemAttributes->Title);
-	$url = htmlentities((string) $item->DetailPageURL);
-	$image = htmlentities((string) $item->MediumImage->URL);
-	$price = htmlentities((string) $item->OfferSummary->LowestNewPrice->Amount);
-	$code = htmlentities((string) $item->OfferSummary->LowestNewPrice->CurrencyCode);
-	$qty = htmlentities((string) $item->OfferSummary->TotalNew);
-
-	if ($qty !== "0") {
-		$response = array(
-			"code" => $code,
-			"price" => number_format((float) ($price / 100), 2, '.', ''),
-			"image" => $image,
-			"url" => $url,
-			"title" => $title
-		);
-	}
-
-	return $response;
-}
-
-function getPage($url) {
-
-	$curl = curl_init($url);
-	curl_setopt($curl, CURLOPT_FAILONERROR, true);
-	curl_setopt($curl, CURLOPT_FOLLOWLOCATION, true);
-	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-	// Verify Amazon TLS — required for outbound API integrity
-	curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
-	curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
-    curl_setopt($curl, CURLINFO_HEADER_OUT, true);
-	$html = curl_exec($curl);
-    $httpcode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    /*$information = curl_getinfo($curl);
-    echo "<pre>";
-    var_dump($information);
-    echo "</pre>";*/
-	curl_close($curl);
-
-	if($httpcode != "200") {
-        return false; // error in API request
+        return false;
     }
 
-    return $html;
+    $client = new YaawPaapi5Client();
+    $response = $client->getItems($region, [$asin]);
+    if ($response === false) {
+        return false;
+    }
 
+    if (isset($response['Errors']) && is_array($response['Errors']) && $response['Errors'] !== []) {
+        return false;
+    }
+
+    $items = $response['ItemsResult']['Items'] ?? null;
+    if (!is_array($items) || $items === []) {
+        return false;
+    }
+
+    $first = $items[0];
+    if (!is_array($first)) {
+        return false;
+    }
+
+    return yaaw_paapi5_item_to_product($first);
 }
 
-function aws_signed_request($region, $params) {
+/**
+ * Raw PA-API 5 GetItems payload (for debugging/scripts). Prefer getAmazonPrice() in app code.
+ *
+ * @return array<string, mixed>|false
+ */
+function getAmazonProductDetails(string $asin, string $shopRegion = 'de'): array|false
+{
+    $client = new YaawPaapi5Client();
 
-    $method = "GET";
-	$host = "ecs.amazonaws." . $region;
-	$host = "webservices.amazon." . $region;
-	$uri = "/onca/xml";
-
-	$params["Service"] = "AWSECommerceService";
-	$params["AssociateTag"] = ASSOCIATE_TAG;
-	$params["AWSAccessKeyId"] = AWS_PUBLIC_KEY;
-	$params["Timestamp"] = gmdate("Y-m-d\TH:i:s\Z");
-	$params["Version"] = "2011-08-01";
-
-	ksort($params);
-
-	$canonicalized_query = array();
-	foreach ($params as $param => $value) {
-		$param = str_replace("%7E", "~", rawurlencode($param));
-		$value = str_replace("%7E", "~", rawurlencode($value));
-		$canonicalized_query[] = $param . "=" . $value;
-	}
-
-	$canonicalized_query = implode("&", $canonicalized_query);
-
-	$string_to_sign = $method . "\n" . $host . "\n" . $uri . "\n" . $canonicalized_query;
-	$signature = base64_encode(hash_hmac("sha256", $string_to_sign, AWS_PRIVATE_KEY, True));
-	$signature = str_replace("%7E", "~", rawurlencode($signature));
-
-	$request = "http://" . $host . $uri . "?" . $canonicalized_query . "&Signature=" . $signature;
-	$response = getPage($request);
-    if($response == false){
-        return False;// error in API request
-    }
-	$pxml = @simplexml_load_string($response);
-	if ($pxml === False) {
-		return False;// no xml
-	} else {
-		return $pxml;
-	}
+    return $client->getItems($shopRegion, [$asin]);
 }
