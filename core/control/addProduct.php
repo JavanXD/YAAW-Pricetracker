@@ -1,9 +1,9 @@
 <?php
 
 require_once '../mysql.php';
+require_once '../functions/cors.php';
 
-header('Content-type:application/json;charset=utf-8');
-header('Access-Control-Allow-Origin: ' . CORS);
+yaaw_api_init_json();
 
 require_once '../functions/getAmazonASIN.php';
 require_once '../functions/getAmazonPrice.php';

@@ -26,6 +26,8 @@ define('DB_DATABASE', 'DB_DATABASE');
 
 // Application
 define('CORS', 'https://www.yaaw.de');
+// Comma-separated browser Origin values allowed for cross-origin API (GitHub Pages preview + future custom domain).
+define('CORS_ALLOWED_ORIGINS', 'https://www.yaaw.de,https://javanxd.github.io');
 define('WATCHER_URI', 'https://www.yaaw.de');
 
 // Cron/autoload secret — X-Yaaw-Admin header only (see hardening/cron/yaaw-autoload.sh). Rotate after removing ?admin= from old logs.

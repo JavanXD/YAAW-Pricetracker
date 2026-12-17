@@ -28,6 +28,7 @@ $required = [
     'DB_PASSWORD',
     'DB_DATABASE',
     'CORS',
+    'CORS_ALLOWED_ORIGINS',
     'WATCHER_URI',
     'ADMIN_PASSWORD',
 ];

@@ -1,48 +1,45 @@
 <?php
 
-require_once ('../mysql.php');
+require_once '../mysql.php';
+require_once '../functions/cors.php';
+require_once '../functions/requestEmail.php';
 
-header('Content-type:application/json;charset=utf-8');
-header('Access-Control-Allow-Origin: ' . CORS);
+yaaw_api_init_json();
 
-require_once ('../mysql.php');
+$body = yaaw_read_json_body();
+$productId = isset($body['ProductID']) ? (int) $body['ProductID'] : (isset($_REQUEST['ProductID']) ? (int) $_REQUEST['ProductID'] : 0);
 
-if (isset($_REQUEST['ProductID']))
-{
+if ($productId <= 0) {
+    echo json_encode(['error' => 'Wrong parameter.']);
+    exit;
+}
 
-    $ProductID = intval($_REQUEST['ProductID']);
+$sql = 'SELECT UNIX_TIMESTAMP(Prices.Time)*1000 AS "Time", Prices.Price
+        FROM Prices
+        WHERE ProductID = "' . $productId . '"
+        AND UNIX_TIMESTAMP(Prices.Time) > UNIX_TIMESTAMP()-365*24*60*60
+        ORDER BY Time DESC
+        LIMIT 0, 5000';
+$result = $mysqli->query($sql);
 
-    $sql = 'SELECT UNIX_TIMESTAMP(Prices.Time)*1000 AS "Time", Prices.Price
-            FROM Prices
-            WHERE ProductID = "'.$ProductID.'"
-            AND UNIX_TIMESTAMP(Prices.Time) > UNIX_TIMESTAMP()-365*24*60*60
-            ORDER BY Time DESC
-            LIMIT 0, 5000';
-    $result = $mysqli->query($sql);
-
-    // build rows
-    while($row = $result->fetch_assoc())
-    {
-        $v1["v"] = "Date(" . intval($row["Time"]) . ")";
-        $v2["v"] = floatval($row["Price"]);
+$rows = [];
+if ($result) {
+    while ($row = $result->fetch_assoc()) {
+        $data = [];
+        $v1['v'] = 'Date(' . intval($row['Time']) . ')';
+        $v2['v'] = floatval($row['Price']);
         $data[] = $v1;
         $data[] = $v2;
-        $rows[]["c"] = $data;
-        unset($data);
+        $rows[]['c'] = $data;
     }
-
-    // build cols
-    $col1["label"] = "Date";
-    $col1["type"] = "datetime";
-    $col2["label"] = "Preis";
-    $col2["type"] = "number";
-    $cols[] = $col1;
-    $cols[] = $col2;
-
-
-    // return json
-    $json["cols"] = $cols;
-    $json["rows"] = $rows;
-    echo json_encode( $json );
-
 }
+
+$col1['label'] = 'Date';
+$col1['type'] = 'datetime';
+$col2['label'] = 'Preis';
+$col2['type'] = 'number';
+$cols = [$col1, $col2];
+
+$json['cols'] = $cols;
+$json['rows'] = $rows;
+echo json_encode($json);

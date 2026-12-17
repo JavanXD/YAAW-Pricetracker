@@ -2,7 +2,17 @@
  * YAAW.de list page — AJAX via POST JSON (email never in URLs).
  */
 
-var path = 'core/control/';
+function yaawApiBase() {
+    var cfg = window.YAAW_CONFIG || {};
+    var base = cfg.API_BASE != null ? String(cfg.API_BASE) : '';
+    return base.replace(/\/$/, '');
+}
+
+function yaawControlPath() {
+    return yaawApiBase() === '' ? 'core/control/' : yaawApiBase() + '/core/control/';
+}
+
+var path = yaawControlPath();
 
 function isValidEmailAddress(emailAddress) {
     var pattern = /^([a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+(\.[a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+)*|"((([ \t]*\r\n)?[ \t]+)?([\x01-\x08\x0b\x0c\x0e-\x1f\x7f\x21\x23-\x5b\x5d-\x7e\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|\\[\x01-\x09\x0b\x0c\x0d-\x7f\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]))*(([ \t]*\r\n)?[ \t]+)?")@(([a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.)+([a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.?$/i;
@@ -243,8 +253,10 @@ function processPendingHashActions() {
 function loadChart(ProductID, TrackID) {
     var jsonData = $.ajax({
         url: path + 'getProductPrices.php',
-        data: { ProductID: ProductID },
+        method: 'POST',
+        contentType: 'application/json; charset=utf-8',
         dataType: 'json',
+        data: JSON.stringify({ ProductID: ProductID }),
         async: false
     }).responseText;
 

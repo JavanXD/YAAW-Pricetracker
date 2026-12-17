@@ -24,5 +24,9 @@
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/preferences": "^9.0.2"
+  },
+  "overrides": {
+    "glob": "14.0.6",
+    "minimatch": "11.0.13"
   }
 }

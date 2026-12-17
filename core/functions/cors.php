@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Strict CORS for JSON API endpoints (no credentials; allow-list only).
+ */
+
+/** @return list<string> */
+function yaaw_cors_allowed_origins(): array
+{
+    static $cached = null;
+    if ($cached !== null) {
+        return $cached;
+    }
+
+    $raw = yaaw_config('CORS_ALLOWED_ORIGINS', '');
+    if ($raw === null || trim($raw) === '') {
+        $primary = defined('CORS') ? CORS : 'https://www.yaaw.de';
+        $raw = $primary . ',https://javanxd.github.io';
+    }
+
+    $parts = preg_split('/\s*,\s*/', trim($raw)) ?: [];
+    $cached = array_values(array_unique(array_filter($parts, static fn (string $o): bool => $o !== '')));
+
+    return $cached;
+}
+
+function yaaw_cors_resolve_allow_origin(?string $origin, array $allowed): ?string
+{
+    if ($origin === null || $origin === '') {
+        return null;
+    }
+
+    return in_array($origin, $allowed, true) ? $origin : null;
+}
+
+function yaaw_cors_send_headers(): void
+{
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? null;
+    $allowed = yaaw_cors_allowed_origins();
+    $reflect = yaaw_cors_resolve_allow_origin(is_string($origin) ? $origin : null, $allowed);
+
+    if ($reflect !== null) {
+        header('Access-Control-Allow-Origin: ' . $reflect);
+        header('Vary: Origin');
+    }
+
+    header('Access-Control-Allow-Methods: POST, OPTIONS');
+    header('Access-Control-Allow-Headers: Content-Type, X-Yaaw-Email');
+    header('Access-Control-Max-Age: 86400');
+}
+
+function yaaw_cors_handle_preflight(): void
+{
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+        yaaw_cors_send_headers();
+        http_response_code(204);
+        exit;
+    }
+}
+
+function yaaw_api_init_json(): void
+{
+    yaaw_cors_handle_preflight();
+    yaaw_cors_send_headers();
+    header('Content-Type: application/json; charset=utf-8');
+}

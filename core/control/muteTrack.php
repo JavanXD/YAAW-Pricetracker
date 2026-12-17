@@ -6,12 +6,16 @@ require_once '../functions/requestEmail.php';
 $body = yaaw_read_json_body();
 $emailRaw = yaaw_request_email();
 $trackId = isset($body['TrackID']) ? (int) $body['TrackID'] : (isset($_REQUEST['TrackID']) ? (int) $_REQUEST['TrackID'] : 0);
+require_once '../functions/cors.php';
+
+yaaw_cors_handle_preflight();
+yaaw_cors_send_headers();
+
 $wantsJson = !isset($_REQUEST['directAccess']);
 
 if ($wantsJson) {
-    header('Content-type:application/json;charset=utf-8');
+    header('Content-Type: application/json; charset=utf-8');
 }
-header('Access-Control-Allow-Origin: ' . CORS);
 
 if ($emailRaw !== null && $trackId > 0) {
     $email = $mysqli->real_escape_string($emailRaw);

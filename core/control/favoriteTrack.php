@@ -3,8 +3,9 @@
 require_once '../mysql.php';
 require_once '../functions/requestEmail.php';
 
-header('Content-type:application/json;charset=utf-8');
-header('Access-Control-Allow-Origin: ' . CORS);
+require_once '../functions/cors.php';
+
+yaaw_api_init_json();
 
 $body = yaaw_read_json_body();
 $emailRaw = yaaw_request_email();

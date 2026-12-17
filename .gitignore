@@ -17,6 +17,7 @@ vendor/
 .phpunit.cache/
 test-results/
 playwright-report/
+dist/
 app/node_modules/
 app/android/.gradle/
 app/android/app/build/
