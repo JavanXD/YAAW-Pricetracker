@@ -36,10 +36,26 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
       });
       return;
     }
+    if (url.includes('suggestProductPrice.php')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': 'https://javanxd.github.io' },
+        body: JSON.stringify({
+          ok: true,
+          current_price: '12.00',
+          currency: 'EUR',
+          suggested_alarm: '10.80',
+          cached: false,
+        }),
+      });
+      return;
+    }
     if (url.includes('getProductList.php')) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': 'https://javanxd.github.io' },
         body: JSON.stringify(list),
       });
       return;
@@ -57,6 +73,7 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': 'https://javanxd.github.io' },
         body: JSON.stringify({ title: 'Pages Saved', price: '12.00' }),
       });
     }
@@ -71,7 +88,8 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
   expect(apiBase).toBe(API_HOST);
 
   await page.fill('#product_url', SAMPLE_URL);
-  await page.fill('input[name="price"]', '9.99');
+  await expect(page.locator('#yaaw-price-hint')).toBeVisible({ timeout: 10_000 });
+  await page.fill('#yaaw-alarm-price', '9.99');
   await page.locator('form button[type="submit"]').click();
 
   expect(addUrl).toContain(`${API_HOST}/core/control/addProduct.php`);
