@@ -1,0 +1,156 @@
+name: YAAW Android App
+
+on:
+  push:
+    branches: [master]
+    tags: ['app-v*']
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-android.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'app/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.2
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint (TypeScript)
+        run: npm run lint
+      - name: Build PWA bundle
+        run: npm run build
+
+  android-artifact:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: web
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@d39982e883a68e66a6842968330398878be74ae1 # v5.1.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+      - name: Install dependencies and sync Capacitor
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+      - name: Assemble debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Upload debug APK
+        uses: actions/upload-artifact@f0d423ea63f1d19375fc2013872989845e7bd3b9 # v6.0.0
+        with:
+          name: yaaw-debug-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+  android-release:
+    if: startsWith(github.ref, 'refs/tags/app-v') || github.event_name == 'workflow_dispatch'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@d39982e883a68e66a6842968330398878be74ae1
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+      - name: Install dependencies and sync Capacitor
+        run: |
+          npm ci
+          npm run build
+          npx cap sync android
+      - name: Prepare signing keystore
+        id: signing
+        env:
+          YAAW_ANDROID_KEYSTORE_BASE64: ${{ secrets.YAAW_ANDROID_KEYSTORE_BASE64 }}
+          YAAW_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.YAAW_ANDROID_KEYSTORE_PASSWORD }}
+          YAAW_ANDROID_KEY_ALIAS: ${{ secrets.YAAW_ANDROID_KEY_ALIAS }}
+          YAAW_ANDROID_KEY_PASSWORD: ${{ secrets.YAAW_ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$YAAW_ANDROID_KEYSTORE_BASE64" ] && [ -n "$YAAW_ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$YAAW_ANDROID_KEY_ALIAS" ] && [ -n "$YAAW_ANDROID_KEY_PASSWORD" ]; then
+            echo "$YAAW_ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/yaaw-release.keystore"
+            echo "YAAW_KEYSTORE_PATH=$RUNNER_TEMP/yaaw-release.keystore" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Release signing: release keystore from GitHub Actions secrets."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::YAAW Android signing secrets missing — APK will be debug-signed."
+          fi
+      - name: Assemble release APK
+        env:
+          YAAW_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.YAAW_ANDROID_KEYSTORE_PASSWORD }}
+          YAAW_ANDROID_KEY_ALIAS: ${{ secrets.YAAW_ANDROID_KEY_ALIAS }}
+          YAAW_ANDROID_KEY_PASSWORD: ${{ secrets.YAAW_ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android && chmod +x gradlew
+          if [ -n "$YAAW_KEYSTORE_PATH" ]; then
+            ./gradlew assembleRelease --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+      - name: Collect APK and checksum
+        id: apk
+        run: |
+          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then
+            APK=android/app/build/outputs/apk/release/app-release.apk
+          elif [ -f android/app/build/outputs/apk/release/app-release-unsigned.apk ]; then
+            APK=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          else
+            APK=android/app/build/outputs/apk/debug/app-debug.apk
+          fi
+          cp "$APK" "$RUNNER_TEMP/YAAW-release.apk"
+          sha256sum "$RUNNER_TEMP/YAAW-release.apk" | tee "$RUNNER_TEMP/YAAW-release.apk.sha256"
+          echo "apk_path=$RUNNER_TEMP/YAAW-release.apk" >> "$GITHUB_OUTPUT"
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@4cf5f09c64c2d3fbb9e94c1c0baeff8181a174e4 # v2.5.0
+        with:
+          files: |
+            ${{ steps.apk.outputs.apk_path }}
+            ${{ runner.temp }}/YAAW-release.apk.sha256
+          body: |
+            ## YAAW.de Android ${{ github.ref_name }}
+
+            ${{ steps.signing.outputs.signed == 'true' && 'Signed with the release keystore from repository secrets.' || '**Warning:** Signing secrets were not configured. This APK is debug-signed — install for testing only, or add `YAAW_ANDROID_KEYSTORE_*` secrets and rebuild.' }}
+
+            Installation (APK sideload): Einstellungen → Apps → Spezialzugriff → **Installation unbekannter Apps** erlauben, dann die APK öffnen.
+
+            [Website](https://www.yaaw.de) · [Quellcode](https://github.com/${{ github.repository }}/tree/master/app)

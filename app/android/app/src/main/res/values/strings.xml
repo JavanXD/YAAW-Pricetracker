@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">YAAW.de</string>
+    <string name="title_activity_main">YAAW.de</string>
+    <string name="package_name">de.javan.yaaw</string>
+    <string name="custom_url_scheme">de.javan.yaaw</string>
+</resources>

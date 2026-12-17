@@ -29,5 +29,6 @@
       "platform": "play",
       "id": "de.javan.yaaw"
     }
-  ]
+  ],
+  "prefer_related_applications": false
 }

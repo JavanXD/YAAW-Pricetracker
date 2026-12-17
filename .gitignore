@@ -11,6 +11,11 @@ core/secrets.php
 node_modules/
 vendor/
 .phpunit.cache/
+app/node_modules/
+app/android/.gradle/
+app/android/app/build/
+app/android/build/
+app/android/local.properties
 
 # Apify price cache (set YAAW_PRICE_CACHE_DIR on server for a path outside httpdocs)
 data/
