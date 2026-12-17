@@ -46,6 +46,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
             'priceAlarm' => 10,
         ]);
         $json = json_decode($res['body'], true);
+        self::assertIsArray($json);
         self::assertSame('invalid_input', $json['code']);
     }
 
@@ -57,6 +58,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
             'priceAlarm' => 10,
         ]);
         $json = json_decode($res['body'], true);
+        self::assertIsArray($json);
         self::assertSame('invalid_asin', $json['code']);
     }
 
@@ -144,6 +146,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
             'priceAlarm' => -5,
         ]);
         $json = json_decode($res['body'], true);
+        self::assertIsArray($json);
         self::assertSame('invalid_input', $json['code']);
     }
 

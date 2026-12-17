@@ -18,6 +18,7 @@ $root = dirname(__DIR__, 2);
 require_once $root . '/tests/bootstrap.php';
 require_once $root . '/core/functions/requestEmail.php';
 putenv('YAAW_TEST=1');
+$GLOBALS['YAAW_TEST_HEADERS'] = [];
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 $_SERVER = json_decode($argv[2], true, 512, JSON_THROW_ON_ERROR);
@@ -54,6 +55,23 @@ if (getenv('YAAW_TEST_APIFY') === 'success') {
     };
 }
 
+$emitPayload = static function (string $responseBody) use ($root): void {
+    if ($GLOBALS['YAAW_RUN_CONTROL_EMITTED'] ?? false) {
+        return;
+    }
+    $GLOBALS['YAAW_RUN_CONTROL_EMITTED'] = true;
+    $code = http_response_code();
+    if ($code === false || $code === 0) {
+        $code = 200;
+    }
+    $payload = [
+        'headers' => $GLOBALS['YAAW_TEST_HEADERS'] ?? [],
+        'body' => $responseBody,
+        'http_code' => $code,
+    ];
+    echo json_encode($payload, JSON_THROW_ON_ERROR);
+};
+
 $script = $argv[1];
 $path = $root . '/core/control/' . basename($script);
 if (!is_file($path)) {
@@ -64,21 +82,27 @@ if (!is_file($path)) {
 chdir(dirname($path));
 
 ob_start();
-$exitCode = 0;
+register_shutdown_function(static function () use ($emitPayload): void {
+    if ($GLOBALS['YAAW_RUN_CONTROL_EMITTED'] ?? false) {
+        return;
+    }
+    $responseBody = '';
+    while (ob_get_level() > 0) {
+        $responseBody .= (string) ob_get_contents();
+        ob_end_clean();
+    }
+    $emitPayload($responseBody);
+});
+
 try {
     require $path;
 } catch (Throwable $e) {
-    ob_end_clean();
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
     fwrite(STDERR, $e->getMessage());
     exit(1);
 }
-$responseBody = ob_get_clean();
 
-require_once $root . '/core/functions/cors.php';
-$headers = getenv('YAAW_TEST') === '1' ? yaaw_cors_test_headers() : headers_list();
-$payload = [
-    'headers' => $headers,
-    'body' => $responseBody,
-    'http_code' => http_response_code() ?: 200,
-];
-echo json_encode($payload, JSON_THROW_ON_ERROR);
+$responseBody = ob_get_clean();
+$emitPayload($responseBody);

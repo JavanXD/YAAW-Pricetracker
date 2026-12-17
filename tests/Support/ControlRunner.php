@@ -44,10 +44,22 @@ final class ControlRunner
             throw new \RuntimeException('Control runner failed: ' . $stderr);
         }
 
-        /** @var array{headers: list<string>, body: string, http_code: int} $decoded */
-        $decoded = json_decode($stdout, true, 512, JSON_THROW_ON_ERROR);
+        $stdout = trim($stdout);
+        if ($stdout === '') {
+            throw new \RuntimeException('Control runner returned empty stdout');
+        }
 
-        return $decoded;
+        /** @var array{headers?: list<string>, body?: string, http_code?: int} $decoded */
+        $decoded = json_decode($stdout, true, 512, JSON_THROW_ON_ERROR);
+        if (!array_key_exists('body', $decoded) || !array_key_exists('headers', $decoded)) {
+            throw new \RuntimeException('Control runner returned invalid payload: ' . $stdout);
+        }
+
+        return [
+            'headers' => $decoded['headers'],
+            'body' => (string) $decoded['body'],
+            'http_code' => (int) ($decoded['http_code'] ?? 200),
+        ];
     }
 
     /** @param list<string> $headers */

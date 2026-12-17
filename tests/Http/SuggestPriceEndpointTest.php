@@ -48,6 +48,7 @@ final class SuggestPriceEndpointTest extends DatabaseTestCase
             'CONTENT_TYPE' => 'application/json',
         ], []);
         $json = json_decode($res['body'], true);
+        self::assertIsArray($json);
         self::assertFalse($json['ok']);
         self::assertSame('invalid_input', $json['code']);
     }

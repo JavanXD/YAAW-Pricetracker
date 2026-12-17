@@ -75,12 +75,26 @@ function yaaw_cors_handle_preflight(): bool
     exit;
 }
 
+/** @return list<string> */
+function yaaw_cors_test_headers(): array
+{
+    return $GLOBALS['YAAW_TEST_HEADERS'] ?? [];
+}
+
 function yaaw_api_init_json(): void
 {
     if (yaaw_cors_handle_preflight()) {
         return;
     }
     yaaw_cors_send_headers();
+    if (PHP_SAPI === 'cli' && getenv('YAAW_TEST') === '1') {
+        $GLOBALS['YAAW_TEST_HEADERS'] = array_merge(
+            $GLOBALS['YAAW_TEST_HEADERS'] ?? [],
+            ['Content-Type: application/json; charset=utf-8']
+        );
+
+        return;
+    }
     header('Content-Type: application/json; charset=utf-8');
 }
 
