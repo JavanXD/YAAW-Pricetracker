@@ -95,4 +95,58 @@ final class AddProductTest extends DatabaseTestCase
         $prices = $this->db()->query("SELECT Price FROM Prices WHERE ProductID=$pid ORDER BY PriceID DESC LIMIT 1")->fetch_assoc();
         self::assertSame('29.99', $prices['Price']);
     }
+
+    public function test_failed_fetch_does_not_overwrite_existing_product_metadata(): void
+    {
+        $GLOBALS['YAAW_APIFY_HTTP_HANDLER'] = static function (): array {
+            return ['body' => '', 'http_code' => 503, 'curl_error' => null];
+        };
+
+        $asin = 'B005ZAJTZ2';
+        $db = $this->db();
+        self::assertTrue((bool) $db->query(
+            "INSERT INTO Products (ASIN, Region, ProductCode, ProductTitle, ProductUrl, ProductImage, LastUpdate)
+             VALUES ('$asin', 'de', 'EUR', 'Real Title', 'https://www.amazon.de/dp/$asin', 'https://example.com/real.jpg', 1700000000)"
+        ));
+
+        $fetched = getAmazonPrice('de', $asin);
+        self::assertFalse($fetched);
+
+        $outcome = yaaw_track_product($db, 2, 'de', $asin, 0.0, $fetched);
+        self::assertTrue($outcome['ok']);
+        self::assertTrue($outcome['price_pending']);
+
+        $row = $db->query("SELECT ProductTitle, ProductUrl, ProductImage, ProductCode, LastUpdate FROM Products WHERE ASIN='$asin' LIMIT 1")->fetch_assoc();
+        self::assertSame('Real Title', $row['ProductTitle']);
+        self::assertSame("https://www.amazon.de/dp/$asin", $row['ProductUrl']);
+        self::assertSame('https://example.com/real.jpg', $row['ProductImage']);
+        self::assertSame('EUR', $row['ProductCode']);
+        self::assertSame('1700000000', (string) $row['LastUpdate']);
+    }
+
+    public function test_successful_fetch_without_image_keeps_existing_image(): void
+    {
+        $asin = 'B07FCMBLV6';
+        $db = $this->db();
+        self::assertTrue((bool) $db->query(
+            "INSERT INTO Products (ASIN, Region, ProductCode, ProductTitle, ProductUrl, ProductImage, LastUpdate)
+             VALUES ('$asin', 'de', 'EUR', 'Old Title', 'https://www.amazon.de/dp/$asin', 'https://example.com/old.jpg', 1700000000)"
+        ));
+
+        $fetched = [
+            'code' => 'EUR',
+            'price' => '36.98',
+            'image' => '',
+            'url' => "https://www.amazon.de/dp/$asin",
+            'title' => 'New Title',
+        ];
+        $outcome = yaaw_track_product($db, 3, 'de', $asin, 30.0, $fetched);
+        self::assertTrue($outcome['ok']);
+        self::assertFalse($outcome['price_pending']);
+
+        $row = $db->query("SELECT ProductTitle, ProductImage, LastUpdate FROM Products WHERE ASIN='$asin' LIMIT 1")->fetch_assoc();
+        self::assertSame('New Title', $row['ProductTitle']);
+        self::assertSame('https://example.com/old.jpg', $row['ProductImage']);
+        self::assertGreaterThan(1700000000, (int) $row['LastUpdate']);
+    }
 }

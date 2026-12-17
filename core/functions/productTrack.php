@@ -67,13 +67,15 @@ function yaaw_track_product(
     $codeEsc = $mysqli->real_escape_string($product['code']);
 
     $lastUpdate = $pricePending ? '0' : (string) time();
+    // Existing products keep their title/URL/image/currency unless this fetch succeeded (LastUpdate > 0):
+    // a pending stub ("Preis wird ermittelt…") must never overwrite another user's product data.
     $sql = "INSERT INTO Products (ASIN, Region, ProductCode, ProductTitle, ProductUrl, ProductImage, LastUpdate)
             VALUES ('$asinEsc', '$regionEsc', '$codeEsc', '$titleEsc', '$urlEsc', '$imageEsc', $lastUpdate)
             ON DUPLICATE KEY UPDATE ProductID=LAST_INSERT_ID(`ProductID`),
-              ProductCode=VALUES(ProductCode),
-              ProductTitle=IF(VALUES(ProductTitle) != '', VALUES(ProductTitle), ProductTitle),
-              ProductUrl=IF(VALUES(ProductUrl) != '', VALUES(ProductUrl), ProductUrl),
-              ProductImage=VALUES(ProductImage),
+              ProductCode=IF(VALUES(LastUpdate) > 0, VALUES(ProductCode), ProductCode),
+              ProductTitle=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductTitle) != '', VALUES(ProductTitle), ProductTitle),
+              ProductUrl=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductUrl) != '', VALUES(ProductUrl), ProductUrl),
+              ProductImage=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductImage) != '', VALUES(ProductImage), ProductImage),
               LastUpdate=IF(VALUES(LastUpdate) > 0, VALUES(LastUpdate), Products.LastUpdate)";
     if (!$mysqli->query($sql)) {
         error_log('YAAW track_product: failed to upsert product ' . $mysqli->error);
