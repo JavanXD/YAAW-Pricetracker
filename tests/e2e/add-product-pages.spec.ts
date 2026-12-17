@@ -23,13 +23,19 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
   const list: unknown[] = [];
   let addUrl = '';
 
-  await page.route(`${API_HOST}/core/control/**`, async (route) => {
+  const cors = { 'Access-Control-Allow-Origin': '*' };
+
+  await page.route('**/core/control/**', async (route) => {
     const url = route.request().url();
+    if (!url.includes('www.yaaw.de')) {
+      await route.continue();
+      return;
+    }
     if (route.request().method() === 'OPTIONS') {
       await route.fulfill({
         status: 204,
         headers: {
-          'Access-Control-Allow-Origin': 'https://javanxd.github.io',
+          ...cors,
           'Access-Control-Allow-Methods': 'POST, OPTIONS',
         },
         body: '',
@@ -40,7 +46,7 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        headers: { 'Access-Control-Allow-Origin': 'https://javanxd.github.io' },
+        headers: cors,
         body: JSON.stringify({
           ok: true,
           current_price: '12.00',
@@ -55,7 +61,7 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        headers: { 'Access-Control-Allow-Origin': 'https://javanxd.github.io' },
+        headers: cors,
         body: JSON.stringify(list),
       });
       return;
@@ -73,10 +79,12 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
-        headers: { 'Access-Control-Allow-Origin': 'https://javanxd.github.io' },
+        headers: cors,
         body: JSON.stringify({ title: 'Pages Saved', price: '12.00' }),
       });
+      return;
     }
+    await route.abort();
   });
 
   await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
