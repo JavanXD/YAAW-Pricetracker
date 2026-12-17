@@ -26,7 +26,8 @@ if (!defined('YAAW_REFRESH_SECONDS')) {
     define('YAAW_REFRESH_SECONDS', 86400);
 }
 if (!defined('YAAW_PRICE_CACHE_DIR')) {
-    define('YAAW_PRICE_CACHE_DIR', sys_get_temp_dir() . '/yaaw-phpunit-cache-' . getmypid());
+    // Shared across subprocess control harness invocations (per-ASIN files, not per-PID).
+    define('YAAW_PRICE_CACHE_DIR', sys_get_temp_dir() . '/yaaw-phpunit-cache');
 }
 
 require_once $root . '/vendor/autoload.php';
