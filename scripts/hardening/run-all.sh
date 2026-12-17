@@ -25,6 +25,7 @@ php scripts/hardening/verify-php-snippet-posture.php
 
 bash scripts/hardening/verify-htaccess.sh
 bash scripts/hardening/verify-github-actions.sh
+bash scripts/hardening/verify-bootstrap5-markup.sh
 bash scripts/hardening/verify-dependabot.sh
 bash scripts/hardening/verify-no-preview-hosts.sh
 bash scripts/hardening/verify-robots-policy.sh

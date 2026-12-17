@@ -37,31 +37,37 @@
         ga('set', 'anonymizeIp', true);
         ga('send', 'pageview');
     </script>
-    <nav class="navbar navbar-light bg-faded">
+    <nav class="navbar navbar-light bg-light">
         <a class="navbar-brand" href="javascript:location.reload()">
             <img src="assets/img/logo.svg" width="30" height="30" class="d-inline-block align-top" alt="">
             Yet Another Amazon Watcher
         </a>
     </nav>
     <div class="container-fluid">
-        <div class="row">
-            <div class="col-12 col-sm-12 col-md-11 col-lg-9 col-xl-8 jumbotron app">
-                <div class="row container fill-height">
+        <div class="row justify-content-center g-0">
+            <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
+                <div class="row fill-height g-3">
                     <div class="col-12">
                         <h1 class="display-4">Price-Tracker for Amazon</h1>
                         <p class="lead">YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert.</p>
-                        <hr class="my-12">
-                        <div class="row">
-                            <p class="alert alert-info"><strong><i class="fa fa-info-circle" aria-hidden="true"></i></strong> Um deine persönliche Produktliste anzulegen, trage deine E-Mail-Adresse unten ein.</p>
+                        <hr class="my-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <p class="alert alert-info mb-0"><strong><i class="fa fa-info-circle" aria-hidden="true"></i></strong> Um deine persönliche Produktliste anzulegen, trage deine E-Mail-Adresse unten ein.</p>
+                            </div>
                         </div>
-                        <div class="row">
-                            <form action="list.html" method="post" autocomplete="on" class="input-group input-group-lg" onsubmit="return listProducts(this)">
-                                <span class="input-group-text"><i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i></span>
-                                <input id="email" name="email" type="email" placeholder="Deine E-Mail-Adresse" class="form-control text-truncate"/>
-                                <button type="submit" class="btn btn-outline-warning">Anmelden</button>
-                            </form>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <form action="list.html" method="post" autocomplete="on" onsubmit="return listProducts(this)">
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text"><i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i></span>
+                                        <input id="email" name="email" type="email" placeholder="Deine E-Mail-Adresse" class="form-control text-truncate"/>
+                                        <button type="submit" class="btn btn-outline-warning">Anmelden</button>
+                                    </div>
+                                </form>
+                            </div>
                         </div>
-                        <div class="row">
+                        <div class="row g-3">
                             <div class="col-12 text-center">
                                 <br >
                                 <p class="lead">Teile YAAW.de mit deinen Freunden!</p>
@@ -79,15 +85,15 @@
                                 </a>
                             </div>
                             <div class="col-12">
-                                <hr class="my-12">
+                                <hr class="my-4">
                                 <h2 class="h4">App</h2>
-                                <p class="alert alert-secondary text-left">
+                                <p class="alert alert-secondary text-start">
                                     <strong>Android:</strong>
                                     <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" rel="noopener noreferrer" target="_blank">APK von GitHub Releases</a>
                                     herunterladen (oder <a href="download.html">Download-Weiterleitung</a>).
                                     Für die Installation musst du unter Android ggf. <em>Installation aus unbekannten Quellen</em> für deinen Browser bzw. Dateimanager erlauben.
                                 </p>
-                                <p class="alert alert-secondary text-left">
+                                <p class="alert alert-secondary text-start">
                                     <strong>Im Browser installieren:</strong> Auf dem Handy kannst du YAAW auch als Web-App zum Startbildschirm hinzufügen (PWA über <code>manifest.json</code>).
                                 </p>
                             </div>
@@ -99,7 +105,7 @@
     </div>
     <footer class="footer">
         <div class="container">
-            <p class="text-muted text-truncate text-right"><strong>&copy; <a href="https://www.yaaw.de/" class="text-uppercase text-warning" target="_blank">YAAW.de</a></strong> | <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" class="text-white" rel="noopener noreferrer" target="_blank">Android-App (APK)</a> | <a href="impressum.html" class="text-white">Impressum & Datenschutz</a> | <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="text-uppercase text-white" rel="noopener noreferrer" target="_blank"><i class="fa fa-github fa-2x" aria-hidden="true"></i></a> </p>
+            <p class="text-muted text-end mb-0 small"><strong>&copy; <a href="https://www.yaaw.de/" class="text-uppercase text-warning" target="_blank">YAAW.de</a></strong> | <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" class="text-white" rel="noopener noreferrer" target="_blank">Android-App (APK)</a> | <a href="impressum.html" class="text-white">Impressum & Datenschutz</a> | <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="text-uppercase text-white" rel="noopener noreferrer" target="_blank"><i class="fa fa-github fa-2x" aria-hidden="true"></i></a> </p>
         </div>
     </footer>
         <script type="text/javascript" src="assets/js/config.js"></script>

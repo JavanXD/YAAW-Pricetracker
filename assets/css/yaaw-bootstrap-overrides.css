@@ -1,7 +1,25 @@
 /* YAAW overrides on top of Bootstrap 5 */
+
+.btn {
+  border-radius: 0;
+}
+
+/* Replaces removed Bootstrap 4/5 .jumbotron */
+.yaaw-main-panel.app,
 .jumbotron.app {
   padding: 2rem 1.5rem;
+  margin: 20px auto 1.5rem;
   border-radius: 0.3rem;
+  background-color: rgba(253, 247, 247, 0.92);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (min-width: 768px) {
+  .yaaw-main-panel.app,
+  .jumbotron.app {
+    padding: 2.5rem 2.5rem;
+  }
 }
 
 .navbar.bg-faded,
@@ -12,4 +30,36 @@
 .amazon-image {
   max-width: 120px;
   max-height: 120px;
+  object-fit: contain;
+}
+
+.footer {
+  padding: 1rem 0 1.25rem;
+  margin-top: 0.5rem;
+  color: #adb5bd;
+  text-align: end;
+}
+
+.footer .container {
+  max-width: 1140px;
+}
+
+.loader {
+  display: none;
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  background: rgba(29, 30, 31, 0.45);
+  align-items: center;
+  justify-content: center;
+}
+
+.loader .loader_html {
+  font-size: 3rem;
+  color: #ff9f0e;
+}
+
+/* Full-width alerts inside flex/grid rows */
+.row > .alert {
+  width: 100%;
 }
