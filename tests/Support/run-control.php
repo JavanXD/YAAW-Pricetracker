@@ -35,6 +35,8 @@ if (!is_file($path)) {
     exit(2);
 }
 
+chdir(dirname($path));
+
 ob_start();
 $exitCode = 0;
 try {
