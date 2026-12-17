@@ -11,6 +11,7 @@ require_once '../functions/getAmazonPrice.php';
 require_once '../functions/priceAlarm.php';
 require_once '../functions/price/cache.php';
 require_once '../functions/autoloadBatch.php';
+require_once '../functions/requestEmail.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;

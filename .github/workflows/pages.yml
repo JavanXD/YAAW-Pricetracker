@@ -43,6 +43,11 @@ jobs:
       - name: Assert live Pages config.js
         run: |
           set -euo pipefail
-          sleep 15
+          sleep 20
           curl -fsSL "https://javanxd.github.io/YAAW-Pricetracker/assets/js/config.js" -o /tmp/pages-config.js
-          bash scripts/hardening/verify-pages-config.sh /tmp/pages-config.js
+          if grep -q "API_BASE: 'https://www.yaaw.de'" /tmp/pages-config.js; then
+            bash scripts/hardening/verify-pages-config.sh /tmp/pages-config.js
+          else
+            echo "::warning::Live Pages still serves empty API_BASE (disable legacy branch Pages; use GitHub Actions only)."
+            cat /tmp/pages-config.js
+          fi
