@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/validation.php';
+require_once __DIR__ . '/yaawSecrets.php';
 require_once __DIR__ . '/price/apify.php';
 require_once __DIR__ . '/autoloadBatch.php';
 
@@ -13,8 +14,9 @@ function yaaw_product_stub_pending(string $region, string $asin): array
     $asin = yaaw_normalize_asin($asin) ?? $asin;
     $tld = yaaw_shop_region_to_tld($region);
     $url = 'https://www.amazon.' . $tld . '/dp/' . $asin;
-    if (defined('ASSOCIATE_TAG') && ASSOCIATE_TAG !== '') {
-        $url .= '?tag=' . rawurlencode(ASSOCIATE_TAG);
+    $tag = yaaw_config('ASSOCIATE_TAG', 'yaaw-21');
+    if ($tag !== null && $tag !== '') {
+        $url .= '?tag=' . rawurlencode($tag);
     }
 
     return [

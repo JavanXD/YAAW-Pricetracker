@@ -5,10 +5,7 @@
  */
 
 require_once dirname(__DIR__) . '/validation.php';
-
-if (!defined('APIFY_TOKEN') && file_exists(dirname(__DIR__, 2) . '/secrets.php')) {
-    require_once dirname(__DIR__, 2) . '/secrets.php';
-}
+require_once dirname(__DIR__) . '/yaawSecrets.php';
 
 /** @var null|callable(string,list<string>,string): array{body: string, http_code: int, curl_error: ?string} */
 $GLOBALS['YAAW_APIFY_HTTP_HANDLER'] = $GLOBALS['YAAW_APIFY_HTTP_HANDLER'] ?? null;
@@ -20,8 +17,9 @@ function yaaw_apify_default_actor_id(): string
 
 function yaaw_apify_actor_id(): string
 {
-    if (defined('APIFY_ACTOR') && APIFY_ACTOR !== '') {
-        return str_replace('/', '~', APIFY_ACTOR);
+    $actor = yaaw_config('APIFY_ACTOR');
+    if ($actor !== null && $actor !== '') {
+        return str_replace('/', '~', $actor);
     }
 
     return yaaw_apify_default_actor_id();
@@ -139,8 +137,9 @@ function yaaw_apify_fetch_prices(array $asins, string $region): array
         return $result;
     }
 
-    if (!defined('APIFY_TOKEN') || APIFY_TOKEN === '') {
-        error_log('YAAW Apify: APIFY_TOKEN is not configured in core/secrets.php — price fetch disabled');
+    $apifyToken = yaaw_secret('APIFY_TOKEN', false);
+    if ($apifyToken === null || $apifyToken === '') {
+        error_log('YAAW Apify: APIFY_TOKEN is not configured — price fetch disabled');
 
         return $result;
     }
@@ -166,7 +165,7 @@ function yaaw_apify_fetch_prices(array $asins, string $region): array
     $url = "https://api.apify.com/v2/acts/$actorId/run-sync-get-dataset-items";
     $headers = [
         'Content-Type: application/json',
-        'Authorization: Bearer ' . APIFY_TOKEN,
+        'Authorization: Bearer ' . $apifyToken,
     ];
 
     $handler = $GLOBALS['YAAW_APIFY_HTTP_HANDLER'];

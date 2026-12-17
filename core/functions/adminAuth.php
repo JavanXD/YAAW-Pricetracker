@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/yaawSecrets.php';
+
 /**
  * Admin authentication for cron-only endpoints (autoload, unittest).
  * Credential is sent only via X-Yaaw-Admin header (never query strings).
@@ -7,11 +9,10 @@
 
 function yaaw_admin_is_authenticated(): bool
 {
-    if (!defined('ADMIN_PASSWORD') || ADMIN_PASSWORD === '') {
+    $expected = yaaw_secret('ADMIN_PASSWORD', false);
+    if ($expected === null || $expected === '') {
         return false;
     }
-
-    $expected = (string) ADMIN_PASSWORD;
     $header = $_SERVER['HTTP_X_YAAW_ADMIN'] ?? '';
 
     if (!is_string($header) || $header === '') {

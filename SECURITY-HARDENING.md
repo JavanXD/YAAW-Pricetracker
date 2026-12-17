@@ -76,8 +76,10 @@ GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on ev
 | Setting | Status | Tests |
 |---------|--------|-------|
 | `core/secrets.php` gitignored | applied | `verify-secrets-example.php` |
-| `core/secrets.php.example` template | applied | `verify-secrets-example.php` |
-| `.env` / keys in `.gitignore` | applied | `verify-secrets-example.php` |
+| `core/secrets.example.php` / `secrets.php.example` template | applied | `verify-secrets-example.php` |
+| `yaaw_secret()` / env override (`YAAW_*`) | applied | `core/functions/yaawSecrets.php` |
+| Gitleaks CI + baseline (historical AWS keys in git history) | applied | `.github/workflows/gitleaks.yml` |
+| `.env` / keystores / `google-services.json` in `.gitignore` | applied | `verify-secrets-example.php` |
 | Cron via env file + `yaaw-autoload.sh` | applied (repo scripts) | `verify-cron-scripts.sh`; **install on host** |
 | `X-Yaaw-Admin` header auth (no secret in URL) | applied | `verify-admin-auth.php`, `verify-cron-scripts.sh` |
 | Legacy `?admin=` query auth | **removed** | `verify-no-admin-query.php`, `verify-admin-auth.php` |

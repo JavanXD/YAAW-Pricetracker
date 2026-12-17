@@ -24,3 +24,12 @@ bash scripts/hardening/run-all.sh
 ```
 
 This includes legacy price regression checks and PHPUnit when `vendor/` is present.
+
+## Secret scanning (local)
+
+```bash
+gitleaks detect --config .gitleaks.toml --no-git --no-banner --redact
+gitleaks detect --config .gitleaks.toml --baseline-path .gitleaks.baseline.json --no-banner --redact
+```
+
+Optional: install [pre-commit](https://pre-commit.com/) per [CONTRIBUTING.md](CONTRIBUTING.md).

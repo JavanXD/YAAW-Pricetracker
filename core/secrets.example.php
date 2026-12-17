@@ -2,6 +2,9 @@
 /**
  * Copy to core/secrets.php (gitignored) and fill in real values.
  * Never commit secrets.php.
+ *
+ * Environment override: each key can be set via getenv('KEY') or getenv('YAAW_KEY')
+ * (env wins over defines below). Application code should use yaaw_secret() / yaaw_config().
  */
 
 // Amazon Associates (links in emails; price data via Apify below)

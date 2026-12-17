@@ -2,9 +2,21 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
-$example = file_get_contents($root . '/core/secrets.php.example');
+$examplePaths = [$root . '/core/secrets.example.php', $root . '/core/secrets.php.example'];
+$example = false;
+foreach ($examplePaths as $p) {
+    $example = file_get_contents($p);
+    if ($example !== false) {
+        break;
+    }
+}
 if ($example === false) {
-    fwrite(STDERR, "missing secrets.php.example\n");
+    fwrite(STDERR, "missing core/secrets.example.php (or secrets.php.example)\n");
+    exit(1);
+}
+
+if (!is_file($root . '/core/functions/yaawSecrets.php')) {
+    fwrite(STDERR, "missing core/functions/yaawSecrets.php\n");
     exit(1);
 }
 

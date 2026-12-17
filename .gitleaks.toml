@@ -1,0 +1,20 @@
+title = "YAAW gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures, examples, and documented placeholders"
+paths = [
+  '''core/secrets\.example\.php''',
+  '''core/secrets\.php\.example''',
+  '''tests/''',
+  '''phpunit\.xml''',
+]
+regexTarget = "match"
+regexes = [
+  '''test-apify-token''',
+  '''CHANGE_ME''',
+  '''DB_PASSWORD''',
+  '''APIFY_TOKEN''',
+]

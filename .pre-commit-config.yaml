@@ -1,0 +1,7 @@
+# See CONTRIBUTING.md — run: pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2
+    hooks:
+      - id: gitleaks
+        args: ['detect', '--config', '.gitleaks.toml', '--baseline-path', '.gitleaks.baseline.json', '--no-banner', '--redact']

@@ -6,6 +6,10 @@ core/secrets.php
 *.pem
 *.key
 **/autoload.env
+*.keystore
+*.jks
+*.p12
+google-services.json
 
 # npm (dependency metadata only; assets are vendored)
 node_modules/

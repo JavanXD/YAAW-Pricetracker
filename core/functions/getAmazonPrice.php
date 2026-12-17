@@ -1,8 +1,6 @@
 <?php
 
-if (!defined('ASSOCIATE_TAG') && file_exists(__DIR__ . '/../secrets.php')) {
-    require_once __DIR__ . '/../secrets.php';
-}
+require_once __DIR__ . '/yaawSecrets.php';
 require_once __DIR__ . '/price/apify.php';
 require_once __DIR__ . '/price/cache.php';
 require_once __DIR__ . '/validation.php';
