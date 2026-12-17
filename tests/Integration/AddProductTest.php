@@ -104,10 +104,12 @@ final class AddProductTest extends DatabaseTestCase
 
         $asin = 'B005ZAJTZ2';
         $db = $this->db();
+        // seed.sql already has this ASIN (ProductID 1); give it real metadata first.
         self::assertTrue((bool) $db->query(
-            "INSERT INTO Products (ASIN, Region, ProductCode, ProductTitle, ProductUrl, ProductImage, LastUpdate)
-             VALUES ('$asin', 'de', 'EUR', 'Real Title', 'https://www.amazon.de/dp/$asin', 'https://example.com/real.jpg', 1700000000)"
+            "UPDATE Products SET ProductCode='EUR', ProductTitle='Real Title', ProductUrl='https://www.amazon.de/dp/$asin',
+               ProductImage='https://example.com/real.jpg', LastUpdate=1700000000 WHERE ASIN='$asin' AND Region='de'"
         ));
+        self::assertSame(1, $db->affected_rows);
 
         $fetched = getAmazonPrice('de', $asin);
         self::assertFalse($fetched);
