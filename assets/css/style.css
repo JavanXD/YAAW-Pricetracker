@@ -1,3 +1,8 @@
+:root {
+  --yaaw-surface: #faf6f6;
+  --yaaw-frame: #1d1e1f;
+}
+
 html,
 body {
   font-family: 'Helvetica', 'Arial', sans-serif;
@@ -6,7 +11,14 @@ body {
 }
 
 body.bg {
-  background-color: #1d1e1f;
+  background-color: var(--yaaw-surface);
+  min-height: 100vh;
+}
+
+@media (min-width: 768px) {
+  body.bg {
+    background-color: var(--yaaw-frame);
+  }
 }
 
 .fill-height {
