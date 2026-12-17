@@ -38,7 +38,11 @@ data/
 *.pydevproject
 .project
 .metadata
-bin/
+# YAAW CLI entry points (do not ignore)
+!/bin/
+/bin/*
+!/bin/yaaw-cron
+!/bin/.htaccess
 tmp/
 *.tmp
 *.bak

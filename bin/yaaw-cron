@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Preferred cron entry — runs price refresh via PHP CLI (no HTTP, no admin header).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec /usr/bin/env php "${ROOT}/scripts/yaaw-cron.php" "$@"
