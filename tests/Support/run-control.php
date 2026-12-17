@@ -74,8 +74,10 @@ try {
 }
 $responseBody = ob_get_clean();
 
+require_once $root . '/core/functions/cors.php';
+$headers = getenv('YAAW_TEST') === '1' ? yaaw_cors_test_headers() : headers_list();
 $payload = [
-    'headers' => headers_list(),
+    'headers' => $headers,
     'body' => $responseBody,
     'http_code' => http_response_code() ?: 200,
 ];

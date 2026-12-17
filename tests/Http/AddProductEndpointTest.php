@@ -32,6 +32,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
             'product_url' => 'https://www.amazon.de/dp/B079QHMFWC/',
             'priceAlarm' => 10,
         ]);
+        self::assertArrayHasKey('body', $res);
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
         self::assertSame('invalid_input', $json['code']);
@@ -68,6 +69,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
             'product_url' => 'https://www.amazon.de/gp/product/B079QHMFWC/',
             'priceAlarm' => 12.5,
         ]);
+        self::assertArrayHasKey('body', $res);
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
         self::assertTrue($json['price_pending'] ?? false);
@@ -125,6 +127,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
             'email' => 'buyer@example.com',
             'product_url' => 'https://www.amazon.de/dp/B079QHMFWC/',
         ]);
+        self::assertArrayHasKey('body', $res);
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
         self::assertArrayNotHasKey('error', $json);

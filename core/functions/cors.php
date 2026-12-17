@@ -41,14 +41,24 @@ function yaaw_cors_send_headers(): void
     $allowed = yaaw_cors_allowed_origins();
     $reflect = yaaw_cors_resolve_allow_origin(is_string($origin) ? $origin : null, $allowed);
 
+    $lines = [];
     if ($reflect !== null) {
-        header('Access-Control-Allow-Origin: ' . $reflect);
-        header('Vary: Origin');
+        $lines[] = 'Access-Control-Allow-Origin: ' . $reflect;
+        $lines[] = 'Vary: Origin';
+    }
+    $lines[] = 'Access-Control-Allow-Methods: POST, OPTIONS';
+    $lines[] = 'Access-Control-Allow-Headers: Content-Type, X-Yaaw-Email';
+    $lines[] = 'Access-Control-Max-Age: 86400';
+
+    if (PHP_SAPI === 'cli' && getenv('YAAW_TEST') === '1') {
+        $GLOBALS['YAAW_TEST_HEADERS'] = array_merge($GLOBALS['YAAW_TEST_HEADERS'] ?? [], $lines);
+
+        return;
     }
 
-    header('Access-Control-Allow-Methods: POST, OPTIONS');
-    header('Access-Control-Allow-Headers: Content-Type, X-Yaaw-Email');
-    header('Access-Control-Max-Age: 86400');
+    foreach ($lines as $line) {
+        header($line, false);
+    }
 }
 
 /** @return bool true when OPTIONS was handled (caller should stop) */
