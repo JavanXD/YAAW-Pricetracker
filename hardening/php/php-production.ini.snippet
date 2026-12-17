@@ -1,0 +1,33 @@
+; Apply on the Plesk PHP handler for yaaw.de (Additional php.ini directives)
+; or merge into /etc/php/*/apache2/php.ini on self-managed hosts.
+; Adjust open_basedir to the vhost document root.
+
+[PHP]
+expose_php = Off
+display_errors = Off
+display_startup_errors = Off
+log_errors = On
+error_log = /var/log/php/yaaw-errors.log
+
+allow_url_include = Off
+allow_url_fopen = Off
+
+; YAAW needs: curl, hash, json, mbstring, mysqli, openssl, pcre, simplexml, xml, mail
+disable_functions = exec,passthru,shell_exec,system,proc_open,popen,pcntl_alarm,pcntl_fork,pcntl_waitpid,pcntl_wait,pcntl_wifexited,pcntl_wifstopped,pcntl_wifsignaled,pcntl_wifcontinued,pcntl_wexitstatus,pcntl_wtermsig,pcntl_wstopsig,pcntl_signal,pcntl_signal_dispatch,pcntl_get_last_error,pcntl_strerror,pcntl_sigprocmask,pcntl_sigwaitinfo,pcntl_sigtimedwait,pcntl_exec,pcntl_getpriority,pcntl_setpriority,pcntl_async_signals,dl,parse_ini_file,show_source,highlight_file,putenv,ini_alter,ini_restore
+
+; Example — replace with the vhost path on the server
+; open_basedir = /var/www/vhosts/yaaw.de/httpdocs:/tmp
+
+session.cookie_httponly = 1
+session.cookie_secure = 1
+session.cookie_samesite = Lax
+session.use_strict_mode = 1
+
+file_uploads = Off
+upload_max_filesize = 2M
+post_max_size = 8M
+memory_limit = 128M
+max_execution_time = 120
+max_input_time = 60
+max_input_vars = 100
+default_charset = UTF-8

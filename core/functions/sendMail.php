@@ -15,8 +15,7 @@ function sendMail($to, $pSubject, $pMessage) {
     $headers .= "X-MSMail-Priority: High" . "\r\n";
     $headers .= "From: $from" . "\r\n" .
         "Reply-To: $from" . "\r\n" .
-        "Return-Path: $from" . "\r\n" .
-        "X-Mailer: PHP/" . phpversion();
+        "Return-Path: $from" . "\r\n";
     // Sending email
     return mail($to, $subject, $message, $headers);
 }

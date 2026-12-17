@@ -1,0 +1,10 @@
+[Unit]
+Description=Run YAAW autoload every minute
+
+[Timer]
+OnCalendar=*:*:00
+Persistent=true
+Unit=yaaw-autoload.service
+
+[Install]
+WantedBy=timers.target

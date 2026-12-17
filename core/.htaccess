@@ -1,0 +1,20 @@
+# Apache hardening for the PHP backend (not HTTP security headers — those live on Cloudflare).
+
+# No directory listings under /core/
+Options -Indexes
+
+# Block direct web access to includes and credentials
+<FilesMatch "^(secrets\.php|mysql\.php)$">
+  Require all denied
+</FilesMatch>
+
+# Operational test script — keep out of production vhosts
+<Files "unittest.php">
+  Require all denied
+</Files>
+
+# Included libraries — not HTTP endpoints
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^functions/ - [F,L]
+</IfModule>

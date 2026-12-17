@@ -1,0 +1,27 @@
+[Unit]
+Description=YAAW Amazon price autoload (minute tick via timer)
+Documentation=https://github.com/JavanXD/YAAW-Pricetracker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=yaaw
+Group=yaaw
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+EnvironmentFile=-/etc/yaaw/autoload.env
+ExecStart=/opt/yaaw/bin/yaaw-autoload.sh
+
+[Install]
+WantedBy=multi-user.target

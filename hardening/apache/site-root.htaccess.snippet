@@ -1,0 +1,12 @@
+# Merge into the site document root .htaccess (with existing rewrite rules).
+# Infrastructure controls only — no CSP / security header suite here.
+
+Options -Indexes
+
+# Sensitive trees that must not be web-readable
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^docs/Database/ - [F,L]
+  RewriteRule (^|/)\.git - [F,L]
+  RewriteRule ^hardening/ - [F,L]
+</IfModule>

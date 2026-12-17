@@ -1,0 +1,35 @@
+name: Validate
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  php-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98aa6c5712ef1653574a7bcb # v6.0.1
+      - uses: shivammathur/setup-php@fdf4f01e2b8906607da403f0466d97f70e70eea0 # v2.33.0
+        with:
+          php-version: "8.3"
+          extensions: curl, mysqli
+      - name: PHP syntax check
+        run: |
+          find core -name '*.php' -print0 | xargs -0 -n1 php -l
+
+  npm-metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98aa6c5712ef1653574a7bcb # v6.0.1
+      - uses: actions/setup-node@2028fbc5c25fe9fdf2f1d5ecda80d63ab5a8e3b4 # v6.0.0
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+        continue-on-error: true

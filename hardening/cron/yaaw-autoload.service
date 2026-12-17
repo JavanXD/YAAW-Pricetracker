@@ -1,0 +1,2 @@
+# Systemd units: hardening/systemd/yaaw-autoload.{service,timer}
+# Install script: hardening/cron/yaaw-autoload.sh → /opt/yaaw/bin/

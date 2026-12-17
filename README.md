@@ -40,28 +40,10 @@ I'm happy about pull requests. I do not actively develop the project because it 
 
 1. Create MySql Database. Import `\docs\Database\yaaw.sql`
 2. Register Amazon account and create [AWS API Keys](https://console.aws.amazon.com/iam/home?region=us-west-2#/security_credential).
-3. Create `secrets.php` into `\core`.
+3. Copy `core/secrets.php.example` to `core/secrets.php` and fill in credentials (never commit `secrets.php`). See `SECURITY-HARDENING.md` and `hardening/plesk/APPLY.md` for production hardening.
+4. Add Cronjob to enable price tracking and email notifications (prefer hardened script):
     ```
-    <?php
-    // Amazon secrets
-    define('AWS_PUBLIC_KEY', 'AWS_PUBLIC_KEY');
-    define('AWS_PRIVATE_KEY', 'AWS_PRIVATE_KEY');
-    define('ASSOCIATE_TAG', 'yaaw-21'); // Put your Affiliate Code here
-    
-    // MySql secrets
-    define('DB_HOST', 'localhost');
-    define('DB_USER', 'DB_USER');
-    define('DB_PASSWORD', 'DB_PASSWORD');
-    define('DB_DATABASE', 'DB_DATABASE');
-    
-    // Common
-    define('CORS', 'https://www.yaaw.de');
-    define('WATCHER_URI', 'https://www.yaaw.de');
-    define('ADMIN_PASSWORD', 'ADMIN_PASSWORD');
-    ?>
+    * * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
     ```
-4. Add Cronjob to enable price tracking and email notifications.
-    ```
-    * * * * * /usr/bin/curl -m 59 -s 'yourhost/core/control/autoload.php?admin=ADMIN_PASSWORD' &>/dev/null
-    ```
+    See `hardening/cron/yaaw-autoload.sh` and `hardening/cron/autoload.env.example`.
 5. Check `url` variable within `\assets\js\app.js` to locate the running backend.

@@ -1,5 +1,11 @@
 # Hide credentials
 core/secrets.php
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+**/autoload.env
 
 # npm (dependency metadata only; assets are vendored)
 node_modules/

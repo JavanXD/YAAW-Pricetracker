@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Hardened cron runner for price autoload — install on the Plesk host, not in the web root.
+# Apply: chmod 700; chown yaaw-cron:yaaw-cron; store secret in /etc/yaaw/autoload.env (mode 600).
+#
+# Example crontab (every minute):
+# * * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
+
+set -euo pipefail
+
+ENV_FILE="${YAAW_ENV_FILE:-/etc/yaaw/autoload.env}"
+if [[ ! -r "$ENV_FILE" ]]; then
+  echo "missing env file: $ENV_FILE" >&2
+  exit 1
+fi
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+
+: "${YAAW_BASE_URL:?}"
+: "${YAAW_ADMIN_PASSWORD:?}"
+
+exec /usr/bin/curl \
+  --fail --silent --show-error \
+  --max-time 59 \
+  --tlsv1.2 \
+  --proto '=https' \
+  --proto-redir '=https' \
+  "${YAAW_BASE_URL%/}/core/control/autoload.php?admin=${YAAW_ADMIN_PASSWORD}"
