@@ -1,0 +1,9 @@
+{
+  "name": "yaaw-pricetracker",
+  "private": true,
+  "description": "Tracks front-end dependency versions for Dependabot; runtime assets are vendored under assets/.",
+  "dependencies": {
+    "bootstrap": "4.6.2",
+    "jquery": "3.7.1"
+  }
+}

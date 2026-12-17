@@ -1,6 +1,9 @@
 # Hide credentials
 core/secrets.php
 
+# npm (dependency metadata only; assets are vendored)
+node_modules/
+
 .idea
 /.idea
 .idea/
