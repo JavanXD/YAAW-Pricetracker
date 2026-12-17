@@ -1,0 +1,11 @@
+[Unit]
+Description=Trigger YAAW deploy when the Plesk Git checkout of the deploy branch changes
+
+[Path]
+# Written by the Plesk Git extension (webhook, automatic deployment) as the subscription user.
+# It is only a trigger: yaaw-deploy.sh builds from its own root-owned GitHub mirror.
+PathChanged=/var/www/vhosts/yaaw.de/yaaw-deploy-trigger/DEPLOY_REVISION
+Unit=yaaw-deploy.service
+
+[Install]
+WantedBy=multi-user.target

@@ -24,7 +24,7 @@ GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on ev
 | `verify-cron-scripts.sh` | Cron uses header auth, bash -n, systemd unit posture |
 | (inline) `php -l` | All `core/**/*.php` syntax |
 
-**Live smoke:** not in CI (Plesk deploy is manual). Use `hardening/plesk/DEPLOY-MANIFEST.md` and `scripts/price-smoke.php` on the server after deploy.
+**Live smoke:** every Plesk deploy runs `hardening/deploy/yaaw-smoke.sh` on the server and restores the previous release on failure; `live-cors.yml` checks Pages → API CORS every 6 h. See `docs/DEPLOY.md`.
 
 ### Amazon prices (Apify actor)
 | Setting | Status | Tests |
@@ -35,6 +35,18 @@ GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on ev
 | 24h refresh (`YAAW_REFRESH_SECONDS`) + file cache | applied | `tests/price/run.php`, `autoload.php` |
 | Failed fetch leaves `LastUpdate` unchanged | applied | `tests/price/run.php` + `autoload.php` |
 | Hourly cron (not every minute) | applied (docs) | `DEPLOY-MANIFEST.md`, systemd timer |
+
+### Deploy to Plesk (auto-deploy)
+| Setting | Status | Tests |
+|---------|--------|-------|
+| `deploy` branch only gets commits whose PHPUnit, Playwright, Validate and Gitleaks runs all succeeded | applied | `.github/workflows/deploy-branch.yml` gate job |
+| No SSH/Plesk credentials in GitHub; `contents: write` only on the push job; SHA-pinned actions | applied | `verify-github-actions.sh` |
+| Plesk Git (webhook, automatic) only writes a trigger checkout outside the docroot; root deploy builds from its own GitHub mirror | applied | `hardening/deploy/yaaw-deploy.sh` (parent == DEPLOY_REVISION, SHA on master) |
+| Allowlist sync, `core/secrets.php` never written/deleted, `yaaw_de:psacln`, no group/world-writable files | applied | deploy script + smoke (`secrets.php present`) |
+| Post-deploy smoke + automatic restore of the previous release, last 3 releases kept | applied | `hardening/deploy/yaaw-smoke.sh`, rollback drill (`/etc/yaaw/smoke-force-fail`) |
+| nginx denies `/scripts/ /bin/ /tests/ /vendor/ /docs/ /app/`, dotfiles, `*.md`, composer/npm files | applied (server) | smoke: 403/404 checks |
+| Cron via PHP CLI (`yaaw-cron-run.sh`, open_basedir, flock, `/var/log/yaaw/cron.log` + logrotate) instead of HTTP + admin header | applied (server) | smoke: `yaaw-cron.php --help` as `yaaw-cron` |
+| Historical `?email=` / `?admin=` query values redacted in yaaw.de web logs | applied (server, 2026-12-17) | — |
 
 ## Component inventory
 

@@ -1,0 +1,17 @@
+[Unit]
+Description=YAAW auto-deploy (GitHub deploy branch -> www.yaaw.de docroot, smoke, auto-rollback)
+Documentation=https://github.com/JavanXD/YAAW-Pricetracker/blob/master/docs/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/yaaw/bin/yaaw-deploy.sh auto
+TimeoutStartSec=600
+Nice=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
