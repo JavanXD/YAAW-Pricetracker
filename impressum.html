@@ -53,14 +53,16 @@
                         <p class="lead">Angaben gemäß § 5 TMG</p>
                         <p>
                             Javan Rasokat<br>
-                            Am Waisenhausplatz 10<br>
-                            75172 Pforzheim<br><br>
+                            <span class="obf-street"></span><br>
+                            <span class="obf-city"></span><br>
+                            <span class="obf-country"></span><br>
+                            <noscript>Adresse und Telefonnummer: siehe <a href="https://imprint.javan.de/">imprint.javan.de</a><br></noscript><br>
 
                             Inhaltlich verantwortlich: Javan Rasokat
                         </p>
                         <h4>Kontakt</h4>
                         <p>
-                            Telefonnummer: +49 (0) 15678 622989<br>
+                            Telefonnummer: <a class="phone-link" href="https://imprint.javan.de/" rel="nofollow"><noscript>siehe imprint.javan.de</noscript></a><br>
                             E-Mailadresse: AmazonWatcher@yaaw.de
                         </p>
                         <p>
@@ -166,5 +168,27 @@
         <p class="text-muted text-truncate text-right"><strong>&copy; <a href="https://www.yaaw.de/" class="text-uppercase text-warning" target="_blank">yaaw.de</a></strong> | <a href="impressum.html" class="text-white">Impressum & Datenschutz</a> | <a href="https://github.com/JavanXD/AmazonWatcher" class="text-uppercase text-white" rel="noopener" target="_blank"><i class="fa fa-github fa-2x" aria-hidden="true"></i></a> </p>
     </div>
 </footer>
+<script>
+    // Contact details filled by JS (reverse + UTF-8 base64), same scheme as imprint.javan.de.
+    (function () {
+        function decode(encoded) {
+            var bytes = Uint8Array.from(atob(encoded), function (c) { return c.charCodeAt(0); });
+            return new TextDecoder().decode(bytes).split("").reverse().join("");
+        }
+        var street = decode("MyBnZXdyZWtjw6Rmcm9E");
+        var city = decode("bmVzdWFodWVOIDI0MjU3");
+        var country = decode("ZG5hbGhjc3R1ZUQ=");
+        var phone = decode("OTg5MjI2IDg3NjUxICkwKCA5NCs=");
+        var phoneTel = decode("OTg5MjI2ODc2NTE5NCs=");
+        document.querySelectorAll(".obf-street").forEach(function (el) { el.textContent = street; });
+        document.querySelectorAll(".obf-city").forEach(function (el) { el.textContent = city; });
+        document.querySelectorAll(".obf-country").forEach(function (el) { el.textContent = country; });
+        document.querySelectorAll(".phone-link").forEach(function (el) {
+            el.href = "tel:" + phoneTel;
+            el.textContent = phone;
+            el.setAttribute("aria-label", phone);
+        });
+    })();
+</script>
 </body>
 </html>
