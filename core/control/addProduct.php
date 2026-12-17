@@ -14,6 +14,7 @@ require_once '../functions/sendMail.php';
 require_once '../functions/validation.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/productTrack.php';
+require_once '../functions/priceAlarm.php';
 
 $body = yaaw_read_json_body();
 $productUrl = $body['product_url'] ?? $_REQUEST['product_url'] ?? null;
@@ -47,7 +48,16 @@ if ($ASIN === null) {
 }
 
 $email = $mysqli->real_escape_string($emailRaw);
-$priceAlarm = isset($body['priceAlarm']) ? floatval($body['priceAlarm']) : (isset($_REQUEST['priceAlarm']) ? floatval($_REQUEST['priceAlarm']) : 0.00);
+
+$alarmRaw = $body['priceAlarm'] ?? $_REQUEST['priceAlarm'] ?? null;
+if (array_key_exists('priceAlarm', $body) && $body['priceAlarm'] === null) {
+    $alarmRaw = null;
+}
+if (yaaw_price_alarm_is_invalid($alarmRaw)) {
+    echo json_encode(['error' => 'Ungültiger Wunschpreis.', 'code' => 'invalid_input']);
+    exit;
+}
+$priceAlarm = yaaw_parse_price_alarm($alarmRaw) ?? 0.0;
 
 $result = $mysqli->query("SELECT UserID FROM Users WHERE Email='" . $email . "' LIMIT 0,1");
 $row_cnt = $result->num_rows;

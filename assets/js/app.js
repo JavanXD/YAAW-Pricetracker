@@ -14,6 +14,14 @@ function yaawControlPath() {
 
 var path = yaawControlPath();
 
+function yaaw_price_alarm_is_invalid_client(value) {
+    if (value === '' || value == null) {
+        return false;
+    }
+  var n = parseFloat(String(value).replace(',', '.'));
+    return Number.isNaN(n) || n < 0;
+}
+
 function isValidEmailAddress(emailAddress) {
     var pattern = /^([a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+(\.[a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+)*|"((([ \t]*\r\n)?[ \t]+)?([\x01-\x08\x0b\x0c\x0e-\x1f\x7f\x21\x23-\x5b\x5d-\x7e\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|\\[\x01-\x09\x0b\x0c\x0d-\x7f\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]))*(([ \t]*\r\n)?[ \t]+)?")@(([a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.)+([a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.?$/i;
     return pattern.test(emailAddress);
@@ -98,29 +106,32 @@ function addProduct(form, event) {
     $('input[name=product_url]').parent().removeClass('has-danger');
     $('input[name=price]').parent().removeClass('has-danger');
 
-    if (productLink === '' && priceAlarm === '') {
-        $('input[name=product_url]').parent().addClass('has-danger');
-        $('input[name=price]').parent().addClass('has-danger');
-        alert('Produkt-URL und Wunsch-Preis eingeben.');
-    } else if (productLink === '') {
+    if (productLink === '') {
         $('input[name=product_url]').parent().addClass('has-danger');
         alert('Produkt-URL eingeben.');
-    } else if (priceAlarm === '') {
-        $('input[name=price]').parent().addClass('has-danger');
-        alert('Wunsch-Preis eingeben.');
     } else {
-        yaawApiPost('addProduct.php', {
-            product_url: productLink,
-            priceAlarm: priceAlarm
-        })
+        if (yaaw_price_alarm_is_invalid_client(priceAlarm)) {
+            $('input[name=price]').parent().addClass('has-danger');
+            alert('Ungültiger Wunschpreis.');
+            return false;
+        }
+        var payload = { product_url: productLink };
+        if (priceAlarm !== '') {
+            payload.priceAlarm = priceAlarm;
+        }
+        yaawApiPost('addProduct.php', payload)
             .done(function (response) {
                 if (response && typeof response.error !== 'undefined') {
                     alert(response.error);
                     return;
                 }
                 loadProductList();
-                form.product_url.value = '';
-                form.price.value = '';
+                if (window.yaawPriceHint && typeof window.yaawPriceHint.reset === 'function') {
+                    window.yaawPriceHint.reset();
+                } else {
+                    form.product_url.value = '';
+                    form.price.value = '';
+                }
                 if (response && response.info) {
                     alert(response.info);
                 }

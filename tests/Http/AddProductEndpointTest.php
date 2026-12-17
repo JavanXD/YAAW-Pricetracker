@@ -118,6 +118,32 @@ final class AddProductEndpointTest extends DatabaseTestCase
         self::assertNull($allow);
     }
 
+    public function test_missing_alarm_price_accepted(): void
+    {
+        putenv('YAAW_TEST_APIFY=fail');
+        $res = $this->postAdd([
+            'email' => 'buyer@example.com',
+            'product_url' => 'https://www.amazon.de/dp/B079QHMFWC/',
+        ]);
+        $json = json_decode($res['body'], true);
+        self::assertIsArray($json);
+        self::assertArrayNotHasKey('error', $json);
+
+        $track = $this->db()->query("SELECT PriceAlarm FROM Tracks ORDER BY TrackID DESC LIMIT 1")->fetch_assoc();
+        self::assertSame('0', (string) $track['PriceAlarm']);
+    }
+
+    public function test_invalid_negative_alarm_rejected(): void
+    {
+        $res = $this->postAdd([
+            'email' => 'buyer@example.com',
+            'product_url' => 'https://www.amazon.de/dp/B079QHMFWC/',
+            'priceAlarm' => -5,
+        ]);
+        $json = json_decode($res['body'], true);
+        self::assertSame('invalid_input', $json['code']);
+    }
+
     public function test_options_preflight_allows_github_pages(): void
     {
         $res = ControlRunner::run('addProduct.php', [

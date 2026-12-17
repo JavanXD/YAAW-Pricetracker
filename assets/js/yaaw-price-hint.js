@@ -1,0 +1,145 @@
+/**
+ * Debounced price quote + optional alarm slider (German UI).
+ */
+(function (global) {
+    var debounceTimer = null;
+    var lastQuotedUrl = '';
+    var currentPrice = 0;
+
+    function formatMoney(value) {
+        return Number(value).toFixed(2).replace('.', ',');
+    }
+
+    function setHintVisible(show) {
+        var panel = document.getElementById('yaaw-price-hint');
+        if (!panel) {
+            return;
+        }
+        panel.classList.toggle('d-none', !show);
+    }
+
+    function updateSliderUi() {
+        var slider = document.getElementById('yaaw-alarm-slider');
+        var pctEl = document.getElementById('yaaw-alarm-pct');
+        var previewEl = document.getElementById('yaaw-alarm-preview');
+        var priceInput = document.getElementById('yaaw-alarm-price');
+        if (!slider || currentPrice <= 0) {
+            return;
+        }
+        var pct = parseInt(slider.value, 10);
+        slider.setAttribute('aria-valuenow', String(pct));
+        var alarm = Math.round(currentPrice * (pct / 100) * 100) / 100;
+        if (pctEl) {
+            pctEl.textContent = String(pct);
+        }
+        if (previewEl) {
+            previewEl.textContent = formatMoney(alarm);
+        }
+        if (priceInput && document.activeElement !== priceInput) {
+            priceInput.value = alarm.toFixed(2);
+        }
+    }
+
+    function applyQuote(data) {
+        var status = document.getElementById('yaaw-price-hint-status');
+        var currentEl = document.getElementById('yaaw-current-price');
+        var currencyEl = document.getElementById('yaaw-current-currency');
+        if (!data.ok) {
+            setHintVisible(true);
+            if (status) {
+                status.textContent =
+                    data.code === 'no_price'
+                        ? 'Preis noch unbekannt — Speichern ist ohne Wunschpreis möglich.'
+                        : 'Preis konnte nicht geladen werden.';
+            }
+            currentPrice = 0;
+            return;
+        }
+        currentPrice = parseFloat(data.current_price);
+        setHintVisible(true);
+        if (status) {
+            status.textContent = data.cached
+                ? 'Preis aus Cache (spart Apify-Aufrufe).'
+                : 'Aktueller Preis wurde abgerufen.';
+        }
+        if (currentEl) {
+            currentEl.textContent = formatMoney(currentPrice);
+        }
+        if (currencyEl && data.currency) {
+            currencyEl.textContent = data.currency === 'EUR' ? '€' : data.currency;
+        }
+        var slider = document.getElementById('yaaw-alarm-slider');
+        if (slider) {
+            slider.value = '90';
+        }
+        updateSliderUi();
+    }
+
+    function requestQuote(url) {
+        if (typeof yaawApiPost !== 'function') {
+            return;
+        }
+        yaawApiPost('suggestProductPrice.php', { product_url: url })
+            .done(function (data) {
+                applyQuote(data);
+            })
+            .fail(function () {
+                applyQuote({ ok: false, code: 'no_price' });
+            });
+    }
+
+    function onUrlInput() {
+        var input = document.getElementById('product_url');
+        if (!input) {
+            return;
+        }
+        var url = input.value.trim();
+        if (url === '' || url === lastQuotedUrl) {
+            if (url === '') {
+                setHintVisible(false);
+                lastQuotedUrl = '';
+            }
+            return;
+        }
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(function () {
+            lastQuotedUrl = url;
+            requestQuote(url);
+        }, 600);
+    }
+
+    function bind() {
+        var urlInput = document.getElementById('product_url');
+        var slider = document.getElementById('yaaw-alarm-slider');
+        if (urlInput) {
+            urlInput.addEventListener('input', onUrlInput);
+            urlInput.addEventListener('change', onUrlInput);
+        }
+        if (slider) {
+            slider.addEventListener('input', updateSliderUi);
+            slider.addEventListener('change', updateSliderUi);
+        }
+    }
+
+    global.yaawPriceHint = {
+        reset: function () {
+            currentPrice = 0;
+            lastQuotedUrl = '';
+            setHintVisible(false);
+            var urlInput = document.getElementById('product_url');
+            var priceInput = document.getElementById('yaaw-alarm-price');
+            if (urlInput) {
+                urlInput.value = '';
+            }
+            if (priceInput) {
+                priceInput.value = '';
+            }
+        },
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bind);
+    } else {
+        bind();
+    }
+})(window);

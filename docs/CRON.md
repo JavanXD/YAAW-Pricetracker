@@ -59,6 +59,10 @@ Ensure `core/secrets.php` or env vars are visible inside the container.
 
 Set `YAAW_REPO_ROOT=/opt/yaaw/YAAW-Pricetracker` in `/etc/yaaw/autoload.env` to make the shell script invoke **CLI** instead of `curl`.
 
+## Default price alarm
+
+If a track is saved **without** a Wunschpreis (`PriceAlarm` = 0), no alert emails are sent until the cron job records the **first successful price**. Then the server sets the alarm to **90 % of that price** (same rule as the UI suggestion). Users can change it anytime on the list page.
+
 ## Frequency and Apify cost
 
 - **`YAAW_REFRESH_SECONDS`** (default 86400): each product is fetched at most once per 24 hours.

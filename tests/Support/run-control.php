@@ -27,6 +27,28 @@ if (getenv('YAAW_TEST_APIFY') === 'fail') {
         'curl_error' => null,
     ];
 }
+if (getenv('YAAW_TEST_APIFY') === 'success') {
+    $GLOBALS['YAAW_APIFY_HTTP_HANDLER'] = static function (): array {
+        $product = $GLOBALS['YAAW_TEST_APIFY_PRODUCT'] ?? [
+            'code' => 'EUR',
+            'price' => '29.99',
+            'image' => '',
+            'url' => 'https://www.amazon.de/dp/B079QHMFWC/',
+            'title' => 'Test',
+        ];
+        $asin = 'B079QHMFWC';
+        $payload = json_encode([[
+            'search_source' => "https://www.amazon.de/dp/$asin",
+            'title' => $product['title'],
+            'product_url' => $product['url'],
+            'price_value' => (float) $product['price'],
+            'currency' => 'EUR',
+            'images' => [],
+        ]], JSON_THROW_ON_ERROR);
+
+        return ['body' => $payload, 'http_code' => 200, 'curl_error' => null];
+    };
+}
 
 $script = $argv[1];
 $path = $root . '/core/control/' . basename($script);

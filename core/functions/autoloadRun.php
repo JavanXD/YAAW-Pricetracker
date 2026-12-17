@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/autoloadBatch.php';
 require_once __DIR__ . '/getAmazonPrice.php';
 require_once __DIR__ . '/sendMail.php';
+require_once __DIR__ . '/priceAlarm.php';
 
 /**
  * Run price refresh, DB updates, and optional alert emails for due products.
@@ -98,9 +99,14 @@ function yaaw_autoload_run(mysqli $mysqli, array $options = []): array
                 $lastUpdateApplied[$productId] = true;
             }
 
+            if ((float) $row['PriceAlarm'] <= 0 && !$dryRun) {
+                yaaw_set_default_price_alarm_for_track($mysqli, $trackId, (float) $product['price']);
+                $row['PriceAlarm'] = yaaw_suggest_price_alarm_from_current((float) $product['price']);
+            }
+
             $emit($productId . '/' . $trackId . ' price ' . $product['price'] . ' (track due)');
 
-            if ($product['price'] <= $row['PriceAlarm']) {
+            if ((float) $row['PriceAlarm'] > 0 && $product['price'] <= $row['PriceAlarm']) {
                 $mailResult = yaaw_autoload_maybe_send_alert($mysqli, $row, $product, $dryRun);
                 $emailsSent += $mailResult['sent'];
                 $emit($mailResult['message']);
@@ -143,6 +149,13 @@ function yaaw_autoload_maybe_send_alert(mysqli $mysqli, array $row, array $produ
 {
     $price = $product['price'];
     $email = (string) $row['Email'];
+
+    if ((float) $row['PriceAlarm'] <= 0) {
+        return [
+            'sent' => 0,
+            'message' => $price . ' — Wunschpreis noch nicht gesetzt (wird beim ersten Preis gesetzt).',
+        ];
+    }
 
     if ($row['LastEmail'] >= time() - 24 * 60 * 60) {
         return [

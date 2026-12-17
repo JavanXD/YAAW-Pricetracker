@@ -1,0 +1,125 @@
+import { test, expect } from '@playwright/test';
+
+const TEST_EMAIL = 'price-hint@example.com';
+const SAMPLE_URL = 'https://www.amazon.de/dp/B079QHMFWC/';
+
+function isBenignConsoleError(text: string): boolean {
+  return /google-analytics|analytics\.js|googletagmanager|gstatic\.com\/charts|net::ERR_FAILED|Failed to load resource/i.test(
+    text,
+  );
+}
+
+test.beforeEach(async ({ page }) => {
+  page.on('console', (msg) => {
+    if (msg.type() === 'error' && !isBenignConsoleError(msg.text())) {
+      throw new Error(`Console error: ${msg.text()}`);
+    }
+  });
+  await page.route('https://www.google-analytics.com/**', (route) => route.abort());
+});
+
+test('paste URL shows slider and saves without manual alarm price', async ({ page }) => {
+  const list: unknown[] = [];
+  await page.route('**/core/control/**', async (route) => {
+    const url = route.request().url();
+    if (url.includes('suggestProductPrice.php')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          ok: true,
+          current_price: '100.00',
+          currency: 'EUR',
+          suggested_alarm: '90.00',
+          cached: false,
+        }),
+      });
+      return;
+    }
+    if (url.includes('getProductList.php')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(list),
+      });
+      return;
+    }
+    if (url.includes('addProduct.php')) {
+      list.push({ TrackID: 1, ProductTitle: 'Hinweis-Produkt', ProductUrl: SAMPLE_URL });
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ title: 'Hinweis-Produkt' }),
+      });
+    }
+  });
+
+  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.goto('/list.html');
+  await page.fill('#product_url', SAMPLE_URL);
+  await expect(page.locator('#yaaw-price-hint')).toBeVisible({ timeout: 8000 });
+  await expect(page.locator('#yaaw-current-price')).toContainText('100');
+  await page.locator('#yaaw-alarm-price').fill('');
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.locator('#accordion')).toContainText('Hinweis-Produkt', { timeout: 10_000 });
+});
+
+test('slider adjusts preview and keyboard updates range', async ({ page }) => {
+  await page.route('**/core/control/getProductList.php', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.route('**/core/control/suggestProductPrice.php', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        current_price: '50.00',
+        currency: 'EUR',
+        suggested_alarm: '45.00',
+        cached: true,
+      }),
+    });
+  });
+  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.goto('/list.html');
+  await page.fill('#product_url', SAMPLE_URL);
+  await expect(page.locator('#yaaw-alarm-slider')).toBeVisible({ timeout: 8000 });
+  const slider = page.locator('#yaaw-alarm-slider');
+  await slider.focus();
+  await expect(slider).toBeFocused();
+  await slider.fill('50');
+  await expect(page.locator('#yaaw-alarm-pct')).toHaveText('50');
+  await expect(page.locator('#yaaw-alarm-preview')).toContainText('25');
+});
+
+test('save works when price lookup fails', async ({ page }) => {
+  let addCalled = false;
+  await page.route('**/core/control/suggestProductPrice.php', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: false, code: 'no_price' }),
+    });
+  });
+  await page.route('**/core/control/getProductList.php', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.route('**/core/control/addProduct.php', async (route) => {
+    addCalled = true;
+    const post = route.request().postDataJSON() as { priceAlarm?: unknown };
+    expect(post.priceAlarm).toBeUndefined();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ title: 'Ohne Preis', price_pending: true }),
+    });
+  });
+  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.goto('/list.html');
+  await page.fill('#product_url', SAMPLE_URL);
+  await expect(page.locator('#yaaw-price-hint-status')).toContainText('ohne Wunschpreis', { timeout: 8000 });
+  await page.locator('#yaaw-alarm-price').fill('');
+  await page.locator('form button[type="submit"]').click();
+  await expect.poll(() => addCalled).toBe(true);
+});
