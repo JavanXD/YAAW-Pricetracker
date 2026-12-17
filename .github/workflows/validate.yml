@@ -13,8 +13,8 @@ jobs:
   php-syntax:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@8e8c483db84b4bee98aa6c5712ef1653574a7bcb # v6.0.1
-      - uses: shivammathur/setup-php@fdf4f01e2b8906607da403f0466d97f70e70eea0 # v2.33.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
         with:
           php-version: "8.3"
           extensions: curl, mysqli
@@ -25,8 +25,8 @@ jobs:
   npm-metadata:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@8e8c483db84b4bee98aa6c5712ef1653574a7bcb # v6.0.1
-      - uses: actions/setup-node@2028fbc5c25fe9fdf2f1d5ecda80d63ab5a8e3b4 # v6.0.0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.2
         with:
           node-version: "22"
           cache: npm
