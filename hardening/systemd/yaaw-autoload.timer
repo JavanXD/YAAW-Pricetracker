@@ -2,7 +2,7 @@
 Description=Run YAAW autoload every minute
 
 [Timer]
-OnCalendar=*:*:00
+OnCalendar=hourly
 Persistent=true
 Unit=yaaw-autoload.service
 

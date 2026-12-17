@@ -2,10 +2,10 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
-$path = $root . '/core/functions/paapi5/Client.php';
+$path = $root . '/core/functions/price/apify.php';
 $code = file_get_contents($path);
 if ($code === false) {
-    fwrite(STDERR, "missing getAmazonPrice.php\n");
+    fwrite(STDERR, "missing apify.php\n");
     exit(1);
 }
 
@@ -18,4 +18,4 @@ if (!preg_match('/CURLOPT_SSL_VERIFYHOST\s*,\s*2/', $code)) {
     exit(1);
 }
 
-echo "OK Amazon API cURL verifies TLS\n";
+echo "OK Apify HTTP client verifies TLS\n";

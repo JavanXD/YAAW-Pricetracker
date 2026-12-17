@@ -25,10 +25,10 @@ Production runs **Apache + PHP (PleskLin)** behind Cloudflare. Git push updates 
 
 See **`hardening/plesk/DEPLOY-MANIFEST.md`** for the exact file list and post-deploy smoke commands.
 
-## PA-API note
+## Price data (Apify)
 
-The backend uses **PA-API 5** (SigV4 + `webservices.amazon.de` for `de`). Amazon deprecates PA-API 5 in favor of **Creators API** (OAuth 2.0); plan migration before the published cutoff. The client requests **OffersV2.Listings.Price** (and legacy **Offers.Listings.Price** as fallback).
+Prices come from Apify actor **delicious_zebu/amazon-product-details-scraper** (`APIFY_TOKEN` in `core/secrets.php`). Refresh at most once per **`YAAW_REFRESH_SECONDS`** (86400). Run cron **hourly**; see `hardening/plesk/DEPLOY-MANIFEST.md`.
 
 ## CI tests (repo)
 
-On every push, GitHub Actions job **security-hardening** runs `scripts/hardening/run-all.sh` and `tests/paapi5/run.php`. See `SECURITY-HARDENING.md` → *Tests*.
+On every push, GitHub Actions job **security-hardening** runs `scripts/hardening/run-all.sh` and `tests/price/run.php`. See `SECURITY-HARDENING.md` → *Tests*.

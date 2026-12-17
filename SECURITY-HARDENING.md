@@ -11,10 +11,10 @@ GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on ev
 | `verify-disable-functions.php` | No `core/` call uses a function listed in `hardening/php/php-production.ini.snippet` `disable_functions` |
 | `verify-user-ini.php` | `core/.user.ini` hardened keys/values |
 | `verify-php-snippet-posture.php` | `php-production.ini.snippet` + `open_basedir.plesk.template` present |
-| `verify-php-outbound-tls.php` | Amazon cURL `SSL_VERIFYPEER` / `VERIFYHOST` |
+| `verify-php-outbound-tls.php` | Apify HTTP client cURL `SSL_VERIFYPEER` / `VERIFYHOST` |
 | `verify-admin-auth.php` | `X-Yaaw-Admin` header only (`hash_equals`) |
 | `verify-no-admin-query.php` | No `$_GET['admin']` / `?admin=` in app sources |
-| `tests/paapi5/run.php` | SigV4 key, parser, mocked GetItems / `getAmazonPrice()` |
+| `tests/price/run.php` | Apify parse, batch, Bearer header (no token in URL), cache, fail-closed |
 | `verify-secrets-example.php` | `secrets.php.example` defines + `.gitignore` blocks `core/secrets.php` |
 | `verify-htaccess.sh` | Root + `core/.htaccess` deny/index rules |
 | `verify-github-actions.sh` | Workflow `permissions.contents: read`; actions pinned to 40-char SHA |
@@ -24,7 +24,17 @@ GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on ev
 | `verify-cron-scripts.sh` | Cron uses header auth, bash -n, systemd unit posture |
 | (inline) `php -l` | All `core/**/*.php` syntax |
 
-**Live smoke:** not in CI (Plesk deploy is manual). Use steps in `hardening/plesk/APPLY.md` after your Plesk phase.
+**Live smoke:** not in CI (Plesk deploy is manual). Use `hardening/plesk/DEPLOY-MANIFEST.md` and `scripts/price-smoke.php` on the server after deploy.
+
+### Amazon prices (Apify actor)
+| Setting | Status | Tests |
+|---------|--------|-------|
+| `APIFY_TOKEN` in `secrets.php` only (Bearer header) | applied | `verify-secrets-example.php`, `tests/price/run.php` |
+| Actor `delicious_zebu~amazon-product-details-scraper` | applied (default) | optional `APIFY_ACTOR` |
+| `de` → `amazon.de` product URLs | applied | `tests/price/run.php` |
+| 24h refresh (`YAAW_REFRESH_SECONDS`) + file cache | applied | `tests/price/run.php`, `autoload.php` |
+| Failed fetch leaves `LastUpdate` unchanged | applied | `tests/price/run.php` + `autoload.php` |
+| Hourly cron (not every minute) | applied (docs) | `DEPLOY-MANIFEST.md`, systemd timer |
 
 ## Component inventory
 
@@ -70,9 +80,8 @@ GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on ev
 | `.env` / keys in `.gitignore` | applied | `verify-secrets-example.php` |
 | Cron via env file + `yaaw-autoload.sh` | applied (repo scripts) | `verify-cron-scripts.sh`; **install on host** |
 | `X-Yaaw-Admin` header auth (no secret in URL) | applied | `verify-admin-auth.php`, `verify-cron-scripts.sh` |
-| Legacy `?admin=` query auth | applied (compat) | `verify-admin-auth.php` |
-| Rotate `ADMIN_PASSWORD` | proposed | Requires your schedule + cron env update on server |
-| Remove legacy `?admin=` only | proposed | Breaks old crontabs until migrated |
+| Legacy `?admin=` query auth | **removed** | `verify-no-admin-query.php`, `verify-admin-auth.php` |
+| Rotate `ADMIN_PASSWORD` | proposed | Recommended on Plesk (old value in access logs); you rotate on server |
 
 ### MySQL (`hardening/mysql/least-privilege.sql`)
 | Setting | Status | Tests |

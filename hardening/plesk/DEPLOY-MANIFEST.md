@@ -1,51 +1,55 @@
 # Plesk deploy manifest (after `git pull` on master)
 
-Document root on server: **`/var/www/vhosts/yaaw.de/yaaw.de/`** (paths below are relative to repo root → same path under that directory unless noted).
+Document root: **`/var/www/vhosts/yaaw.de/yaaw.de/`**
 
-## Required — price fix + admin header auth
+## Required — Apify price source
 
 | Repo path | Server path |
 |-----------|-------------|
+| `core/yaaw-config.php` | `core/yaaw-config.php` |
 | `core/functions/getAmazonPrice.php` | `core/functions/getAmazonPrice.php` |
-| `core/functions/paapi5/Marketplace.php` | `core/functions/paapi5/Marketplace.php` |
-| `core/functions/paapi5/Signer.php` | `core/functions/paapi5/Signer.php` |
-| `core/functions/paapi5/Parser.php` | `core/functions/paapi5/Parser.php` |
-| `core/functions/paapi5/Client.php` | `core/functions/paapi5/Client.php` |
-| `core/functions/adminAuth.php` | `core/functions/adminAuth.php` |
+| `core/functions/price/apify.php` | `core/functions/price/apify.php` |
+| `core/functions/price/cache.php` | `core/functions/price/cache.php` |
 | `core/control/autoload.php` | `core/control/autoload.php` |
-| `core/control/unittest.php` | `core/control/unittest.php` |
+| `core/functions/adminAuth.php` | `core/functions/adminAuth.php` |
 
-## Recommended (unchanged if already deployed)
+## Remove from server (retired PA-API 5)
 
-| Repo path | Server path |
-|-----------|-------------|
-| `core/.htaccess` | `core/.htaccess` |
-| `core/.user.ini` | `core/.user.ini` |
-| `.htaccess` | `.htaccess` |
-| `hardening/cron/yaaw-autoload.sh` | `/opt/yaaw/bin/yaaw-autoload.sh` (not under httpdocs) |
+| Remove path |
+|-------------|
+| `core/functions/paapi5/` (entire directory) |
 
-## Do not upload
+## Secrets (`core/secrets.php` — edit on server only)
 
-- `tests/`, `scripts/hardening/`, `node_modules/`, `.git/`
-- `core/secrets.php` — edit **in place** on server only
+Add (see `core/secrets.php.example`):
 
-## Server config (no secret values in git)
+- `APIFY_TOKEN` — Apify Console → Integrations → personal API token  
+- Optional `APIFY_ACTOR` (default `delicious_zebu~amazon-product-details-scraper`)  
+- Optional `YAAW_PRICE_CACHE_DIR` — e.g. `/var/lib/yaaw/price-cache` (writable by PHP, **outside** httpdocs)
 
-1. **`core/secrets.php`** — keep existing `AWS_*`, `ASSOCIATE_TAG`, DB_*; **rotate `ADMIN_PASSWORD`** (recommended — old value may be in access logs from `?admin=`).
-2. **Cron** — must use `hardening/cron/yaaw-autoload.sh` with `X-Yaaw-Admin` (remove any crontab line with `?admin=`).
-3. **PHP** — ensure **cURL** and **json** extensions enabled; paste `hardening/php/php-production.ini.snippet` in Plesk if not already done.
+Keep existing: `ASSOCIATE_TAG`, DB_*, `ADMIN_PASSWORD`, `CORS`, `WATCHER_URI`.
 
-## Smoke commands (on server)
+**Recommended:** rotate `ADMIN_PASSWORD` after deploy.
 
-```bash
-# From vhost root (or repo checkout):
-php scripts/price-smoke.php B079QHMFWC de
+## Cron (hourly)
 
-# HTTP (no password in URL):
-curl -sS -o /dev/null -w '%{http_code}\n' https://www.yaaw.de/
-curl -sS -H 'X-Yaaw-Admin: YOUR_ADMIN_PASSWORD' 'https://www.yaaw.de/core/control/autoload.php' | head -c 120
-curl -sS -o /dev/null -w '%{http_code}\n' 'https://www.yaaw.de/core/control/autoload.php?admin=anything'
-# Last should still show Failed authentication. (no 200 HTML autoload without header)
+`YAAW_REFRESH_SECONDS` is **86400** (24h). Apify runs only when a product is stale; **hourly** cron is enough.
+
+```cron
+0 * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
 ```
 
-Replace `YOUR_ADMIN_PASSWORD` locally when running curl — do not commit it.
+Install script: `hardening/cron/yaaw-autoload.sh` → `/opt/yaaw/bin/` (mode `700`), env `/etc/yaaw/autoload.env` (mode `600`).
+
+## Smoke (on server)
+
+```bash
+cd /var/www/vhosts/yaaw.de/yaaw.de
+php scripts/price-smoke.php B005ZAJTZ2 de
+
+curl -sS -o /dev/null -w '%{http_code}\n' https://www.yaaw.de/
+curl -sS -H 'X-Yaaw-Admin: YOUR_ADMIN_PASSWORD' \
+  'https://www.yaaw.de/core/control/autoload.php' | head -c 200
+```
+
+Check `error_log` if smoke fails; never log the Apify token.

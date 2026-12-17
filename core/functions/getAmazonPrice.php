@@ -1,13 +1,13 @@
 <?php
 
-if (!defined('ASSOCIATE_TAG')) {
+if (!defined('ASSOCIATE_TAG') && file_exists(__DIR__ . '/../secrets.php')) {
     require_once __DIR__ . '/../secrets.php';
 }
-require_once __DIR__ . '/paapi5/Client.php';
-require_once __DIR__ . '/paapi5/Parser.php';
+require_once __DIR__ . '/price/apify.php';
+require_once __DIR__ . '/price/cache.php';
 
 /**
- * Fetch product price/title for an Amazon ASIN.
+ * Fetch product price/title for an Amazon ASIN (Apify-backed).
  *
  * @param string $region Shop region code (e.g. "de", "com") as stored in Products.Region
  * @param string $asin   10-character ASIN
@@ -15,44 +15,41 @@ require_once __DIR__ . '/paapi5/Parser.php';
  */
 function getAmazonPrice(string $region, string $asin): array|false
 {
-    $asin = trim($asin);
+    $asin = strtoupper(trim($asin));
     if (strlen($asin) !== 10) {
         error_log('YAAW getAmazonPrice: invalid ASIN length');
 
         return false;
     }
 
-    $client = new YaawPaapi5Client();
-    $response = $client->getItems($region, [$asin]);
-    if ($response === false) {
-        return false;
+    $cached = yaaw_price_cache_get($region, $asin);
+    if ($cached !== null) {
+        return $cached;
     }
 
-    if (isset($response['Errors']) && is_array($response['Errors']) && $response['Errors'] !== []) {
-        return false;
+    $map = yaaw_apify_fetch_prices([$asin], $region);
+    $product = $map[$asin] ?? false;
+    if ($product !== false) {
+        yaaw_price_cache_set($region, $asin, $product);
     }
 
-    $items = $response['ItemsResult']['Items'] ?? null;
-    if (!is_array($items) || $items === []) {
-        return false;
-    }
-
-    $first = $items[0];
-    if (!is_array($first)) {
-        return false;
-    }
-
-    return yaaw_paapi5_item_to_product($first);
+    return $product;
 }
 
 /**
- * Raw PA-API 5 GetItems payload (for debugging/scripts). Prefer getAmazonPrice() in app code.
+ * Batch fetch for autoload — populates file cache for successful items.
  *
- * @return array<string, mixed>|false
+ * @param list<string> $asins
+ * @return array<string, array{code: string, price: string, image: string, url: string, title: string}|false>
  */
-function getAmazonProductDetails(string $asin, string $shopRegion = 'de'): array|false
+function yaaw_fetch_prices_for_region(string $region, array $asins): array
 {
-    $client = new YaawPaapi5Client();
+    $map = yaaw_apify_fetch_prices($asins, $region);
+    foreach ($map as $asin => $product) {
+        if ($product !== false) {
+            yaaw_price_cache_set($region, $asin, $product);
+        }
+    }
 
-    return $client->getItems($shopRegion, [$asin]);
+    return $map;
 }

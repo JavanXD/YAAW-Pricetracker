@@ -9,8 +9,7 @@ if ($example === false) {
 }
 
 $required = [
-    'AWS_PUBLIC_KEY',
-    'AWS_PRIVATE_KEY',
+    'APIFY_TOKEN',
     'ASSOCIATE_TAG',
     'DB_HOST',
     'DB_USER',

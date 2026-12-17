@@ -9,7 +9,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
-$asin = $argv[1] ?? 'B079QHMFWC';
+$asin = $argv[1] ?? 'B005ZAJTZ2';
 $region = $argv[2] ?? 'de';
 
 if (!is_readable($root . '/core/secrets.php')) {

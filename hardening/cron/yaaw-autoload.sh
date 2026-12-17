@@ -2,8 +2,8 @@
 # Hardened cron runner for price autoload — install on the Plesk host, not in the web root.
 # Apply: chmod 700; chown yaaw-cron:yaaw-cron; store secret in /etc/yaaw/autoload.env (mode 600).
 #
-# Example crontab (every minute):
-# * * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
+# Example crontab (hourly; YAAW_REFRESH_SECONDS=86400 gates Apify fetches):
+# 0 * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
 
 set -euo pipefail
 
