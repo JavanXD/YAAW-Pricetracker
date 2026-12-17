@@ -37,8 +37,9 @@ $initime = time();
 require_once ('../mysql.php');
 require_once ('../functions/sendMail.php');
 require_once ('../functions/getAmazonPrice.php');
+require_once ('../functions/adminAuth.php');
 
-if (!isset($_GET['admin']) || isset($_GET['admin']) && $_GET['admin'] !== ADMIN_PASSWORD) {
+if (!yaaw_admin_is_authenticated()) {
     die("Failed authentication.");
 }
 

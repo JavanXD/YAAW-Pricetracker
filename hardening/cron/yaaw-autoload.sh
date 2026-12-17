@@ -18,10 +18,12 @@ source "$ENV_FILE"
 : "${YAAW_BASE_URL:?}"
 : "${YAAW_ADMIN_PASSWORD:?}"
 
+# Prefer header auth so the secret does not appear in URLs, process lists, or access logs.
 exec /usr/bin/curl \
   --fail --silent --show-error \
   --max-time 59 \
   --tlsv1.2 \
   --proto '=https' \
   --proto-redir '=https' \
-  "${YAAW_BASE_URL%/}/core/control/autoload.php?admin=${YAAW_ADMIN_PASSWORD}"
+  -H "X-Yaaw-Admin: ${YAAW_ADMIN_PASSWORD}" \
+  "${YAAW_BASE_URL%/}/core/control/autoload.php"

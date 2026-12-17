@@ -5,10 +5,11 @@
  */
 
 require_once ('../mysql.php');
+require_once ('../functions/adminAuth.php');
 
 header('Content-type:text/plain;charset=utf-8');
 
-if (!isset($_GET['admin']) || isset($_GET['admin']) && $_GET['admin'] !== ADMIN_PASSWORD) {
+if (!yaaw_admin_is_authenticated()) {
     die("Failed authentication.");
 }
 

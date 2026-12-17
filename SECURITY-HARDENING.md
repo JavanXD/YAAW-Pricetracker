@@ -1,6 +1,28 @@
 # Security hardening (YAAW-Pricetracker)
 
-Infrastructure and runtime configuration only (not CSP / browser security-header suites). AI crawler and search-engine **GET** access unchanged by design.
+Infrastructure and runtime configuration only (not CSP / browser security-header suites). Search-engine and AI bot **GET** access must stay allowed (no blanket `Disallow: /` in `robots.txt`).
+
+## Tests (CI)
+
+GitHub Actions job **security-hardening** (`scripts/hardening/run-all.sh`) on every push:
+
+| Script | Guards |
+|--------|--------|
+| `verify-disable-functions.php` | No `core/` call uses a function listed in `hardening/php/php-production.ini.snippet` `disable_functions` |
+| `verify-user-ini.php` | `core/.user.ini` hardened keys/values |
+| `verify-php-snippet-posture.php` | `php-production.ini.snippet` + `open_basedir.plesk.template` present |
+| `verify-php-outbound-tls.php` | Amazon cURL `SSL_VERIFYPEER` / `VERIFYHOST` |
+| `verify-admin-auth.php` | `yaaw_admin_is_authenticated()` query + `X-Yaaw-Admin` header |
+| `verify-secrets-example.php` | `secrets.php.example` defines + `.gitignore` blocks `core/secrets.php` |
+| `verify-htaccess.sh` | Root + `core/.htaccess` deny/index rules |
+| `verify-github-actions.sh` | Workflow `permissions.contents: read`; actions pinned to 40-char SHA |
+| `verify-dependabot.sh` | npm + github-actions ecosystems |
+| `verify-no-preview-hosts.sh` | No `workers.dev` / `.pages.dev` in app sources |
+| `verify-robots-policy.sh` | No restrictive `robots.txt` |
+| `verify-cron-scripts.sh` | Cron uses header auth, bash -n, systemd unit posture |
+| (inline) `php -l` | All `core/**/*.php` syntax |
+
+**Live smoke:** not in CI (Plesk deploy is manual). Use steps in `hardening/plesk/APPLY.md` after your Plesk phase.
 
 ## Component inventory
 
@@ -19,73 +41,76 @@ Infrastructure and runtime configuration only (not CSP / browser security-header
 ## Checklist
 
 ### PHP (`core/.user.ini`, `hardening/php/php-production.ini.snippet`)
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| `expose_php=Off`, errors logged not displayed | applied (repo) | Server copy still required on Plesk |
-| `allow_url_include=Off`, `allow_url_fopen=Off` | applied (repo) | Outbound HTTP uses cURL |
-| `file_uploads=Off`, tight post/memory limits | applied (repo) | No upload endpoints |
-| `session.cookie_*` httponly/secure/samesite | applied (repo) | For future session use |
-| `disable_functions` (exec, pcntl_*, …) | applied (snippet) | Set in Plesk/php.ini — not in `.user.ini` on many builds |
-| `open_basedir` to vhost | proposed | Needs server path; can break CLI/cron if wrong |
-| Amazon cURL TLS verify | applied | `core/functions/getAmazonPrice.php` |
+| `expose_php=Off`, errors logged not displayed | applied (repo) | `verify-user-ini.php`, snippet posture |
+| `allow_url_include=Off`, `allow_url_fopen=Off` | applied (repo) | same |
+| `file_uploads=Off`, tight post/memory limits | applied (repo) | `verify-user-ini.php` |
+| `session.cookie_*` httponly/secure/samesite | applied (repo) | `verify-user-ini.php` |
+| `disable_functions` (exec, pcntl_*, …) | applied (snippet + CI guard) | `verify-disable-functions.php`; **paste snippet on Plesk** |
+| `open_basedir` to vhost | applied (template) | `open_basedir.plesk.template`; **set path on Plesk** |
+| Amazon cURL TLS verify | applied | `verify-php-outbound-tls.php` |
 
 ### Apache (`.htaccess`, `core/.htaccess`)
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| `Options -Indexes` | applied | Root + `core/` |
-| Block `docs/Database/`, `.git`, `hardening/` | applied | Root rewrite rules |
-| Deny web access to `secrets.php`, `mysql.php` | applied | `core/.htaccess` |
-| Deny `core/functions/` direct HTTP | applied | `core/.htaccess` |
-| Deny `unittest.php` in production | applied | `core/.htaccess` |
+| `Options -Indexes` | applied | `verify-htaccess.sh` |
+| Block `docs/Database/`, `.git`, `hardening/` | applied | `verify-htaccess.sh` |
+| Deny web access to `secrets.php`, `mysql.php` | applied | `verify-htaccess.sh` |
+| Deny `core/functions/` direct HTTP | applied | `verify-htaccess.sh` |
+| Deny `unittest.php` in production | applied (repo) | `verify-htaccess.sh`; **403 after Plesk deploy** |
 
-### Secrets & config
-| Setting | Status | Notes |
+### Secrets & admin auth
+| Setting | Status | Tests |
 |---------|--------|-------|
-| `core/secrets.php` gitignored | applied | was already |
-| `core/secrets.php.example` template | applied | |
-| `.env` / keys in `.gitignore` | applied | |
-| Rotate `ADMIN_PASSWORD`; cron via env file | proposed | Needs host change; see `hardening/cron/` |
-| Move admin auth off `?admin=` query string | proposed | Needs cron + autoload change |
+| `core/secrets.php` gitignored | applied | `verify-secrets-example.php` |
+| `core/secrets.php.example` template | applied | `verify-secrets-example.php` |
+| `.env` / keys in `.gitignore` | applied | `verify-secrets-example.php` |
+| Cron via env file + `yaaw-autoload.sh` | applied (repo scripts) | `verify-cron-scripts.sh`; **install on host** |
+| `X-Yaaw-Admin` header auth (no secret in URL) | applied | `verify-admin-auth.php`, `verify-cron-scripts.sh` |
+| Legacy `?admin=` query auth | applied (compat) | `verify-admin-auth.php` |
+| Rotate `ADMIN_PASSWORD` | proposed | Requires your schedule + cron env update on server |
+| Remove legacy `?admin=` only | proposed | Breaks old crontabs until migrated |
 
 ### MySQL (`hardening/mysql/least-privilege.sql`)
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| Dedicated app user, minimal GRANTs | proposed | Run on server |
+| Dedicated app user, minimal GRANTs | proposed | **Manual on server**; no CI DB |
 
 ### Cron / systemd (`hardening/cron/`, `hardening/systemd/`)
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| `curl` TLS 1.2+, timeout, env-based secret | applied (scripts) | Install on host |
-| systemd `NoNewPrivileges`, `ProtectSystem=strict`, … | applied (units) | Optional; Pi/VM |
+| `curl` TLS 1.2+, timeout, env-based secret | applied (scripts) | `verify-cron-scripts.sh` |
+| systemd hardening directives | applied (units) | `verify-cron-scripts.sh`; optional on Pi/VM |
 
 ### Node / front-end
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| Dependabot npm | applied | `.github/dependabot.yml` |
+| Dependabot npm | applied | `verify-dependabot.sh` + npm job |
 | Vendored assets only (no runtime Node) | n/a | |
 
 ### GitHub Actions (`.github/workflows/validate.yml`)
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| `permissions: contents: read` | applied | |
-| Third-party actions pinned to commit SHA | applied | |
-| PHP syntax + `npm ci` on push | applied | |
+| `permissions: contents: read` | applied | `verify-github-actions.sh` |
+| Third-party actions pinned to commit SHA | applied | `verify-github-actions.sh` |
+| Hardening regression suite on push | applied | `security-hardening` job |
 
 ### Dependabot
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| npm | applied | |
-| github-actions | applied | Added this hardening pass |
+| npm | applied | `verify-dependabot.sh` |
+| github-actions | applied | `verify-dependabot.sh` |
 
 ### Cloudflare (yaaw.de)
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
-| HSTS on live responses | applied (platform) | Observed on production |
-| AI bots / crawlers blocked | not applicable | Baseline: Allow — do not change for this task |
-| `workers_dev` / Pages preview | not applicable | No Worker in repo |
+| HSTS on live responses | applied (platform) | Live smoke in APPLY.md (manual) |
+| AI bots / crawlers blocked | not applicable | `verify-robots-policy.sh`; baseline Allow — no zone change in repo |
+| `workers_dev` / Pages preview | not applicable | `verify-no-preview-hosts.sh` |
 
 ### Android app (`de.javan.yaaw`)
-| Setting | Status | Notes |
+| Setting | Status | Tests |
 |---------|--------|-------|
 | cleartext / backup / exported components | not applicable | Source not in this repository |
 
@@ -94,9 +119,5 @@ Infrastructure and runtime configuration only (not CSP / browser security-header
 | Target | Mechanism | Status |
 |--------|-----------|--------|
 | GitHub `master` | git push | Source of truth |
-| GitHub Actions `Validate` | push | Runs PHP lint + npm ci |
-| **www.yaaw.de (Plesk)** | **Manual / Plesk Git pull** | **Not automated from this repo** — apply per `hardening/plesk/APPLY.md` after push |
-
-## Apply on production (manual)
-
-After merging to `master`, on Plesk: pull/deploy files, merge PHP snippet in panel, install cron script, smoke-test endpoints.
+| GitHub Actions **Validate** | push | `security-hardening` + `npm-metadata` |
+| **www.yaaw.de (Plesk)** | **You deploy manually** | `hardening/plesk/APPLY.md` — separate Plesk phase |

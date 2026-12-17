@@ -1,10 +1,26 @@
 # Applying YAAW hardening on Plesk (yaaw.de)
 
-Production runs **Apache + PHP (PleskLin)** behind Cloudflare.
+Production runs **Apache + PHP (PleskLin)** behind Cloudflare. Git push updates GitHub only; you deploy this tree to the vhost yourself.
 
-1. **Deploy** the Git tree to the vhost document root (Plesk Git or SFTP).
-2. **PHP directives:** Plesk → *PHP Settings* for the domain → paste directives from `hardening/php/php-production.ini.snippet` (set `open_basedir` to this vhost path).
-3. **Per-directory:** ensure `core/.user.ini` and `core/.htaccess` are deployed (included in this repo).
-4. **Secrets:** create `core/secrets.php` from `core/secrets.php.example` on the server only.
-5. **Cron:** replace inline `curl '...?admin=PASSWORD'` with `hardening/cron/yaaw-autoload.sh` and `/etc/yaaw/autoload.env`.
-6. **MySQL:** optional `hardening/mysql/least-privilege.sql` for a dedicated app user.
+## Checklist (order)
+
+1. **Deploy** files from `master` to the vhost document root (Plesk Git, SFTP, or rsync).
+2. **Secrets:** `cp core/secrets.php.example core/secrets.php` on the server (never commit); set strong `ADMIN_PASSWORD`.
+3. **Per-directory (from repo):** confirm `core/.user.ini` and `core/.htaccess` are present after deploy.
+4. **PHP (Plesk panel):** *Domains → yaaw.de → PHP Settings → Additional configuration directives*
+   - Paste body of `hardening/php/php-production.ini.snippet` (all lines except the commented `open_basedir` example).
+   - Add `open_basedir` from `hardening/php/open_basedir.plesk.template` (replace `{DOCUMENT_ROOT}` with the vhost path, e.g. `/var/www/vhosts/yaaw.de/httpdocs`).
+   - Run **CI parity:** locally or on a build agent, `bash scripts/hardening/run-all.sh` must pass before/after you change PHP directives.
+5. **Cron:** install `hardening/cron/yaaw-autoload.sh` as `/opt/yaaw/bin/yaaw-autoload.sh` (mode `700`), create `/etc/yaaw/autoload.env` from `hardening/cron/autoload.env.example` (mode `600`). Crontab: `* * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1`  
+   - Uses **`X-Yaaw-Admin` header** (no password in URL). Legacy `?admin=` still works until you remove it.
+6. **MySQL (optional):** run `hardening/mysql/least-privilege.sql` as DBA; point `core/secrets.php` at the new user.
+7. **Smoke (production):**
+   - `curl -sS -o /dev/null -w '%{http_code}\n' https://www.yaaw.de/` → `200`
+   - `curl -sS 'https://www.yaaw.de/core/control/getProductList.php'` → JSON error for missing email
+   - `curl -sS 'https://www.yaaw.de/core/control/autoload.php'` → `Failed authentication.`
+   - After deploy: `curl -sS -o /dev/null -w '%{http_code}\n' https://www.yaaw.de/core/control/unittest.php` → `403`
+   - Do **not** add a restrictive `robots.txt` (search/AI crawlers must stay allowed).
+
+## CI tests (repo)
+
+On every push, GitHub Actions job **security-hardening** runs `scripts/hardening/run-all.sh` (PHP/disable_functions parity, `.htaccess`, workflows, dependabot, etc.). See `SECURITY-HARDENING.md` → *Tests*.

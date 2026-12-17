@@ -1,0 +1,5 @@
+; Append under Plesk → PHP Settings → Additional configuration directives.
+; Replace DOCUMENT_ROOT with the vhost path shown in Plesk (often ends in /httpdocs).
+; Include /tmp so PHP session/temp files work if sessions are enabled later.
+
+open_basedir = {DOCUMENT_ROOT}/:/tmp
