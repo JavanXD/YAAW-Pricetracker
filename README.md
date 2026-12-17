@@ -53,6 +53,5 @@ YAAW no longer uses Amazon PA-API. Prices come from an [Apify](https://apify.com
    See `docs/CRON.md`. HTTP `autoload.php` + `yaaw-autoload.sh` remain for legacy installs.
 6. **Front-end**: static HTML/JS is served from the repository root; API lives under `core/control/`. No hard-coded production URL is required in `assets/js/app.js` when hosted at your site root.
 
-Hardening for production: `SECURITY-HARDENING.md` and `hardening/plesk/APPLY.md`.
 
 Tests and CI: `TESTING.md`.

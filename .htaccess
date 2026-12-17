@@ -1,6 +1,5 @@
 RewriteEngine on
 
-# Infrastructure hardening (see hardening/apache/site-root.htaccess.snippet)
 Options -Indexes
 RewriteRule ^docs/Database/ - [F,L]
 RewriteRule (^|/)\.git - [F,L]

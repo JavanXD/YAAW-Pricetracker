@@ -1,5 +1,3 @@
-# Apache hardening for the PHP backend (not HTTP security headers — those live on Cloudflare).
-
 # No directory listings under /core/
 Options -Indexes
 
