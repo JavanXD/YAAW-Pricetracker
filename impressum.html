@@ -7,7 +7,7 @@
     <title>YAAW - Impressum</title>
     <meta name="robots" content="disallow, noindex" />
 
-    <meta name="viewport" content="width=device-width">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <link rel="shortcut icon" href="assets/img/favicon.ico" type="image/x-icon">
     <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
@@ -28,13 +28,16 @@
     ga('set', 'anonymizeIp', true);
     ga('send', 'pageview');
 </script>
-<nav class="navbar navbar-light bg-light">
-    <a class="navbar-brand" href="index.html">
-        <img src="assets/img/logo.svg" width="30" height="30" class="d-inline-block align-top" alt="">
-        Yet Another Amazon Watcher
-    </a>
+<nav class="navbar navbar-light bg-light yaaw-navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="index.html">
+            <img src="assets/img/logo.svg" width="26" height="26" class="d-inline-block align-top" alt="">
+            <span class="d-none d-md-inline">Yet Another Amazon Watcher</span>
+            <span class="d-inline d-md-none">YAAW</span>
+        </a>
+    </div>
 </nav>
-<div class="container-fluid">
+<div class="container-fluid yaaw-page-wrap">
     <div class="row justify-content-center g-0">
         <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
                 <div class="row g-3">
@@ -164,9 +167,11 @@
     </div>
 </div>
 <footer class="footer">
-    <div class="container">
-        <p class="text-muted text-end mb-0 small"><strong>&copy; <a href="https://www.yaaw.de/" class="text-uppercase text-warning" target="_blank">yaaw.de</a></strong> | <a href="impressum.html" class="text-white">Impressum & Datenschutz</a> | <a href="https://github.com/JavanXD/AmazonWatcher" class="text-uppercase text-white" rel="noopener" target="_blank"><i class="fa fa-github fa-2x" aria-hidden="true"></i></a> </p>
-    </div>
+    <p class="footer-links text-muted mb-0">
+        <strong>&copy; <a href="https://www.yaaw.de/" class="text-uppercase text-warning" target="_blank">yaaw.de</a></strong>
+        <a href="impressum.html" class="text-white">Impressum</a>
+        <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="text-white" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>
+    </p>
 </footer>
 <script>
     // Contact details filled by JS (reverse + UTF-8 base64), same scheme as imprint.javan.de.

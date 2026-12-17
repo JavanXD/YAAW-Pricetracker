@@ -26,7 +26,7 @@ test('index.html login flow stores email and opens list', async ({ page }) => {
     });
   });
   await page.goto('/index.html');
-  await expect(page.locator('h1')).toContainText('Price-Tracker');
+  await expect(page.locator('h1')).toContainText('Preis-Tracker');
   await page.fill('#email', TEST_EMAIL);
   await page.locator('form button[type="submit"]').click();
   await page.waitForURL('**/list.html');

@@ -168,6 +168,13 @@ function removeProduct(TrackID) {
         });
 }
 
+function yaawSetEmptyProductsVisible(show) {
+    var el = document.getElementById('yaaw-empty-products');
+    if (el) {
+        el.classList.toggle('d-none', !show);
+    }
+}
+
 function addProductToLayout(product) {
     var favColor = product.IsFavorite == 1 ? 'text-danger' : '';
     var muteColor = product.IsMuted == 1 ? 'fa-bell-slash' : 'fa-bell text-success';
@@ -179,44 +186,54 @@ function addProductToLayout(product) {
     var productId = parseInt(product.ProductID, 10);
 
     var priceInfo =
-        'Preishoch: <strong>' + escapeHtml(product.Max) + '</strong> <i class="fa fa-long-arrow-up text-danger" aria-hidden="true"></i><br class="d-sm-none" /> '
-        + ' Preistief: <strong>' + escapeHtml(product.Min) + '</strong> <i class="fa fa-long-arrow-down text-success" aria-hidden="true"></i><br class="d-sm-none" /> '
-        + ' Preismittel: <strong>' + escapeHtml(product.AVG) + '</strong> <b class="text-warning" aria-hidden="true">Ø</b> ';
+        'Hoch: <strong>' + escapeHtml(product.Max) + '</strong> <i class="fa fa-long-arrow-up text-danger" aria-hidden="true"></i> · '
+        + 'Tief: <strong>' + escapeHtml(product.Min) + '</strong> <i class="fa fa-long-arrow-down text-success" aria-hidden="true"></i> · '
+        + 'Ø <strong>' + escapeHtml(product.AVG) + '</strong>';
 
     var card =
-        '<div class="card-header" role="tab" id="heading_' + trackId + '"><h5 class="mb-0 text-truncate notranslate">'
-        + '<button type="button" title="Beobachtung beenden" class="btn btn-sm btn-outline-secondary fa fa-remove" onclick="removeProduct(' + trackId + ')"></button> '
-        + '<button type="button" title="Favorit markieren" class="btn btn-sm btn-outline-secondary ' + favColor + ' fa fa-heart" onclick="favoriteTrack(' + trackId + ')"></button> '
-        + '<button type="button" title="E-Mail Benachrichtigung (de)aktivieren" class="btn btn-sm btn-outline-secondary ' + muteColor + ' fa" onclick="muteTrack(' + trackId + ')"></button> '
-        + '<a data-bs-toggle="collapse" data-bs-parent="#accordion" href="#collapse_' + trackId + '" aria-expanded="false" aria-controls="collapse_' + trackId + '" class="text-decoration-none">'
+        '<div class="card-header border-bottom-0" role="tab" id="heading_' + trackId + '">'
+        + '<div class="yaaw-product-header notranslate">'
+        + '<a data-bs-toggle="collapse" data-bs-parent="#accordion" href="#collapse_' + trackId + '" aria-expanded="false" aria-controls="collapse_' + trackId + '" class="yaaw-product-title">'
         + title
-        + '</a></h5></div>'
-        + '<div id="collapse_' + trackId + '" class="collapse" role="tabpanel" aria-labelledby="heading_' + trackId + '"><div class="card-body">'
-        + '<img src="' + img + '" alt="" class="float-start amazon-image me-2 mb-2" />'
-        + '<a href="' + productUrl + '" target="_blank" rel="noreferrer noopener" class="text-muted">' + title + '</a>'
-        + '<p><i class="fa fa-play" aria-hidden="true"></i> Preis gestartet bei <strong>' + escapeHtml(product.PriceStarted) + ' ' + code + '</strong> '
-        + '<br /><i class="fa fa-bell" aria-hidden="true"></i> Benachrichtigung bei <strong>' + escapeHtml(product.PriceAlarm) + ' ' + code + '</strong></p>'
-        + '<a href="' + productUrl + '" target="_blank" rel="noreferrer" class="btn btn-outline-secondary text-success float-end"><i class="fa fa-shopping-cart" aria-hidden="true"></i> Zum Angebot</a>'
-        + '<p>' + priceInfo + '</p>'
-        + '<button type="button" onclick="loadChart(' + productId + ', ' + trackId + ');$(this).hide();" class="btn btn-outline-secondary text-warning"><i class="fa fa-line-chart" aria-hidden="true"></i> Preisverlauf anzeigen</button>'
+        + '</a>'
+        + '<div class="yaaw-product-actions">'
+        + '<button type="button" title="Beobachtung beenden" aria-label="Beobachtung beenden" class="btn btn-sm btn-outline-secondary yaaw-icon-btn fa fa-remove" onclick="event.stopPropagation();removeProduct(' + trackId + ')"></button>'
+        + '<button type="button" title="Favorit markieren" aria-label="Favorit markieren" class="btn btn-sm btn-outline-secondary yaaw-icon-btn ' + favColor + ' fa fa-heart" onclick="event.stopPropagation();favoriteTrack(' + trackId + ')"></button>'
+        + '<button type="button" title="E-Mail Benachrichtigung umschalten" aria-label="E-Mail Benachrichtigung umschalten" class="btn btn-sm btn-outline-secondary yaaw-icon-btn ' + muteColor + ' fa" onclick="event.stopPropagation();muteTrack(' + trackId + ')"></button>'
+        + '</div></div>'
+        + '<p class="yaaw-product-meta mb-0">'
+        + '<i class="fa fa-bell" aria-hidden="true"></i> Wunschpreis <strong>' + escapeHtml(product.PriceAlarm) + ' ' + code + '</strong>'
+        + ' · Start <strong>' + escapeHtml(product.PriceStarted) + ' ' + code + '</strong>'
+        + '</p></div>'
+        + '<div id="collapse_' + trackId + '" class="collapse" role="tabpanel" aria-labelledby="heading_' + trackId + '"><div class="card-body pt-2">'
+        + '<div class="d-flex gap-2 align-items-start mb-2">'
+        + '<img src="' + img + '" alt="" class="amazon-image flex-shrink-0" />'
+        + '<a href="' + productUrl + '" target="_blank" rel="noreferrer noopener" class="small text-muted">' + title + '</a>'
+        + '</div>'
+        + '<p class="small mb-2">' + priceInfo + '</p>'
+        + '<div class="d-flex flex-wrap gap-2">'
+        + '<a href="' + productUrl + '" target="_blank" rel="noreferrer" class="btn btn-sm btn-outline-secondary text-success"><i class="fa fa-shopping-cart" aria-hidden="true"></i> Zum Angebot</a>'
+        + '<button type="button" onclick="loadChart(' + productId + ', ' + trackId + ');$(this).hide();" class="btn btn-sm btn-outline-secondary text-warning"><i class="fa fa-line-chart" aria-hidden="true"></i> Verlauf</button>'
+        + '</div>'
         + '<div id="chart_' + trackId + '" class="chart"></div>'
         + '</div></div>';
 
-    $('#accordion').append('<div class="card mb-2" id="card_' + trackId + '">' + card + '</div>');
+    $('#accordion').append('<div class="card mb-2 yaaw-product-card" id="card_' + trackId + '">' + card + '</div>');
 }
 
 function loadProductList() {
     yaawApiPost('getProductList.php', {})
         .done(function (response) {
+            $('#accordion .card').remove();
             if (typeof response.error !== 'undefined') {
                 if (response.error === 'Empty.') {
-                    $('#accordion .card').remove();
+                    yaawSetEmptyProductsVisible(true);
                 }
             } else if (Array.isArray(response)) {
-                $('#accordion .card').remove();
                 response.forEach(function (item) {
                     addProductToLayout(item);
                 });
+                yaawSetEmptyProductsVisible(response.length === 0);
             }
         })
         .fail(function () {

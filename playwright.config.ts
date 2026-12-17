@@ -2,7 +2,12 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  testIgnore: ['**/pages.spec.ts', '**/add-product-pages.spec.ts', '**/layout-screenshots.spec.ts'],
+  testIgnore: [
+    '**/pages.spec.ts',
+    '**/add-product-pages.spec.ts',
+    '**/layout-screenshots.spec.ts',
+    '**/mobile-first-screenshots.spec.ts',
+  ],
   timeout: 60_000,
   use: {
     baseURL: 'http://127.0.0.1:8765',

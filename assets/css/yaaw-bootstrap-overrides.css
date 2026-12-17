@@ -1,25 +1,177 @@
-/* YAAW overrides on top of Bootstrap 5 */
+/* YAAW overrides on top of Bootstrap 5 — mobile first */
 
 .btn {
   border-radius: 0;
 }
 
-/* Replaces removed Bootstrap 4/5 .jumbotron */
 .yaaw-main-panel.app,
 .jumbotron.app {
-  padding: 2rem 1.5rem;
-  margin: 20px auto 1.5rem;
-  border-radius: 0.3rem;
-  background-color: rgba(253, 247, 247, 0.92);
+  padding: 0.75rem;
+  margin: 0;
+  border-radius: 0;
+  background-color: rgba(253, 247, 247, 0.98);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
-@media (min-width: 768px) {
-  .yaaw-main-panel.app,
-  .jumbotron.app {
-    padding: 2.5rem 2.5rem;
-  }
+.yaaw-page-title {
+  font-size: clamp(1.25rem, 4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+}
+
+.yaaw-page-lead {
+  font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+  margin-bottom: 0.75rem;
+}
+
+.yaaw-page-lead-short {
+  font-size: 0.9rem;
+  color: #495057;
+  margin-bottom: 0.75rem;
+}
+
+.yaaw-navbar.navbar {
+  min-height: 44px;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.yaaw-navbar .navbar-brand {
+  font-size: 1rem;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+}
+
+.yaaw-navbar .navbar-brand img {
+  width: 26px;
+  height: 26px;
+}
+
+.yaaw-account-panel {
+  padding: 0.5rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.yaaw-account-panel .yaaw-account-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+
+.yaaw-account-panel .yaaw-account-email {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.yaaw-account-panel .yaaw-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.yaaw-account-panel .btn {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.45rem;
+  min-height: 36px;
+}
+
+.yaaw-product-card .card-header {
+  padding: 0.5rem 0.65rem;
+}
+
+.yaaw-product-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.yaaw-product-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.yaaw-product-title:hover {
+  color: #0d6efd;
+}
+
+.yaaw-product-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.yaaw-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.yaaw-product-meta {
+  font-size: 0.8rem;
+  color: #6c757d;
+  margin-top: 0.35rem;
+}
+
+.yaaw-product-meta strong {
+  color: #212529;
+}
+
+.yaaw-add-section {
+  scroll-margin-top: 4rem;
+}
+
+.yaaw-add-sticky {
+  background: rgba(253, 247, 247, 0.98);
+}
+
+.yaaw-add-form .form-control::placeholder {
+  font-size: 0.85rem;
+}
+
+.yaaw-price-hint-panel {
+  padding: 0.65rem 0;
+}
+
+.yaaw-price-hint-panel .form-label {
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.footer {
+  padding: 0.65rem 0.75rem 1rem;
+  margin-top: 0;
+  color: #adb5bd;
+  font-size: 0.75rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+}
+
+.footer-links .fa-github {
+  font-size: 1.15rem;
 }
 
 .navbar.bg-faded,
@@ -28,20 +180,9 @@
 }
 
 .amazon-image {
-  max-width: 120px;
-  max-height: 120px;
+  max-width: 96px;
+  max-height: 96px;
   object-fit: contain;
-}
-
-.footer {
-  padding: 1rem 0 1.25rem;
-  margin-top: 0.5rem;
-  color: #adb5bd;
-  text-align: end;
-}
-
-.footer .container {
-  max-width: 1140px;
 }
 
 .loader {
@@ -59,7 +200,100 @@
   color: #ff9f0e;
 }
 
-/* Full-width alerts inside flex/grid rows */
 .row > .alert {
   width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  body.bg {
+    background-color: rgba(253, 247, 247, 0.98);
+  }
+
+  .container-fluid.yaaw-page-wrap {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .yaaw-add-sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 1020;
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    padding: 0.65rem 0.75rem 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  .yaaw-add-form .input-group.yaaw-url-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .yaaw-add-form .yaaw-url-group .form-control {
+    border-radius: 0.25rem;
+    width: 100%;
+  }
+
+  .yaaw-add-form .yaaw-url-group .btn {
+    width: 100%;
+    margin-top: 0.35rem;
+    min-height: 44px;
+  }
+
+  .yaaw-login-group.input-group-lg {
+    flex-wrap: wrap;
+  }
+
+  .yaaw-login-group .form-control,
+  .yaaw-login-group .btn {
+    min-height: 44px;
+  }
+
+  .yaaw-login-group .btn {
+    flex: 1 1 auto;
+  }
+
+  .yaaw-share-buttons .btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.4rem 0.55rem;
+  }
+
+  .yaaw-share-buttons .fa-2x {
+    font-size: 1.35em;
+  }
+}
+
+@media (min-width: 768px) {
+  .yaaw-main-panel.app,
+  .jumbotron.app {
+    padding: 2rem 2.25rem;
+    margin: 1.25rem auto 1.5rem;
+    border-radius: 0.3rem;
+    max-width: 960px;
+  }
+
+  .yaaw-page-wrap .col-md-11 {
+    max-width: 960px;
+  }
+
+  .yaaw-page-lead-short {
+    display: none;
+  }
+
+  .amazon-image {
+    max-width: 120px;
+    max-height: 120px;
+  }
+
+  .footer-links .fa-github {
+    font-size: 1.5rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .yaaw-main-panel.app {
+    padding: 2.5rem 2.5rem;
+  }
 }
