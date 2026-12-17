@@ -1,5 +1,4 @@
 
-
 # YAAW.de -  Yet Another Pricetracker for Amazon
 YAAW.de is a price monitoring service for Amazon products that informs you about positive price changes of your desired products.
 
@@ -29,21 +28,30 @@ YAAW.de is a price monitoring service for Amazon products that informs you about
 ## Used technologies
 * PHP used for back-end
 * MySql used for database
-* jQuery, Fontawesome and Bootstrap4 used for front-end
+* jQuery, Fontawesome and Bootstrap used for front-end
 
 ## Contribute
 I'm happy about pull requests. I do not actively develop the project because it already meets the basic requirements for a price guard. However, I would be happy about an internationalization. Translations would have to be added. Currently YAAW.de is mostly for the Amazon.de market with german messages.
 ### Roadmap (To-Dos)
 * Multilanguage support 
 
-## Setup your own pricetracker for amazon
+## Self-hosting
 
-1. Create MySql Database. Import `\docs\Database\yaaw.sql`
-2. Register Amazon account and create [AWS API Keys](https://console.aws.amazon.com/iam/home?region=us-west-2#/security_credential).
-3. Copy `core/secrets.php.example` to `core/secrets.php` and fill in credentials (never commit `secrets.php`). See `SECURITY-HARDENING.md` and `hardening/plesk/APPLY.md` for production hardening.
-4. Add Cronjob to enable price tracking and email notifications (prefer hardened script):
-    ```
-    * * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
-    ```
-    See `hardening/cron/yaaw-autoload.sh` and `hardening/cron/autoload.env.example`.
-5. Check `url` variable within `\assets\js\app.js` to locate the running backend.
+YAAW no longer uses Amazon PA-API. Prices come from an [Apify](https://apify.com/) actor (`delicious_zebu/amazon-product-details-scraper`). A free Apify plan is enough for light personal use; create a token in the Apify Console.
+
+1. **PHP 8.3+** with extensions `curl`, `mysqli`, and outbound HTTPS (TLS verification enabled).
+2. **MySQL / MariaDB**: import `docs/Database/yaaw.sql` into a new database.
+3. **Secrets**: copy `core/secrets.example.php` (or `core/secrets.php.example`) to `core/secrets.php` and set:
+   - `APIFY_TOKEN` — required for live prices (without it, products still save with “price pending” and the cron job retries).
+   - `DB_*`, `CORS`, `WATCHER_URI`, `ASSOCIATE_TAG` (Amazon affiliate tag for links in emails), `ADMIN_PASSWORD` (for the cron/autoload header).
+4. **Price cache (optional)**: by default caches under `data/price-cache` in the repo; on production set `YAAW_PRICE_CACHE_DIR` in `secrets.php` to a path outside the web root.
+5. **Cron**: run the autoload script about hourly (updates prices and sends mail). Example:
+   ```
+   0 * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
+   ```
+   See `hardening/cron/yaaw-autoload.sh` and `hardening/cron/autoload.env.example`.
+6. **Front-end**: static HTML/JS is served from the repository root; API lives under `core/control/`. No hard-coded production URL is required in `assets/js/app.js` when hosted at your site root.
+
+Hardening for production: `SECURITY-HARDENING.md` and `hardening/plesk/APPLY.md`.
+
+Tests and CI: `TESTING.md`.

@@ -20,3 +20,14 @@ function yaaw_admin_is_authenticated(): bool
 
     return hash_equals($expected, $header);
 }
+
+/** Send 403 and exit when admin credentials are missing or invalid. */
+function yaaw_admin_require(): void
+{
+    if (!yaaw_admin_is_authenticated()) {
+        if (!headers_sent()) {
+            http_response_code(403);
+        }
+        die('Failed authentication.');
+    }
+}

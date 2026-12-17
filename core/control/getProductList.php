@@ -1,15 +1,16 @@
 <?php
 
-require_once ('../mysql.php');
+require_once '../mysql.php';
+require_once '../functions/requestEmail.php';
 
 header('Content-type:application/json;charset=utf-8');
 header('Access-Control-Allow-Origin: ' . CORS);
 
-$list = Array();
+$list = [];
+$emailRaw = yaaw_request_email();
 
-if (isset($_REQUEST['email']) && filter_var($_REQUEST['email'], FILTER_VALIDATE_EMAIL))
-{
-    $email = $mysqli->real_escape_string($_REQUEST['email']);
+if ($emailRaw !== null) {
+    $email = $mysqli->real_escape_string($emailRaw);
 
     $sql = "SELECT Tracks.TrackID, Tracks.IsMuted, Tracks.IsFavorite, Products.ProductID, Products.ProductTitle, Products.ProductUrl, Products.ProductImage, Products.ProductCode, Tracks.PriceStarted, Tracks.PriceAlarm 
             FROM Tracks, Users, Products
@@ -20,33 +21,29 @@ if (isset($_REQUEST['email']) && filter_var($_REQUEST['email'], FILTER_VALIDATE_
             ORDER BY Tracks.IsFavorite DESC, Tracks.Created ASC";
     $result = $mysqli->query($sql);
 
-    if ($result->num_rows > 0) {
-        // output data of each row
+    if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) {
-
-            // hol zu dem Produkt noch des Maxima und das Minima
+            $productId = (int) $row['ProductID'];
             $sql = 'SELECT ROUND(MIN(Price),2) AS "Min", ROUND(MAX(Price),2) AS "Max", ROUND(AVG(Price),2) AS "AVG", Price AS "Newest", Time
             FROM Prices
-            WHERE ProductID = "' . $row['ProductID'] . '"
+            WHERE ProductID = "' . $productId . '"
             ORDER BY Time DESC
             LIMIT 0,1';
             $result_product = $mysqli->query($sql);
-            $row_product = $result_product->fetch_assoc();
+            $row_product = $result_product ? $result_product->fetch_assoc() : null;
 
-            // erweitere Array um Maxima und Minima
-            $row["Min"] = $row_product["Min"];
-            $row["Max"] = $row_product["Max"];
-            $row["AVG"] = $row_product["AVG"];
+            $row['Min'] = $row_product['Min'] ?? null;
+            $row['Max'] = $row_product['Max'] ?? null;
+            $row['AVG'] = $row_product['AVG'] ?? null;
 
-            // füge erweitertes Produkt der Liste hinzu
             $list[] = $row;
         }
-        echo json_encode( $list );
+        echo json_encode($list);
         exit;
-    } else {
-        $error["error"] = "Empty.";
     }
+    $error = ['error' => 'Empty.'];
 } else {
-    $error["error"] = "Wrong parameter.";
+    $error = ['error' => 'Wrong parameter.'];
 }
-echo json_encode( $error );
+
+echo json_encode($error);

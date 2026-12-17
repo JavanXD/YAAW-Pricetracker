@@ -1,17 +1,19 @@
 <?php
 
 /**
- * Gets ASIN by url of a product
+ * Gets ASIN by url of a product.
+ *
+ * @return string|false 10-character ASIN or false
  */
 function getAmazonASIN($url) {
-    $pattern = "%/([a-zA-Z0-9]{10})(?:[/?]|$)%";
-    preg_match($pattern, $url, $matches);
-    if($matches && isset($matches[1])) {
-        $asin = $matches[1];
-    } else {
-        echo "Couldn't parse url and extract ASIN: {$url}";
+    if (!is_string($url) || $url === '') {
         return false;
     }
-    return $asin;
-}
+    $pattern = '%/([a-zA-Z0-9]{10})(?:[/?]|$)%';
+    if (preg_match($pattern, $url, $matches) && isset($matches[1])) {
+        return $matches[1];
+    }
+    error_log('YAAW getAmazonASIN: could not extract ASIN from URL');
 
+    return false;
+}

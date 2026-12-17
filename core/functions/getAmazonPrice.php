@@ -5,6 +5,7 @@ if (!defined('ASSOCIATE_TAG') && file_exists(__DIR__ . '/../secrets.php')) {
 }
 require_once __DIR__ . '/price/apify.php';
 require_once __DIR__ . '/price/cache.php';
+require_once __DIR__ . '/validation.php';
 
 /**
  * Fetch product price/title for an Amazon ASIN (Apify-backed).
@@ -15,12 +16,13 @@ require_once __DIR__ . '/price/cache.php';
  */
 function getAmazonPrice(string $region, string $asin): array|false
 {
-    $asin = strtoupper(trim($asin));
-    if (strlen($asin) !== 10) {
-        error_log('YAAW getAmazonPrice: invalid ASIN length');
+    $asin = yaaw_normalize_asin($asin);
+    if ($asin === null) {
+        error_log('YAAW getAmazonPrice: invalid ASIN');
 
         return false;
     }
+    $region = yaaw_normalize_shop_region($region);
 
     $cached = yaaw_price_cache_get($region, $asin);
     if ($cached !== null) {

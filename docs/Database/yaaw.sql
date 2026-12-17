@@ -71,8 +71,8 @@ CREATE TABLE `Tracks` (
   `IsMuted` tinyint(1) NOT NULL DEFAULT '0',
   `PriceStarted` float NOT NULL,
   `PriceAlarm` float NOT NULL,
-  `LastEmail` int(11) NOT NULL,
-  `LastEmailPrice` float NOT NULL
+  `LastEmail` int(11) NOT NULL DEFAULT '0',
+  `LastEmailPrice` float NOT NULL DEFAULT '0'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- --------------------------------------------------------

@@ -1,353 +1,263 @@
-/** 
- * Diese JavaScript Datei beinhaltet die AJAX-Kommunikation.
- * 
- * @projectname YAAW.de
- * @version 0.1
- * @author Javan Rasokat
- * @copyright 2017
- * 
+/**
+ * YAAW.de list page — AJAX via POST JSON (email never in URLs).
  */
 
-url = "https://www.yaaw.de";
-path = url + "/core/control/";
- 
- /**
- * Gibt den Cookiewert zurück.
- *
- * @param {string} cname - Name der Cookie.
- */
-function getCookie(cname) {
-    var name = cname + "=";
-    var decodedCookie = decodeURIComponent(document.cookie);
-    var ca = decodedCookie.split(';');
-    for(var i = 0; i <ca.length; i++) {
-        var c = ca[i];
-        while (c.charAt(0) == ' ') {
-            c = c.substring(1);
-        }
-        if (c.indexOf(name) == 0) {
-            return c.substring(name.length, c.length);
-        }
-    }
-    return "";
-}
+var path = 'core/control/';
 
- /**
- * Setzen einer Cookie.
- *
- * @param {string} cname - Name der Cookie.
- * @param {string} cvalue - Wert der Cookie.
- * @param {string} exdays - Dauer der Cookie.
- */
-function setCookie(cname, cvalue, exdays) {
-    var d = new Date();
-    d.setTime(d.getTime() + (exdays*24*60*60*1000));
-    var expires = "expires="+ d.toUTCString();
-    document.cookie = cname + "=" + cvalue + ";" + expires + ";path=/";
-}
-
- /**
- * Gibt den GET Parameterwert zurück.
- *
- * @param {string} name - Name des Parameters.
- */
-$.urlParam = function(name) {
-    var results = new RegExp('[\?&]' + name + '=([^&#]*)').exec(window.location.href);
-    return (results != null) ? results[1] || 0 : "undefined";
-}
-
- /**
- * Prüft den Parameter auf Gültigkeit.
- *
- * @param {string} emailAddress - E-Mail-Adresse.
- */
 function isValidEmailAddress(emailAddress) {
     var pattern = /^([a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+(\.[a-z\d!#$%&'*+\-\/=?^_`{|}~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]+)*|"((([ \t]*\r\n)?[ \t]+)?([\x01-\x08\x0b\x0c\x0e-\x1f\x7f\x21\x23-\x5b\x5d-\x7e\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|\\[\x01-\x09\x0b\x0c\x0d-\x7f\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]))*(([ \t]*\r\n)?[ \t]+)?")@(([a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[a-z\d\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.)+([a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]|[a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF][a-z\d\-._~\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF]*[a-z\u00A0-\uD7FF\uF900-\uFDCF\uFDF0-\uFFEF])\.?$/i;
     return pattern.test(emailAddress);
 }
 
-email = decodeURIComponent($.urlParam('email'));
-urlIntent = decodeURIComponent($.urlParam('url'));
+function escapeHtml(text) {
+    if (text == null) {
+        return '';
+    }
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
-if (email == "undefined") {
-    if (urlIntent != "undefined") {
-        email = getCookie("email");
-        if (email != "undefined") {
-            location.href = "list.html?email=" + email + "&url=" + urlIntent;
-        }else{
-            location.href = "index.html?nocookie";
-        }
-    }else{
-        location.href = "index.html?noemail";
+function yaawApiPost(endpoint, payload) {
+    var body = payload || {};
+    if (typeof email !== 'undefined' && email) {
+        body.email = email;
+    }
+    return $.ajax({
+        url: path + endpoint,
+        method: 'POST',
+        contentType: 'application/json; charset=utf-8',
+        dataType: 'json',
+        data: JSON.stringify(body)
+    });
+}
+
+var boot = yaawSession.bootstrapFromUrl();
+var email = boot.email;
+var urlIntent = boot.productUrl;
+var pendingActions = boot.pending;
+
+if (!email || !isValidEmailAddress(email)) {
+    window.location.href = 'index.html';
+}
+
+function refreshAccountUi() {
+    var el = document.getElementById('yaaw-account-email');
+    if (el) {
+        el.textContent = email;
     }
 }
 
-// redirect to login page
-if ( !isValidEmailAddress( email ) ) 
-{
-    location.href = "index.html?notvalid";
+function yaawChangeEmail() {
+    var next = window.prompt('Neue E-Mail-Adresse für YAAW:', email);
+    if (!next) {
+        return;
+    }
+    if (!isValidEmailAddress(next)) {
+        alert('Bitte eine gültige E-Mail-Adresse eingeben.');
+        return;
+    }
+    yaawSession.setEmail(next);
+    email = next;
+    refreshAccountUi();
+    loadProductList();
 }
 
-// save email to cookie to remember login
-setCookie("email", email, 32);
+function yaawForgetMe() {
+    if (!window.confirm('Alle lokalen Einstellungen auf diesem Gerät löschen und zur Startseite?')) {
+        return;
+    }
+    yaawSession.clearSession();
+    window.location.href = 'index.html';
+}
 
-// insert a product by sharing
-if (urlIntent != "undefined") 
-{
+if (urlIntent) {
     $('#product_url').val(urlIntent);
-    $("html, body").animate({ scrollTop: $(document).height() }, "slow");
+    $('html, body').animate({ scrollTop: $(document).height() }, 'slow');
 }
 
- /**
- * Sendet einen AJAX-Request auf den REST-Service.
- * Fügt das Produkt hinzu.
- *
- * @param {object} form - Beinhaltet die Eingabefelder aus dem Formular.
- * @param {object} event - Das durch den Klick ausgelöste Event.
- */
 function addProduct(form, event) {
     event.preventDefault();
 
     var productLink = form.product_url.value;
     var priceAlarm = form.price.value;
 
-    // remove warning
-    $('input[name=poduct_url]').parent().removeClass("has-danger");
-    $('input[name=price]').parent().removeClass("has-danger");
+    $('input[name=product_url]').parent().removeClass('has-danger');
+    $('input[name=price]').parent().removeClass('has-danger');
 
-        // Fehlerhafte Eingabe optisch markieren
-        if (productLink == "" && priceAlarm == ""){
-            // both fields are empty
-            $('input[name=product_url]').parent().addClass("has-danger");
-            $('input[name=price]').parent().addClass("has-danger");
-
-            alert("Produkt-URL und Wunsch-Preis eingeben.");
-        }
-        else if (productLink == ""){
-            //product input is empty
-            $('input[name=product_url]').parent().addClass("has-danger");
-            alert("Produkt-URL eingeben.");
-        }
-        else if (priceAlarm == ""){
-            // price input is empty
-            $('input[name=price]').parent().addClass("has-danger");
-            alert('Wunsch-Preis eingeben.');
-
-
-        }else{
-            // Ajax request auf back-end
-            var addProduct = $.get(path + "addProduct.php", {
-                email: email,
-                product_url: productLink,
-                priceAlarm: priceAlarm
-            }, function (response) {
-
-                if(typeof response["error"] != "undefined"){
-                    alert(response["error"]);
-                }else{
-                    //addProductToLayout(response);
-                    loadProductList();
-
-                    // make fields empty
-                    form.product_url.value = "";
-                    form.price.value = "";
-
+    if (productLink === '' && priceAlarm === '') {
+        $('input[name=product_url]').parent().addClass('has-danger');
+        $('input[name=price]').parent().addClass('has-danger');
+        alert('Produkt-URL und Wunsch-Preis eingeben.');
+    } else if (productLink === '') {
+        $('input[name=product_url]').parent().addClass('has-danger');
+        alert('Produkt-URL eingeben.');
+    } else if (priceAlarm === '') {
+        $('input[name=price]').parent().addClass('has-danger');
+        alert('Wunsch-Preis eingeben.');
+    } else {
+        yaawApiPost('addProduct.php', {
+            product_url: productLink,
+            priceAlarm: priceAlarm
+        })
+            .done(function (response) {
+                if (response && typeof response.error !== 'undefined') {
+                    alert(response.error);
+                    return;
                 }
-
+                loadProductList();
+                form.product_url.value = '';
+                form.price.value = '';
+                if (response && response.info) {
+                    alert(response.info);
+                }
             })
-                .done(function () {
-                    // remove warning
-                    $('input[name=poduct_url]').parent().removeClass("has-danger");
-                    $('input[name=price]').parent().removeClass("has-danger");
-                })
-                .fail(function () {
-                    alert("Fehler beim Speichern. Überprüfe deine Eingabefelder.");
-                });
-        }
+            .fail(function (xhr) {
+                var msg = 'Speichern fehlgeschlagen. Bitte Eingaben prüfen.';
+                try {
+                    var parsed = JSON.parse(xhr.responseText);
+                    if (parsed && parsed.error) {
+                        msg = parsed.error;
+                    } else if (xhr.status === 0) {
+                        msg = 'Preisquelle oder Server nicht erreichbar. Ist APIFY_TOKEN in core/secrets.php gesetzt?';
+                    }
+                } catch (e) {
+                    // keep default
+                }
+                alert(msg);
+            });
+    }
 
     return false;
-
 }
 
- /**
- * Sendet einen AJAX-Request auf den REST-Service.
- * Entfernt ein Produkt aus der Produktliste.
- *
- * @param {int} TrackID - Die ID des Tracks.
- */
 function removeProduct(TrackID) {
-
-    var removeQuestion = window.confirm("Möchtest du die Überwachung wirklich beenden und das Produkt aus der Liste entfernen?");
-    if (removeQuestion)
-    {
-        // Ajax request auf back-end
-        var removeProduct = $.get(path + "removeProduct.php", {"email": email, TrackID: TrackID}, function () {
-            loadProductList();
-        })
-            .done(function () {
-            })
-            .fail(function () {
-                console.log("error: removeProduct");
-            });
+    if (!window.confirm('Möchtest du die Überwachung wirklich beenden und das Produkt aus der Liste entfernen?')) {
+        return;
     }
-}
-
- /**
- * Fügt ein Produkt dem Layout hinzu.
- *
- * @param {object} product - Das Produkt-Objekt.
- */
-function addProductToLayout(product) {
-    var favColor = "",
-        priceInfo = "";
-    if (product['IsFavorite'] == 1) {
-        favColor = "text-danger";
-    }
-     if (product['IsMuted'] == 1) {
-         muteColor = "fa-bell-slash";
-     } else {
-         muteColor = "fa-bell text-success";
-     }
-    priceInfo = ''
-        +'Preishoch: <strong>' + product['Max'] + '</strong> <i class="fa fa-long-arrow-up text-danger" aria-hidden="true"></i><br class="hidden-sm-up" /> '
-        +' Preistief: <strong>' + product['Min'] + '</strong> <i class="fa fa-long-arrow-down text-success" aria-hidden="true"></i><br class="hidden-sm-up" /> '
-        +' Preismittel: <strong>' + product['AVG'] + '</strong> <b class="text-warning" aria-hidden="true">Ø</b> ';
-
-    var card = ''
-        +'<div class="card-header" role="tab" id="heading_' + product['TrackID'] + '"><h5 class="mb-0 text-truncate notranslate">'
-        +'<button role="button" title="Beobachtung beenden" class="btn btn-sm btn-outline-secondary fa fa-remove" onclick="removeProduct(' + product['TrackID'] + ')"></button> '
-        +'<button role="button" title="Favorit markieren" class="btn btn-sm btn-outline-secondary '+ favColor + ' fa fa-heart" onclick="favoriteTrack(' + product['TrackID'] + ')"></button> '
-        +'<button role="button" title="E-Mail Benachrichtigung (de)aktivieren" class="btn btn-sm btn-outline-secondary ' + muteColor + ' fa" onclick="muteTrack(' + product['TrackID'] + ')"></button> '
-        +'<a data-toggle="collapse" data-parent="#accordion" href="#collapse_' + product['TrackID'] + '" aria-expanded="false" aria-controls="collapse_' + product['TrackID'] + '">'
-        +'' + product['ProductTitle'] + ''
-        +'</a></h5></div>'
-        +'<div id="collapse_' + product['TrackID'] + '" class="collapse" role="tabpanel" aria-labelledby="heading_' + product['TrackID'] + '"><div class="card-block">'
-        +'<img src="' + product['ProductImage'] + '" alt="" class="pull-left amazon-image" />'
-        +'<a href="' + decodeURIComponent(product['ProductUrl']) + '" target="_blank" rel="noreferrer noopener" class="text-muted">' + product['ProductTitle'] + '</a>'
-        +'<p><i class="fa fa-play" aria-hidden="true"></i> Preis gestartet bei <strong>' + product['PriceStarted'] + ' ' + product['ProductCode'] + '</strong> '
-        +'<br /><i class="fa fa-bell" aria-hidden="true"></i> Benachrichtigung bei <strong>' + product['PriceAlarm'] + ' ' + product['ProductCode'] + '</strong></p>'
-        +'<a href="' + decodeURIComponent(product['ProductUrl']) + '" target="_blank" rel="noreferrer" class="btn btn-outline-secondary text-success pull-right"><i class="fa fa-shopping-cart" aria-hidden="true"></i> Zum Angebot</a>'
-        +'<p>' + priceInfo + '</p>'
-        +'<button onclick="loadChart(' + product['ProductID'] + ', ' + product['TrackID'] + ');$(this).hide();" role="button" class="btn btn-outline-secondary text-warning"><i class="fa fa-line-chart" aria-hidden="true"></i> Preisverlauf anzeigen</button>'
-
-        +'<div id="chart_' + product['TrackID'] + '" class="chart"></div>'
-        +'</div></div>';
-
-    $("#accordion").append('<div class="card" id="card_' + product['TrackID'] + '">' + card + '</div>');
-}
-
- /**
- * Aktualisieren der Produktliste.
- *
- */
-function loadProductList() {
-
-    var loadProductList = $.get(path + "getProductList.php", {email: email}, function (response) {
-        if(typeof response["error"] != "undefined"){
-            console.log(response["error"]);
-
-            if(response["error"] == "Empty.")
-            {
-                $(".card").remove();
-            }
-        }else{
-            $("#accordion").empty();
-            $.each(response, function (index) {
-                addProductToLayout(this);
-            });
-        }
-    })
+    yaawApiPost('removeProduct.php', { TrackID: TrackID })
         .done(function () {
-
+            loadProductList();
         })
         .fail(function () {
-            console.log("error: loadProductList");
+            console.error('error: removeProduct');
         });
 }
 
- /**
- * Sendet einen AJAX-Request auf den REST-Service.
- * Favorisieren eines Tracks.
- *
- * @param {int} TrackID - Die ID des Tracks.
- */
+function addProductToLayout(product) {
+    var favColor = product.IsFavorite == 1 ? 'text-danger' : '';
+    var muteColor = product.IsMuted == 1 ? 'fa-bell-slash' : 'fa-bell text-success';
+    var title = escapeHtml(product.ProductTitle);
+    var img = escapeHtml(product.ProductImage);
+    var productUrl = escapeHtml(decodeURIComponent(product.ProductUrl));
+    var code = escapeHtml(product.ProductCode);
+    var trackId = parseInt(product.TrackID, 10);
+    var productId = parseInt(product.ProductID, 10);
+
+    var priceInfo =
+        'Preishoch: <strong>' + escapeHtml(product.Max) + '</strong> <i class="fa fa-long-arrow-up text-danger" aria-hidden="true"></i><br class="d-sm-none" /> '
+        + ' Preistief: <strong>' + escapeHtml(product.Min) + '</strong> <i class="fa fa-long-arrow-down text-success" aria-hidden="true"></i><br class="d-sm-none" /> '
+        + ' Preismittel: <strong>' + escapeHtml(product.AVG) + '</strong> <b class="text-warning" aria-hidden="true">Ø</b> ';
+
+    var card =
+        '<div class="card-header" role="tab" id="heading_' + trackId + '"><h5 class="mb-0 text-truncate notranslate">'
+        + '<button type="button" title="Beobachtung beenden" class="btn btn-sm btn-outline-secondary fa fa-remove" onclick="removeProduct(' + trackId + ')"></button> '
+        + '<button type="button" title="Favorit markieren" class="btn btn-sm btn-outline-secondary ' + favColor + ' fa fa-heart" onclick="favoriteTrack(' + trackId + ')"></button> '
+        + '<button type="button" title="E-Mail Benachrichtigung (de)aktivieren" class="btn btn-sm btn-outline-secondary ' + muteColor + ' fa" onclick="muteTrack(' + trackId + ')"></button> '
+        + '<a data-bs-toggle="collapse" data-bs-parent="#accordion" href="#collapse_' + trackId + '" aria-expanded="false" aria-controls="collapse_' + trackId + '" class="text-decoration-none">'
+        + title
+        + '</a></h5></div>'
+        + '<div id="collapse_' + trackId + '" class="collapse" role="tabpanel" aria-labelledby="heading_' + trackId + '"><div class="card-body">'
+        + '<img src="' + img + '" alt="" class="float-start amazon-image me-2 mb-2" />'
+        + '<a href="' + productUrl + '" target="_blank" rel="noreferrer noopener" class="text-muted">' + title + '</a>'
+        + '<p><i class="fa fa-play" aria-hidden="true"></i> Preis gestartet bei <strong>' + escapeHtml(product.PriceStarted) + ' ' + code + '</strong> '
+        + '<br /><i class="fa fa-bell" aria-hidden="true"></i> Benachrichtigung bei <strong>' + escapeHtml(product.PriceAlarm) + ' ' + code + '</strong></p>'
+        + '<a href="' + productUrl + '" target="_blank" rel="noreferrer" class="btn btn-outline-secondary text-success float-end"><i class="fa fa-shopping-cart" aria-hidden="true"></i> Zum Angebot</a>'
+        + '<p>' + priceInfo + '</p>'
+        + '<button type="button" onclick="loadChart(' + productId + ', ' + trackId + ');$(this).hide();" class="btn btn-outline-secondary text-warning"><i class="fa fa-line-chart" aria-hidden="true"></i> Preisverlauf anzeigen</button>'
+        + '<div id="chart_' + trackId + '" class="chart"></div>'
+        + '</div></div>';
+
+    $('#accordion').append('<div class="card mb-2" id="card_' + trackId + '">' + card + '</div>');
+}
+
+function loadProductList() {
+    yaawApiPost('getProductList.php', {})
+        .done(function (response) {
+            if (typeof response.error !== 'undefined') {
+                if (response.error === 'Empty.') {
+                    $('#accordion .card').remove();
+                }
+            } else if (Array.isArray(response)) {
+                $('#accordion .card').remove();
+                response.forEach(function (item) {
+                    addProductToLayout(item);
+                });
+            }
+        })
+        .fail(function () {
+            console.error('error: loadProductList');
+        });
+}
+
 function favoriteTrack(TrackID) {
-
-    // Ajax request auf back-end
-    var favoriteTrack = $.get( path + "favoriteTrack.php", { "email": email, TrackID: TrackID }, function(response) {
-        if(typeof response["IsFavorite"] != "undefined"){
-
-        }
-    })
-        .done(function() {
+    yaawApiPost('favoriteTrack.php', { TrackID: TrackID })
+        .done(function () {
             loadProductList();
         })
-        .fail(function() {
-            console.log("error: favoriteTrack");
+        .fail(function () {
+            console.error('error: favoriteTrack');
         });
 }
 
-/**
- * Sendet einen AJAX-Request auf den REST-Service.
- * Stummschalten eines Tracks.
- *
- * @param {int} TrackID - Die ID des Tracks.
- */
 function muteTrack(TrackID) {
-
-    // Ajax request auf back-end
-    var muteTrack = $.get( path + "muteTrack.php", { "email": email, TrackID: TrackID}, function(response) {
-        if(typeof response["IsMuted"] != "undefined"){
-
-        }
-    })
-        .done(function() {
+    yaawApiPost('muteTrack.php', { TrackID: TrackID })
+        .done(function () {
             loadProductList();
         })
-        .fail(function() {
-            console.log("error: muteTrack");
+        .fail(function () {
+            console.error('error: muteTrack');
         });
 }
 
- /**
- * Liest ein JSON-Objekt aus einem REST-Service um daraus das Preisverlauf-Diagramm mittels Google Charts zu zeichnen.
- *
- * @param {int} TrackID - Die ID des Tracks.
- * @param {int} ProductID - Die ID des Produkts.
- */
-function loadChart(ProductID, TrackID) {
+function processPendingHashActions() {
+    if (pendingActions.removeTrack) {
+        removeProduct(parseInt(pendingActions.removeTrack, 10));
+        pendingActions.removeTrack = null;
+    }
+    if (pendingActions.muteTrack) {
+        var muteVal = pendingActions.mute === '1' ? 1 : 0;
+        yaawApiPost('muteTrack.php', {
+            TrackID: parseInt(pendingActions.muteTrack, 10),
+            mute: muteVal
+        }).done(function () {
+            loadProductList();
+        });
+        pendingActions.muteTrack = null;
+    }
+}
 
-    // Create the data table.
+function loadChart(ProductID, TrackID) {
     var jsonData = $.ajax({
-        url: path + "getProductPrices.php",
-        data: {
-            "ProductID": ProductID
-        },
-        dataType: "json",
+        url: path + 'getProductPrices.php',
+        data: { ProductID: ProductID },
+        dataType: 'json',
         async: false
     }).responseText;
 
-    // Load the Visualization API and the corechart package.
-    google.charts.load('current', {'packages': ['corechart']});
-
-    // Set a callback to run when the Google Visualization API is loaded.
-    google.charts.setOnLoadCallback(function() { drawChart(jsonData, ProductID, TrackID); });
-
-    // Callback that creates and populates a data table,
-    // instantiates the pie chart, passes in the data and
-    // draws it.
+    google.charts.load('current', { packages: ['corechart'] });
+    google.charts.setOnLoadCallback(function () {
+        drawChart(jsonData, ProductID, TrackID);
+    });
 
     function drawChart(jsonData, ProductID, TrackID) {
-
-        // Create our data table out of JSON data loaded from server.
         var data = new google.visualization.DataTable(jsonData);
-
-        // Set chart options
         var options = {
             title: 'Preisverlauf',
-           // width: 500,
             height: 100,
-            legend : { position: "none"},
             legend: 'none',
             explorer: {
                 axis: 'horizontal',
@@ -356,35 +266,30 @@ function loadChart(ProductID, TrackID) {
             },
             colors: ['#FF9F0E']
         };
-
-        // Instantiate and draw our chart, passing in some options.
         var chart = new google.visualization.LineChart(document.getElementById('chart_' + TrackID));
         chart.draw(data, options);
     }
 
-    // draw chart again if window is resized
-    $(window).resize(function(){
-
-        if ( document.getElementById('chart_' + TrackID).innerHTML.length > 10 )
-        {   // only if chart is opened
+    $(window).on('resize', function () {
+        var chartEl = document.getElementById('chart_' + TrackID);
+        if (chartEl && chartEl.innerHTML.length > 10) {
             drawChart(jsonData, ProductID, TrackID);
         }
     });
 }
 
-
-/* Document is loaded */
-$(function() {
-    loadProductList();
-
+$(function () {
+    refreshAccountUi();
+    loadProductList().always(function () {
+        processPendingHashActions();
+    });
 });
 
-/* Loading image während eines AJAX Aufruf der zB. etwas länger brauch */
 $(document).on({
     ajaxStart: function () {
-        $(".loader").show();
+        $('.loader').show();
     },
     ajaxStop: function () {
-        $(".loader").hide('slow');
+        $('.loader').hide('slow');
     }
 });

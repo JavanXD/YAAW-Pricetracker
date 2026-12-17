@@ -9,6 +9,8 @@ core/secrets.php
 
 # npm (dependency metadata only; assets are vendored)
 node_modules/
+vendor/
+.phpunit.cache/
 
 # Apify price cache (set YAAW_PRICE_CACHE_DIR on server for a path outside httpdocs)
 data/

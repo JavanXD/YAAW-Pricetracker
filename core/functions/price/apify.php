@@ -4,6 +4,8 @@
  * Apify actor delicious_zebu/amazon-product-details-scraper — price source for YAAW.
  */
 
+require_once dirname(__DIR__) . '/validation.php';
+
 if (!defined('APIFY_TOKEN') && file_exists(dirname(__DIR__, 2) . '/secrets.php')) {
     require_once dirname(__DIR__, 2) . '/secrets.php';
 }
@@ -27,17 +29,17 @@ function yaaw_apify_actor_id(): string
 
 function yaaw_shop_region_to_tld(string $region): string
 {
+    $region = yaaw_normalize_shop_region($region);
     $map = [
         'de' => 'de',
         'com' => 'com',
         'uk' => 'co.uk',
-        'gb' => 'co.uk',
         'fr' => 'fr',
         'it' => 'it',
         'es' => 'es',
     ];
 
-    return $map[strtolower(trim($region))] ?? 'de';
+    return $map[$region] ?? 'de';
 }
 
 function yaaw_apify_website_for_region(string $region): string

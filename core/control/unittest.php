@@ -9,9 +9,7 @@ require_once ('../functions/adminAuth.php');
 
 header('Content-type:text/plain;charset=utf-8');
 
-if (!yaaw_admin_is_authenticated()) {
-    die("Failed authentication.");
-}
+yaaw_admin_require();
 
 error_reporting(E_ALL);
 

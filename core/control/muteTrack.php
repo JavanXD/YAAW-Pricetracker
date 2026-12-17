@@ -1,37 +1,46 @@
 <?php
 
-require_once ('../mysql.php');
+require_once '../mysql.php';
+require_once '../functions/requestEmail.php';
 
-header('Content-type: text/html; charset=utf-8');
+$body = yaaw_read_json_body();
+$emailRaw = yaaw_request_email();
+$trackId = isset($body['TrackID']) ? (int) $body['TrackID'] : (isset($_REQUEST['TrackID']) ? (int) $_REQUEST['TrackID'] : 0);
+$wantsJson = !isset($_REQUEST['directAccess']);
+
+if ($wantsJson) {
+    header('Content-type:application/json;charset=utf-8');
+}
 header('Access-Control-Allow-Origin: ' . CORS);
 
-if (isset($_REQUEST['email']) && filter_var($_REQUEST['email'], FILTER_VALIDATE_EMAIL) && isset($_REQUEST['TrackID']))
-{
-    $email = $mysqli->real_escape_string($_REQUEST['email']);
-    $TrackID = intval($_REQUEST['TrackID']);
-    if ( isset($_REQUEST['mute'])) {
-        $mute = (boolean)$_REQUEST['mute'];
+if ($emailRaw !== null && $trackId > 0) {
+    $email = $mysqli->real_escape_string($emailRaw);
+    if (isset($body['mute'])) {
+        $mute = $body['mute'] ? '1' : '0';
+    } elseif (isset($_REQUEST['mute'])) {
+        $mute = (bool) $_REQUEST['mute'] ? '1' : '0';
     } else {
-        // toggle
         $mute = '1-T.IsMuted';
     }
 
     $mysqli->query('UPDATE Tracks T JOIN Users U ON (U.UserID = T.UserID)
                     SET T.IsMuted = ' . $mute . '
-                    WHERE U.Email = "' . $email. '"
-                    AND T.TrackID = "' . $TrackID. '"');
-    if ($mysqli->affected_rows == 1)
-    {
-        $result = $mysqli->query("SELECT IsMuted FROM Tracks WHERE TrackID = '" . $TrackID . "' LIMIT 0,1");
+                    WHERE U.Email = "' . $email . '"
+                    AND T.TrackID = "' . $trackId . '"');
+    if ($mysqli->affected_rows == 1) {
+        $result = $mysqli->query("SELECT IsMuted FROM Tracks WHERE TrackID = '" . $trackId . "' LIMIT 0,1");
         $row = $result->fetch_assoc();
-        $json["IsMuted"] = $row["IsMuted"];
-
-        // Send Result
-        if (isset($_REQUEST['directAccess'])) {
-            header("Location: " . WATCHER_URI . "/list.html?email=" . urlencode($email));
+        if (!$wantsJson) {
+            header('Location: ' . WATCHER_URI . '/list.html');
             exit;
-        } else {
-            echo json_encode( $json );
         }
+        echo json_encode(['IsMuted' => $row['IsMuted']]);
+        exit;
     }
+}
+
+if ($wantsJson) {
+    echo json_encode(['error' => 'Wrong parameter.']);
+} else {
+    header('Location: ' . WATCHER_URI . '/list.html');
 }
