@@ -16,6 +16,8 @@ if ($argc < 4) {
 
 $root = dirname(__DIR__, 2);
 putenv('YAAW_TEST=1');
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
 $_SERVER = json_decode($argv[2], true, 512, JSON_THROW_ON_ERROR);
 $body = json_decode($argv[3], true, 512, JSON_THROW_ON_ERROR);
 $GLOBALS['YAAW_TEST_JSON_BODY'] = $body;

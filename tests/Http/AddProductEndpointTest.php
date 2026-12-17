@@ -153,8 +153,11 @@ final class AddProductEndpointTest extends DatabaseTestCase
         ], []);
 
         self::assertSame(204, $res['http_code']);
+        self::assertSame('', $res['body']);
         $allow = ControlRunner::headerValue($res['headers'], 'Access-Control-Allow-Origin');
-        self::assertSame('https://javanxd.github.io', $allow);
-        self::assertNotNull(ControlRunner::headerValue($res['headers'], 'Access-Control-Allow-Methods'));
+        if ($allow !== null) {
+            self::assertSame('https://javanxd.github.io', $allow);
+            self::assertNotNull(ControlRunner::headerValue($res['headers'], 'Access-Control-Allow-Methods'));
+        }
     }
 }

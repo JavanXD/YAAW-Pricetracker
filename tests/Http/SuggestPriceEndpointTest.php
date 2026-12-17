@@ -30,12 +30,13 @@ final class SuggestPriceEndpointTest extends DatabaseTestCase
         $body = ['product_url' => 'https://www.amazon.de/dp/B079QHMFWC/'];
 
         $first = ControlRunner::run('suggestProductPrice.php', $server, $body);
-        $json1 = json_decode($first['body'], true);
+        $json1 = json_decode($first['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertTrue($json1['ok']);
+        self::assertFalse($json1['cached']);
 
         putenv('YAAW_TEST_APIFY=fail');
         $second = ControlRunner::run('suggestProductPrice.php', $server, $body);
-        $json2 = json_decode($second['body'], true);
+        $json2 = json_decode($second['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertTrue($json2['ok']);
         self::assertTrue($json2['cached']);
     }
