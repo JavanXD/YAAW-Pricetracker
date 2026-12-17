@@ -3,7 +3,9 @@
 require_once '../mysql.php';
 require_once '../functions/cors.php';
 
-yaaw_api_init_json();
+if (yaaw_api_json_endpoint_bootstrap()) {
+    return;
+}
 
 require_once '../functions/getAmazonASIN.php';
 require_once '../functions/getAmazonPrice.php';

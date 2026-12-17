@@ -38,6 +38,12 @@ function yaaw_request_email(): ?string
  */
 function yaaw_raw_json_body(): ?array
 {
+    if (getenv('YAAW_TEST') === '1' && array_key_exists('YAAW_TEST_JSON_BODY', $GLOBALS)) {
+        $body = $GLOBALS['YAAW_TEST_JSON_BODY'];
+
+        return is_array($body) ? $body : null;
+    }
+
     static $decoded = null;
     static $read = false;
 

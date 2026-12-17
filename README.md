@@ -46,11 +46,11 @@ YAAW no longer uses Amazon PA-API. Prices come from an [Apify](https://apify.com
    - `APIFY_TOKEN` — required for live prices (without it, products still save with “price pending” and the cron job retries).
    - `DB_*`, `CORS`, `WATCHER_URI`, `ASSOCIATE_TAG` (Amazon affiliate tag for links in emails), `ADMIN_PASSWORD` (for the cron/autoload header).
 4. **Price cache (optional)**: by default caches under `data/price-cache` in the repo; on production set `YAAW_PRICE_CACHE_DIR` in `secrets.php` to a path outside the web root.
-5. **Cron**: run the autoload script about hourly (updates prices and sends mail). Example:
+5. **Cron** (hourly recommended): prefer the PHP CLI runner (locking, no HTTP admin secret):
    ```
-   0 * * * * /opt/yaaw/bin/yaaw-autoload.sh >/dev/null 2>&1
+   0 * * * * /opt/yaaw/YAAW-Pricetracker/bin/yaaw-cron --verbose >> /var/log/yaaw-cron.log 2>&1
    ```
-   See `hardening/cron/yaaw-autoload.sh` and `hardening/cron/autoload.env.example`.
+   See `docs/CRON.md`. HTTP `autoload.php` + `yaaw-autoload.sh` remain for legacy installs.
 6. **Front-end**: static HTML/JS is served from the repository root; API lives under `core/control/`. No hard-coded production URL is required in `assets/js/app.js` when hosted at your site root.
 
 Hardening for production: `SECURITY-HARDENING.md` and `hardening/plesk/APPLY.md`.

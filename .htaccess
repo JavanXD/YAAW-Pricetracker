@@ -5,6 +5,8 @@ Options -Indexes
 RewriteRule ^docs/Database/ - [F,L]
 RewriteRule (^|/)\.git - [F,L]
 RewriteRule ^hardening/ - [F,L]
+RewriteRule ^bin/ - [F,L]
+RewriteRule ^scripts/ - [F,L]
 
 RewriteCond %{THE_REQUEST} /([^.]+)\.html [NC]
 RewriteRule ^ /%1 [NC,L,R]

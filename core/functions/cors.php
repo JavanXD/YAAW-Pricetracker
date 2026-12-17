@@ -51,18 +51,32 @@ function yaaw_cors_send_headers(): void
     header('Access-Control-Max-Age: 86400');
 }
 
-function yaaw_cors_handle_preflight(): void
+/** @return bool true when OPTIONS was handled (caller should stop) */
+function yaaw_cors_handle_preflight(): bool
 {
-    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
-        yaaw_cors_send_headers();
-        http_response_code(204);
-        exit;
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'OPTIONS') {
+        return false;
     }
+    yaaw_cors_send_headers();
+    http_response_code(204);
+    if (getenv('YAAW_TEST') === '1') {
+        return true;
+    }
+    exit;
 }
 
 function yaaw_api_init_json(): void
 {
-    yaaw_cors_handle_preflight();
+    if (yaaw_cors_handle_preflight()) {
+        return;
+    }
     yaaw_cors_send_headers();
     header('Content-Type: application/json; charset=utf-8');
+}
+
+function yaaw_api_json_endpoint_bootstrap(): bool
+{
+    yaaw_api_init_json();
+
+    return ($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS';
 }

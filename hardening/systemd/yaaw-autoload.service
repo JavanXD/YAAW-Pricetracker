@@ -21,7 +21,8 @@ LockPersonality=true
 MemoryDenyWriteExecute=true
 SystemCallArchitectures=native
 EnvironmentFile=-/etc/yaaw/autoload.env
-ExecStart=/opt/yaaw/bin/yaaw-autoload.sh
+Environment=YAAW_REPO_ROOT=/opt/yaaw/YAAW-Pricetracker
+ExecStart=/opt/yaaw/YAAW-Pricetracker/bin/yaaw-cron --verbose
 
 [Install]
 WantedBy=multi-user.target

@@ -16,7 +16,7 @@ Production today serves **everything** from **www.yaaw.de** on Plesk. This repo 
 
 - **Static**: `index.html`, `list.html`, `impressum.html`, `download.html`, `manifest.json`, `assets/**` (built by `scripts/build-pages.sh`).
 - **API**: `core/control/*.php` on Plesk only.
-- **Frontend config**: `assets/js/config.js` — `API_BASE: ''` on Plesk (same-origin); Pages build sets `API_BASE: 'https://www.yaaw.de'`.
+- **Frontend config**: `assets/js/config.js` — `API_BASE: ''` on Plesk (same-origin). GitHub Actions copies `assets/js/config.pages.js` → `config.js` in the Pages artifact (`scripts/build-pages.sh`). **Settings → Pages → Source must be “GitHub Actions”** (not “Deploy from branch”), or the live site will keep the empty `API_BASE` from the repo.
 - **CORS**: `CORS_ALLOWED_ORIGINS` in `core/secrets.php` (comma-separated **Origin** values, no path). Defaults include `https://www.yaaw.de` and `https://javanxd.github.io`. No wildcard; no `Access-Control-Allow-Credentials`.
 - **Auth**: user email is sent in **POST JSON** (and optional `X-Yaaw-Email`), never in query strings. Cron uses **`X-Yaaw-Admin`** only on the server; the static Pages bundle does not ship `autoload.php` and must not call it.
 

@@ -4,7 +4,9 @@ require_once '../mysql.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/cors.php';
 
-yaaw_api_init_json();
+if (yaaw_api_json_endpoint_bootstrap()) {
+    return;
+}
 
 $list = [];
 $emailRaw = yaaw_request_email();

@@ -1,0 +1,27 @@
+name: Live CORS smoke (Pages → API)
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: '15 */6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: OPTIONS addProduct from GitHub Pages origin
+        run: |
+          set -euo pipefail
+          headers=$(curl -sSI -X OPTIONS \
+            -H "Origin: https://javanxd.github.io" \
+            -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: content-type" \
+            "https://www.yaaw.de/core/control/addProduct.php")
+          echo "$headers"
+          echo "$headers" | grep -i "access-control-allow-origin: https://javanxd.github.io"
+          echo "$headers" | grep -i "access-control-allow-methods: POST"

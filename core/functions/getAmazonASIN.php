@@ -9,9 +9,16 @@ function getAmazonASIN($url) {
     if (!is_string($url) || $url === '') {
         return false;
     }
-    $pattern = '%/([a-zA-Z0-9]{10})(?:[/?]|$)%';
-    if (preg_match($pattern, $url, $matches) && isset($matches[1])) {
-        return $matches[1];
+    $patterns = [
+        '%/dp/([A-Z0-9]{10})(?:[/?]|$)%i',
+        '%/gp/product/([A-Z0-9]{10})(?:[/?]|$)%i',
+        '%/gp/aw/d/([A-Z0-9]{10})(?:[/?]|$)%i',
+        '%/([A-Z0-9]{10})(?:[/?]|$)%',
+    ];
+    foreach ($patterns as $pattern) {
+        if (preg_match($pattern, $url, $matches) && isset($matches[1])) {
+            return strtoupper($matches[1]);
+        }
     }
     error_log('YAAW getAmazonASIN: could not extract ASIN from URL');
 

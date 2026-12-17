@@ -15,10 +15,14 @@ fi
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 
+if [[ -n "${YAAW_REPO_ROOT:-}" && -x "${YAAW_REPO_ROOT}/bin/yaaw-cron" ]]; then
+  exec "${YAAW_REPO_ROOT}/bin/yaaw-cron" --verbose
+fi
+
 : "${YAAW_BASE_URL:?}"
 : "${YAAW_ADMIN_PASSWORD:?}"
 
-# Prefer header auth so the secret does not appear in URLs, process lists, or access logs.
+# Legacy HTTP fallback — prefer YAAW_REPO_ROOT + bin/yaaw-cron (see docs/CRON.md).
 exec /usr/bin/curl \
   --fail --silent --show-error \
   --max-time 59 \

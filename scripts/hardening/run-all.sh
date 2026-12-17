@@ -29,6 +29,8 @@ bash scripts/hardening/verify-dependabot.sh
 bash scripts/hardening/verify-no-preview-hosts.sh
 bash scripts/hardening/verify-robots-policy.sh
 bash scripts/hardening/verify-cron-scripts.sh
+bash scripts/build-pages.sh
+bash scripts/hardening/verify-pages-config.sh dist/pages/assets/js/config.js
 
 if command -v gitleaks >/dev/null 2>&1; then
   echo "== gitleaks baseline =="

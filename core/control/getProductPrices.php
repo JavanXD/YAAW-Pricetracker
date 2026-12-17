@@ -4,7 +4,9 @@ require_once '../mysql.php';
 require_once '../functions/cors.php';
 require_once '../functions/requestEmail.php';
 
-yaaw_api_init_json();
+if (yaaw_api_json_endpoint_bootstrap()) {
+    return;
+}
 
 $body = yaaw_read_json_body();
 $productId = isset($body['ProductID']) ? (int) $body['ProductID'] : (isset($_REQUEST['ProductID']) ? (int) $_REQUEST['ProductID'] : 0);

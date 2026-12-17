@@ -6,6 +6,8 @@ CRON_SH="$ROOT/hardening/cron/yaaw-autoload.sh"
 fail() { echo "FAIL cron: $*" >&2; exit 1; }
 
 [[ -x "$CRON_SH" ]] || fail "yaaw-autoload.sh must be executable"
+[[ -x "$ROOT/bin/yaaw-cron" ]] || fail "bin/yaaw-cron must be executable"
+[[ -f "$ROOT/scripts/yaaw-cron.php" ]] || fail "scripts/yaaw-cron.php must exist"
 bash -n "$CRON_SH" || fail "yaaw-autoload.sh bash syntax"
 
 grep -q 'X-Yaaw-Admin' "$CRON_SH" || fail "cron script must use X-Yaaw-Admin header"
