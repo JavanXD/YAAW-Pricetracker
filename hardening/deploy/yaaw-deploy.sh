@@ -106,7 +106,7 @@ deploy_sha() { # $1 = commit to build, $2 = label (tested master sha)
   log "deploying $label (build commit ${sha:0:12}) previous=$(basename "${prev:-none}")"
   [[ -n "$prev" ]] && ln -sfn "$prev" "$BASE/previous"
   activate "$rel"
-  if "$SMOKE"; then
+  if YAAW_SMOKE_REVISION="$label" "$SMOKE"; then
     echo "$label" > "$BASE/deployed-sha"
     log "smoke OK, deployed $label"
     prune
@@ -116,7 +116,7 @@ deploy_sha() { # $1 = commit to build, $2 = label (tested master sha)
   echo "$label" >> "$BASE/failed-shas"
   if [[ -n "$prev" ]]; then
     activate "$prev"
-    if "$SMOKE"; then log "rollback OK: $(basename "$prev") restored"; else log "rollback smoke ALSO FAILED - manual check needed"; fi
+    if YAAW_SMOKE_REVISION="$(cut -d" " -f1 "$prev/.revision" 2>/dev/null)" "$SMOKE"; then log "rollback OK: $(basename "$prev") restored"; else log "rollback smoke ALSO FAILED - manual check needed"; fi
   else
     log "no previous release to restore - manual check needed"
   fi

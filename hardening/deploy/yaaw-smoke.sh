@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # YAAW post-deploy smoke test (runs on the Plesk host as root, talks to the local nginx).
 # Exit 0 = healthy. Creates no data and does not call Apify.
-# Rollback drill: touch /etc/yaaw/smoke-force-fail to make this script fail on purpose.
+# Rollback drill: echo <sha> > /etc/yaaw/smoke-force-fail fails the smoke for that revision only.
 set -uo pipefail
 
 HOST=${YAAW_SMOKE_HOST:-www.yaaw.de}
@@ -26,7 +26,12 @@ expect_code() { # path expected...
 {
 echo "$(date -Is) yaaw-smoke: start"
 
-[[ -e /etc/yaaw/smoke-force-fail ]] && bad "forced failure (/etc/yaaw/smoke-force-fail present)"
+# Rollback drill: an empty file fails every smoke; a file with SHAs fails only for those revisions.
+if [[ -e /etc/yaaw/smoke-force-fail ]]; then
+  if [[ ! -s /etc/yaaw/smoke-force-fail ]] || grep -qx "${YAAW_SMOKE_REVISION:-none}" /etc/yaaw/smoke-force-fail; then
+    bad "forced failure (/etc/yaaw/smoke-force-fail, revision ${YAAW_SMOKE_REVISION:-unknown})"
+  fi
+fi
 
 # Pages and assets
 for p in / /list.html /impressum.html /download.html /manifest.json /assets/js/app.js /assets/js/config.js \

@@ -52,7 +52,7 @@ Ownership `yaaw_de:psacln`, dirs 0755, files 0644, nothing group/world-writable.
 /opt/yaaw/bin/yaaw-deploy.sh status
 /opt/yaaw/bin/yaaw-deploy.sh rollback          # previous release + smoke
 /opt/yaaw/bin/yaaw-deploy.sh deploy <sha>      # any commit on GitHub (bypasses the CI gate - use with care)
-touch /etc/yaaw/smoke-force-fail               # rollback drill: next smoke fails on purpose; rm afterwards
+echo <sha> > /etc/yaaw/smoke-force-fail        # rollback drill: smoke fails for that revision only; rm afterwards
 ```
 
 A SHA whose smoke failed is written to `failed-shas` and is not retried automatically; push a fix
@@ -92,3 +92,9 @@ Rollback: `0 * * * * /opt/yaaw/bin/yaaw-autoload.sh` (HTTP + X-Yaaw-Admin, scrip
 | `logrotate-yaaw` | `/etc/logrotate.d/yaaw` |
 
 Updating these scripts is a manual step (copy + `systemctl daemon-reload`); they are not changed by the auto-deploy.
+
+## Verification log
+
+* 2026-12-17: first manual deploy of 82890c7, then auto-deploys of e191e20 and 0842fc9 via
+  deploy branch -> GitHub webhook -> Plesk Git -> systemd path unit (about 6 s end to end), smoke PASS.
+* 2026-12-17: rollback drill (forced smoke failure for one revision) restored the previous release automatically.
