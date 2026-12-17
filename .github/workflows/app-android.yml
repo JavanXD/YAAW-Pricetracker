@@ -58,8 +58,12 @@ jobs:
       - name: Configure Android SDK
         run: |
           echo "sdk.dir=${ANDROID_SDK_ROOT}" >> android/local.properties
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDKM="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKM" ]; then
+            SDKM="${ANDROID_SDK_ROOT}/cmdline-tools/16.0/bin/sdkmanager"
+          fi
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0"
       - name: Install dependencies and sync Capacitor
         run: |
           npm ci
@@ -98,8 +102,12 @@ jobs:
       - name: Configure Android SDK
         run: |
           echo "sdk.dir=${ANDROID_SDK_ROOT}" >> android/local.properties
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          SDKM="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKM" ]; then
+            SDKM="${ANDROID_SDK_ROOT}/cmdline-tools/16.0/bin/sdkmanager"
+          fi
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          "$SDKM" "platforms;android-36" "build-tools;36.0.0"
       - name: Install dependencies and sync Capacitor
         run: |
           npm ci
