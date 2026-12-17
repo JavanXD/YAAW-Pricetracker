@@ -22,11 +22,11 @@
     <link rel="shortcut icon" href="assets/img/favicon.ico" type="image/x-icon">
     <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
     <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/bootstrap4/css/bootstrap.min.css" >
-    <link rel="stylesheet" href="assets/bootstrap4/css/bootstrap-alpha-compat.css" >
+    <link rel="stylesheet" href="assets/bootstrap5/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="assets/css/yaaw-bootstrap-overrides.css">
     <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css" >
-    <script type="text/javascript" src="assets/js/jquery-3.7.1.min.js"></script>
-    <script type="text/javascript" src="assets/bootstrap4/js/bootstrap.min.js"></script>
+    <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
+    <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 
     <!--Load the Google-Chart API-->
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js" async></script>
@@ -45,7 +45,7 @@
 <div class="loader"><i class="loader_html fa-spin"></i></div>
 <!-- Navbar -->
 <nav class="navbar navbar-expand-md navbar-light bg-faded">
-    <button class="navbar-toggler navbar-toggler-right" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
     </button>
     <a class="navbar-brand" href="javascript:location.reload()">
@@ -113,14 +113,14 @@
                                 <div class="row">
                                     <div class="input-group">
                                         <input id="product_url" name="product_url" type="text" placeholder="Amazon.de Produkt-URL (https://www.amazon.de/dp/B079QHMFWC/...)" class="form-control" onchange="var str = this.value.split('http')[1];if(str !== undefined){this.value = 'http' + str;}" onkeyup="this.onchange();" onpaste="this.onchange();" oninput="this.onchange();" />
-                                        <input role="button" type="submit" value="Speichern" class="btn btn-primary input-group-addon" />
+                                        <button type="submit" class="btn btn-primary">Speichern</button>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <label for="basic-price">Benachrichtigung ab einem Preis von</label>
                                     <div class="input-group">
                                         <input name="price" type="text" class="form-control col-6" placeholder="0.00" aria-describedby="basic-price" onchange="this.value = this.value.replace(',', '.').replace(/[^0-9\.]+/g,'');" onkeyup="this.onchange();" onpaste="this.onchange();" oninput="this.onchange();" />
-                                        <span class="input-group-addon" id="basic-price">&euro;</span>
+                                        <span class="input-group-text" id="basic-price">&euro;</span>
                                     </div>
                                 </div>
                             </form>

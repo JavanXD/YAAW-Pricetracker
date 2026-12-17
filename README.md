@@ -28,7 +28,7 @@ YAAW.de is a price monitoring service for Amazon products that informs you about
 ## Used technologies
 * PHP used for back-end
 * MySql used for database
-* jQuery, Fontawesome and Bootstrap used for front-end
+* jQuery 4, Bootstrap 5, Fontawesome for front-end (vendored under `assets/`)
 
 ## Contribute
 I'm happy about pull requests. I do not actively develop the project because it already meets the basic requirements for a price guard. However, I would be happy about an internationalization. Translations would have to be added. Currently YAAW.de is mostly for the Amazon.de market with german messages.

@@ -30,4 +30,11 @@ bash scripts/hardening/verify-no-preview-hosts.sh
 bash scripts/hardening/verify-robots-policy.sh
 bash scripts/hardening/verify-cron-scripts.sh
 
+if command -v gitleaks >/dev/null 2>&1; then
+  echo "== gitleaks baseline =="
+  gitleaks detect --config .gitleaks.toml --no-git --no-banner --redact
+  gitleaks detect --config .gitleaks.toml --report-path /tmp/gitleaks-report.json --no-banner --redact || true
+  python3 scripts/hardening/gitleaks-assert-baseline.py /tmp/gitleaks-report.json .gitleaks.baseline.json
+fi
+
 echo "All hardening checks passed."

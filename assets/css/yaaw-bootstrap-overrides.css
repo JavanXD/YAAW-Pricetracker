@@ -1,0 +1,15 @@
+/* YAAW overrides on top of Bootstrap 5 */
+.jumbotron.app {
+  padding: 2rem 1.5rem;
+  border-radius: 0.3rem;
+}
+
+.navbar.bg-faded,
+.bg-faded {
+  background-color: #f8f9fa !important;
+}
+
+.amazon-image {
+  max-width: 120px;
+  max-height: 120px;
+}

@@ -24,8 +24,10 @@ jobs:
           sudo mv gitleaks /usr/local/bin/
       - name: Block secrets at HEAD (working tree)
         run: gitleaks detect --config .gitleaks.toml --no-git --no-banner --redact
-      - name: Block new secrets in git history (baseline)
-        run: gitleaks detect --config .gitleaks.toml --baseline-path .gitleaks.baseline.json --no-banner --redact
+      - name: Block new secrets in git history (vs baseline)
+        run: |
+          gitleaks detect --config .gitleaks.toml --report-path /tmp/gitleaks-report.json --no-banner --redact || true
+          python3 scripts/hardening/gitleaks-assert-baseline.py /tmp/gitleaks-report.json .gitleaks.baseline.json
       - name: Scheduled full-history verbose report
         if: github.event_name == 'schedule'
         continue-on-error: true

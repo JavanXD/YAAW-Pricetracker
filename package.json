@@ -2,8 +2,15 @@
   "name": "yaaw-pricetracker",
   "private": true,
   "description": "Tracks front-end dependency versions for Dependabot; runtime assets are vendored under assets/.",
+  "scripts": {
+    "vendor:frontend": "bash scripts/vendor-frontend.sh",
+    "test:e2e": "playwright test"
+  },
   "dependencies": {
-    "bootstrap": "4.6.2",
-    "jquery": "3.7.1"
+    "bootstrap": "5.3.9",
+    "jquery": "4.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.1"
   }
 }

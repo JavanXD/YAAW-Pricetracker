@@ -21,11 +21,11 @@
         <link rel="shortcut icon" href="assets/img/favicon.ico" type="image/x-icon">
         <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
         <link rel="stylesheet" href="assets/css/style.css">
-        <link rel="stylesheet" href="assets/bootstrap4/css/bootstrap.min.css" >
-        <link rel="stylesheet" href="assets/bootstrap4/css/bootstrap-alpha-compat.css" >
+        <link rel="stylesheet" href="assets/bootstrap5/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+        <link rel="stylesheet" href="assets/css/yaaw-bootstrap-overrides.css">
         <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css" >
-        <script type="text/javascript" src="assets/js/jquery-3.7.1.min.js"></script>
-        <script type="text/javascript" src="assets/bootstrap4/js/bootstrap.min.js"></script>
+        <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
+        <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     </head>
     <body class="bg">
     <script>
@@ -55,10 +55,10 @@
                             <p class="alert alert-info"><strong><i class="fa fa-info-circle" aria-hidden="true"></i></strong> Um deine persönliche Produktliste anzulegen, trage deine E-Mail-Adresse unten ein.</p>
                         </div>
                         <div class="row">
-                            <form action="list.html" method="post" autocomplete="on" class="input-group" onsubmit="return listProducts(this)">
-                                <span class="input-group-addon"><i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i></span>
-                                <input id="email" name="email" type="email" placeholder="Deine E-Mail-Adresse" class="form-control text-truncate form-control-lg"/>
-                                <input type="submit" value="Anmelden" class="btn btn-lg btn-outline-warning input-group-addon" role="button" />
+                            <form action="list.html" method="post" autocomplete="on" class="input-group input-group-lg" onsubmit="return listProducts(this)">
+                                <span class="input-group-text"><i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i></span>
+                                <input id="email" name="email" type="email" placeholder="Deine E-Mail-Adresse" class="form-control text-truncate"/>
+                                <button type="submit" class="btn btn-outline-warning">Anmelden</button>
                             </form>
                         </div>
                         <div class="row">
