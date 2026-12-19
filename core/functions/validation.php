@@ -249,3 +249,13 @@ function yaaw_normalize_asin(?string $asin): ?string
 
     return $a;
 }
+
+/**
+ * Decode stored HTML entities for safe plain-text UI display (not for HTML output).
+ */
+function yaaw_plain_display_text(string $text): string
+{
+    $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+    return str_replace("\u{00A0}", ' ', $decoded);
+}

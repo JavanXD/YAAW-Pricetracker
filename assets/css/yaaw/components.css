@@ -316,7 +316,7 @@
 }
 
 .yaaw-product-meta strong {
-  color: #212529;
+  color: var(--bs-body-color);
 }
 
 .yaaw-add-section {
@@ -335,12 +335,14 @@
   padding: 0.65rem 0.75rem;
   border: 1px solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
-  background: #fff;
+  background: var(--yaaw-surface-raised);
+  color: var(--bs-body-color);
 }
 
 .yaaw-price-hint-panel .form-label {
   font-size: 0.85rem;
   margin-bottom: 0.25rem;
+  color: var(--bs-body-color);
 }
 
 .yaaw-share-buttons .btn {
@@ -393,8 +395,8 @@
     margin-left: 0;
     margin-right: 0;
     padding: 0.65rem 0 0.75rem;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+    border-top: 1px solid var(--yaaw-border-subtle);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.12);
   }
 
   .yaaw-add-form .input-group.yaaw-url-group {
@@ -546,8 +548,48 @@
 
 [data-bs-theme='dark'] .yaaw-main-panel .card,
 [data-bs-theme='dark'] .yaaw-account-panel {
-  background-color: #1c2128;
+  background-color: var(--yaaw-surface-raised);
   color: var(--yaaw-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme='light']) .yaaw-main-panel .card,
+  :root:not([data-bs-theme='light']) .yaaw-account-panel {
+    background-color: var(--yaaw-surface-raised);
+    color: var(--yaaw-text);
+  }
+}
+
+.yaaw-account-panel .btn-outline-secondary,
+.yaaw-list-toolbar .btn-outline-secondary,
+.yaaw-product-card .btn-outline-secondary,
+.yaaw-chart-panel .btn-outline-secondary {
+  --bs-btn-color: var(--yaaw-btn-outline-fg);
+  --bs-btn-border-color: var(--yaaw-btn-outline-border);
+  --bs-btn-hover-color: var(--yaaw-btn-outline-fg);
+  --bs-btn-hover-bg: var(--yaaw-btn-outline-hover-bg);
+  --bs-btn-hover-border-color: var(--yaaw-btn-outline-border);
+  --bs-btn-active-color: var(--yaaw-btn-outline-fg);
+  --bs-btn-active-bg: var(--yaaw-btn-outline-hover-bg);
+  --bs-btn-active-border-color: var(--yaaw-btn-outline-border);
+  color: var(--yaaw-btn-outline-fg);
+  border-color: var(--yaaw-btn-outline-border);
+}
+
+.yaaw-list-toolbar .btn-outline-secondary.active {
+  background-color: var(--yaaw-btn-outline-hover-bg);
+  color: var(--bs-body-color);
+  border-color: var(--yaaw-btn-outline-border);
+}
+
+.yaaw-account-panel .btn-outline-danger {
+  --bs-btn-color: var(--yaaw-danger-outline);
+  --bs-btn-border-color: var(--yaaw-danger-outline);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--yaaw-danger-outline);
+  --bs-btn-hover-border-color: var(--yaaw-danger-outline);
+  color: var(--yaaw-danger-outline);
+  border-color: var(--yaaw-danger-outline);
 }
 
 button.nav-link[data-yaaw-theme-toggle] {

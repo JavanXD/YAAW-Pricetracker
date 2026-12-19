@@ -21,12 +21,28 @@
         return code;
     }
 
+    function productUrlValue() {
+        var input = document.getElementById('product_url');
+        return input ? input.value.trim() : '';
+    }
+
     function setHintVisible(show) {
         var panel = document.getElementById('yaaw-price-hint');
         if (!panel) {
             return;
         }
+        if (show && productUrlValue() === '') {
+            show = false;
+        }
         panel.classList.toggle('d-none', !show);
+    }
+
+    function syncHintWithUrlField() {
+        if (productUrlValue() === '') {
+            lastQuotedUrl = '';
+            currentPrice = 0;
+            setHintVisible(false);
+        }
     }
 
     function updateSliderUi() {
@@ -55,6 +71,10 @@
     }
 
     function applyQuote(data) {
+        if (productUrlValue() === '') {
+            setHintVisible(false);
+            return;
+        }
         var status = document.getElementById('yaaw-price-hint-status');
         var currentEl = document.getElementById('yaaw-current-price');
         var currencyEl = document.getElementById('yaaw-current-currency');
@@ -66,6 +86,9 @@
                     data.code === 'no_price'
                         ? 'Preis noch unbekannt — Speichern ist ohne Wunschpreis möglich.'
                         : 'Preis konnte nicht geladen werden.';
+            }
+            if (currentEl) {
+                currentEl.textContent = '—';
             }
             currentPrice = 0;
             return;
@@ -111,16 +134,12 @@
     }
 
     function onUrlInput() {
-        var input = document.getElementById('product_url');
-        if (!input) {
+        var url = productUrlValue();
+        if (url === '') {
+            syncHintWithUrlField();
             return;
         }
-        var url = input.value.trim();
-        if (url === '' || url === lastQuotedUrl) {
-            if (url === '') {
-                setHintVisible(false);
-                lastQuotedUrl = '';
-            }
+        if (url === lastQuotedUrl) {
             return;
         }
         clearTimeout(debounceTimer);
@@ -153,6 +172,7 @@
                 });
             });
         }
+        syncHintWithUrlField();
     }
 
     global.yaawPriceHint = {

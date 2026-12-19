@@ -43,7 +43,7 @@ body.bg {
   overflow: hidden;
   z-index: 3000;
   padding: 0.65rem 1rem;
-  background: #fff;
+  background: var(--yaaw-surface-raised);
   color: var(--yaaw-text);
   font-weight: 600;
   text-decoration: none;

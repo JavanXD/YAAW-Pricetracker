@@ -5,9 +5,15 @@
   --yaaw-brand: #ff9f0e;
   --yaaw-brand-rgb: 255, 159, 14;
   --yaaw-surface: #faf6f6;
+  --yaaw-surface-raised: #ffffff;
+  --yaaw-border-subtle: rgba(0, 0, 0, 0.1);
   --yaaw-frame: #1d1e1f;
   --yaaw-text: #1d1e1f;
   --yaaw-muted: #495057;
+  --yaaw-btn-outline-fg: #495057;
+  --yaaw-btn-outline-border: #adb5bd;
+  --yaaw-btn-outline-hover-bg: #e9ecef;
+  --yaaw-danger-outline: #dc3545;
   --yaaw-footer-text: #e9ecef;
   --yaaw-footer-brand: #ffdc73;
   --yaaw-focus-ring: #ff9f0e;
@@ -34,9 +40,15 @@
 [data-bs-theme='dark'] {
   color-scheme: dark;
   --yaaw-surface: #14171a;
+  --yaaw-surface-raised: #1c2128;
+  --yaaw-border-subtle: rgba(255, 255, 255, 0.14);
   --yaaw-frame: #0b0d0f;
   --yaaw-text: #f1f3f5;
   --yaaw-muted: #adb5bd;
+  --yaaw-btn-outline-fg: #e6edf3;
+  --yaaw-btn-outline-border: #484f58;
+  --yaaw-btn-outline-hover-bg: #30363d;
+  --yaaw-danger-outline: #ff7b72;
   --yaaw-footer-text: #dee2e6;
   --yaaw-footer-brand: #ffcf66;
   --bs-body-color: var(--yaaw-text);
@@ -52,9 +64,15 @@
   :root:not([data-bs-theme='light']) {
     color-scheme: dark;
     --yaaw-surface: #14171a;
+    --yaaw-surface-raised: #1c2128;
+    --yaaw-border-subtle: rgba(255, 255, 255, 0.14);
     --yaaw-frame: #0b0d0f;
     --yaaw-text: #f1f3f5;
     --yaaw-muted: #adb5bd;
+    --yaaw-btn-outline-fg: #e6edf3;
+    --yaaw-btn-outline-border: #484f58;
+    --yaaw-btn-outline-hover-bg: #30363d;
+    --yaaw-danger-outline: #ff7b72;
     --yaaw-footer-text: #dee2e6;
     --yaaw-footer-brand: #ffcf66;
     --bs-body-color: var(--yaaw-text);

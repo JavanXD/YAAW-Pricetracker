@@ -18,6 +18,15 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://www.google-analytics.com/**', (route) => route.abort());
 });
 
+test('price hint stays hidden until URL is entered', async ({ page }) => {
+  await page.route('**/core/control/getProductList.php', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.goto('/list.html');
+  await expect(page.locator('#yaaw-price-hint')).toHaveClass(/d-none/);
+});
+
 test('paste URL shows slider and saves without manual alarm price', async ({ page }) => {
   const list: unknown[] = [];
   await page.route('**/core/control/**', async (route) => {

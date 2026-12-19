@@ -4,6 +4,7 @@ require_once '../mysql.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/cors.php';
 require_once '../functions/apiGuard.php';
+require_once '../functions/validation.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
@@ -82,6 +83,7 @@ if ($emailRaw !== null) {
                 }
                 $row['Sparkline'] = array_reverse($spark);
             }
+            $row['ProductTitle'] = yaaw_plain_display_text((string) $row['ProductTitle']);
             $list[] = $row;
         }
         if ($priceStmt !== false) {

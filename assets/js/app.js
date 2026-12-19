@@ -39,6 +39,44 @@ function escapeHtml(text) {
         .replace(/'/g, '&#39;');
 }
 
+/**
+ * Decode common HTML entities for textContent display (never parses HTML / XSS-safe).
+ */
+function yaawPlainText(text) {
+    if (text == null) {
+        return '';
+    }
+    var s = String(text);
+    s = s.replace(/&nbsp;/gi, ' ').replace(/\u00a0/g, ' ');
+    s = s.replace(/&amp;/gi, '&');
+    s = s.replace(/&quot;/gi, '"');
+    s = s.replace(/&#0*39;/gi, "'").replace(/&apos;/gi, "'");
+    s = s.replace(/&lt;/gi, '<').replace(/&gt;/gi, '>');
+    s = s.replace(/&#x([0-9a-f]+);/gi, function (_m, hex) {
+        var cp = parseInt(hex, 16);
+        if (!Number.isFinite(cp) || cp < 0 || cp > 0x10ffff) {
+            return '';
+        }
+        try {
+            return String.fromCodePoint(cp);
+        } catch (e) {
+            return '';
+        }
+    });
+    s = s.replace(/&#(\d+);/g, function (_m, dec) {
+        var cp = parseInt(dec, 10);
+        if (!Number.isFinite(cp) || cp < 0 || cp > 0x10ffff) {
+            return '';
+        }
+        try {
+            return String.fromCodePoint(cp);
+        } catch (e) {
+            return '';
+        }
+    });
+    return s;
+}
+
 function yaawFormatMoney(amount, code) {
     if (window.yaawMoney && typeof window.yaawMoney.format === 'function') {
         return window.yaawMoney.format(amount, code);
@@ -140,6 +178,10 @@ function yaawForgetMe() {
 
 if (urlIntent) {
     $('#product_url').val(urlIntent);
+    var urlIntentInput = document.getElementById('product_url');
+    if (urlIntentInput) {
+        urlIntentInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     $('html, body').animate({ scrollTop: $(document).height() }, 'slow');
 }
 
@@ -340,7 +382,7 @@ function addProductToLayout(product) {
         return;
     }
 
-    var titleText = product.ProductTitle == null ? '' : String(product.ProductTitle);
+    var titleText = yaawPlainText(product.ProductTitle == null ? '' : product.ProductTitle);
     var productUrl = yaawSafeHttpsUrl(product.ProductUrl);
     var imageUrl = yaawSafeHttpsUrl(product.ProductImage);
     var code = product.ProductCode == null ? 'EUR' : String(product.ProductCode);
