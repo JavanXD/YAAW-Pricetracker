@@ -171,8 +171,24 @@
   --bs-btn-active-border-color: #b87d00;
   --bs-btn-active-color: #111;
   --bs-btn-focus-shadow-rgb: var(--yaaw-brand-rgb);
+  background-color: var(--yaaw-brand);
+  border: 1px solid #d98e00;
+  color: #1a1a1a;
   font-weight: 600;
   min-height: var(--yaaw-tap-min);
+}
+
+.yaaw-btn-primary:hover,
+.yaaw-btn-primary:focus-visible {
+  background-color: #f0a020;
+  border-color: #c98600;
+  color: #111;
+}
+
+.yaaw-btn-primary:active {
+  background-color: #e89510;
+  border-color: #b87d00;
+  color: #111;
 }
 
 .yaaw-login-form {

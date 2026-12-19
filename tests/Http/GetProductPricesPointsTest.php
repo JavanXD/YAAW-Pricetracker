@@ -13,7 +13,7 @@ final class GetProductPricesPointsTest extends DatabaseTestCase
     {
         parent::setUp();
         putenv('YAAW_TEST_APIFY=fail');
-        ControlRunner::run('addProduct.php', [
+        $add = ControlRunner::run('addProduct.php', [
             'REQUEST_METHOD' => 'POST',
             'CONTENT_TYPE' => 'application/json',
         ], [
@@ -21,7 +21,11 @@ final class GetProductPricesPointsTest extends DatabaseTestCase
             'product_url' => 'https://www.amazon.de/dp/B079QHMFWC/',
             'priceAlarm' => 10,
         ]);
-        $productId = (int) $this->db()->query('SELECT ProductID FROM Products LIMIT 1')->fetch_assoc()['ProductID'];
+        $added = json_decode($add['body'], true);
+        self::assertIsArray($added);
+        self::assertArrayNotHasKey('error', $added, (string) ($added['error'] ?? $add['body']));
+
+        $productId = $this->productIdForAsin('B079QHMFWC');
         $stmt = $this->db()->prepare('INSERT INTO Prices (ProductID, Price) VALUES (?, ?)');
         $p1 = '19.99';
         $stmt->bind_param('is', $productId, $p1);
@@ -38,9 +42,22 @@ final class GetProductPricesPointsTest extends DatabaseTestCase
         parent::tearDown();
     }
 
+    private function productIdForAsin(string $asin): int
+    {
+        $stmt = $this->db()->prepare('SELECT ProductID FROM Products WHERE ASIN = ? LIMIT 1');
+        self::assertNotFalse($stmt);
+        $stmt->bind_param('s', $asin);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        self::assertIsArray($row);
+
+        return (int) $row['ProductID'];
+    }
+
     public function test_returns_points_for_owner(): void
     {
-        $productId = (int) $this->db()->query('SELECT ProductID FROM Products LIMIT 1')->fetch_assoc()['ProductID'];
+        $productId = $this->productIdForAsin('B079QHMFWC');
         $res = ControlRunner::run('getProductPrices.php', [
             'REQUEST_METHOD' => 'POST',
             'CONTENT_TYPE' => 'application/json',

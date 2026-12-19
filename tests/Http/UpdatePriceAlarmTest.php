@@ -13,7 +13,7 @@ final class UpdatePriceAlarmTest extends DatabaseTestCase
     {
         parent::setUp();
         putenv('YAAW_TEST_APIFY=fail');
-        ControlRunner::run('addProduct.php', [
+        $add = ControlRunner::run('addProduct.php', [
             'REQUEST_METHOD' => 'POST',
             'CONTENT_TYPE' => 'application/json',
         ], [
@@ -21,6 +21,28 @@ final class UpdatePriceAlarmTest extends DatabaseTestCase
             'product_url' => 'https://www.amazon.de/dp/B079QHMFWC/',
             'priceAlarm' => 5,
         ]);
+        $added = json_decode($add['body'], true);
+        self::assertIsArray($added);
+        self::assertArrayNotHasKey('error', $added, (string) ($added['error'] ?? $add['body']));
+    }
+
+    private function ownerTrackId(): int
+    {
+        $email = 'owner@example.com';
+        $stmt = $this->db()->prepare(
+            'SELECT T.TrackID FROM Tracks T
+             INNER JOIN Users U ON U.UserID = T.UserID
+             WHERE U.Email = ? AND T.IsActive = 1
+             ORDER BY T.TrackID DESC LIMIT 1'
+        );
+        self::assertNotFalse($stmt);
+        $stmt->bind_param('s', $email);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        self::assertIsArray($row);
+
+        return (int) $row['TrackID'];
     }
 
     protected function tearDown(): void
@@ -31,7 +53,7 @@ final class UpdatePriceAlarmTest extends DatabaseTestCase
 
     public function test_owner_can_update_price_alarm(): void
     {
-        $trackId = (int) $this->db()->query('SELECT TrackID FROM Tracks LIMIT 1')->fetch_assoc()['TrackID'];
+        $trackId = $this->ownerTrackId();
 
         $res = ControlRunner::run('updatePriceAlarm.php', [
             'REQUEST_METHOD' => 'POST',
@@ -49,7 +71,7 @@ final class UpdatePriceAlarmTest extends DatabaseTestCase
 
     public function test_other_user_cannot_update_price_alarm(): void
     {
-        $trackId = (int) $this->db()->query('SELECT TrackID FROM Tracks LIMIT 1')->fetch_assoc()['TrackID'];
+        $trackId = $this->ownerTrackId();
 
         $res = ControlRunner::run('updatePriceAlarm.php', [
             'REQUEST_METHOD' => 'POST',
