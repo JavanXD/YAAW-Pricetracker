@@ -133,7 +133,7 @@ async function renderList(): Promise<void> {
       <form id="add-form">
         <label for="product_url">Amazon.de Produkt-URL</label>
         <input id="product_url" name="product_url" type="text" required placeholder="https://www.amazon.de/dp/..." />
-        <label for="price">Benachrichtigung ab Preis (€)</label>
+        <label for="price">Benachrichtigung ab Wunschpreis</label>
         <input id="price" name="price" type="text" required placeholder="0.00" inputmode="decimal" />
         <button class="primary" type="submit">Speichern</button>
       </form>

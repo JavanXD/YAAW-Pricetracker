@@ -5,9 +5,20 @@
     var debounceTimer = null;
     var lastQuotedUrl = '';
     var currentPrice = 0;
+    var currentCurrency = 'EUR';
 
-    function formatMoney(value) {
+    function formatMoney(value, code) {
+        if (global.yaawMoney && typeof global.yaawMoney.format === 'function') {
+            return global.yaawMoney.format(value, code);
+        }
         return Number(value).toFixed(2).replace('.', ',');
+    }
+
+    function currencyGroupLabel(code) {
+        if (global.yaawMoney && typeof global.yaawMoney.format === 'function') {
+            return global.yaawMoney.format(0, code).replace(/[\d\s.,\u00a0−-]+/g, '').trim() || code;
+        }
+        return code;
     }
 
     function setHintVisible(show) {
@@ -29,14 +40,17 @@
         var pct = parseInt(slider.value, 10);
         slider.setAttribute('aria-valuenow', String(pct));
         var alarm = Math.round(currentPrice * (pct / 100) * 100) / 100;
+        if (currentCurrency === 'JPY') {
+            alarm = Math.round(alarm);
+        }
         if (pctEl) {
             pctEl.textContent = String(pct);
         }
         if (previewEl) {
-            previewEl.textContent = formatMoney(alarm);
+            previewEl.textContent = formatMoney(alarm, currentCurrency);
         }
         if (priceInput && document.activeElement !== priceInput) {
-            priceInput.value = alarm.toFixed(2);
+            priceInput.value = currentCurrency === 'JPY' ? String(alarm) : alarm.toFixed(2);
         }
     }
 
@@ -44,6 +58,7 @@
         var status = document.getElementById('yaaw-price-hint-status');
         var currentEl = document.getElementById('yaaw-current-price');
         var currencyEl = document.getElementById('yaaw-current-currency');
+        var groupCurrency = document.getElementById('basic-price');
         if (!data.ok) {
             setHintVisible(true);
             if (status) {
@@ -56,6 +71,10 @@
             return;
         }
         currentPrice = parseFloat(data.current_price);
+        currentCurrency =
+            global.yaawMoney && global.yaawMoney.normalizeCode
+                ? global.yaawMoney.normalizeCode(data.currency)
+                : data.currency || 'EUR';
         setHintVisible(true);
         if (status) {
             status.textContent = data.cached
@@ -63,10 +82,13 @@
                 : 'Aktueller Preis wurde abgerufen.';
         }
         if (currentEl) {
-            currentEl.textContent = formatMoney(currentPrice);
+            currentEl.textContent = formatMoney(currentPrice, currentCurrency);
         }
         if (currencyEl && data.currency) {
-            currencyEl.textContent = data.currency === 'EUR' ? '€' : data.currency;
+            currencyEl.textContent = currentCurrency;
+        }
+        if (groupCurrency) {
+            groupCurrency.textContent = currencyGroupLabel(currentCurrency);
         }
         var slider = document.getElementById('yaaw-alarm-slider');
         if (slider) {
@@ -136,6 +158,7 @@
     global.yaawPriceHint = {
         reset: function () {
             currentPrice = 0;
+            currentCurrency = 'EUR';
             lastQuotedUrl = '';
             setHintVisible(false);
             var urlInput = document.getElementById('product_url');

@@ -26,21 +26,6 @@ function yaaw_apify_actor_id(): string
     return yaaw_apify_default_actor_id();
 }
 
-function yaaw_shop_region_to_tld(string $region): string
-{
-    $region = yaaw_normalize_shop_region($region);
-    $map = [
-        'de' => 'de',
-        'com' => 'com',
-        'uk' => 'co.uk',
-        'fr' => 'fr',
-        'it' => 'it',
-        'es' => 'es',
-    ];
-
-    return $map[$region] ?? 'de';
-}
-
 function yaaw_apify_website_for_region(string $region): string
 {
     return 'amazon.' . yaaw_shop_region_to_tld($region);
@@ -81,7 +66,7 @@ function yaaw_apify_extract_asin_from_source(string $source): ?string
 /**
  * @return array{code: string, price: string, image: string, url: string, title: string}|false
  */
-function yaaw_apify_row_to_product(array $row): array|false
+function yaaw_apify_row_to_product(array $row, string $region = 'de'): array|false
 {
     $priceValue = $row['price_value'] ?? null;
     if ($priceValue === null || $priceValue === '') {
@@ -98,9 +83,9 @@ function yaaw_apify_row_to_product(array $row): array|false
         return false;
     }
 
-    $currency = $row['currency'] ?? 'EUR';
+    $currency = $row['currency'] ?? '';
     if (!is_string($currency) || $currency === '') {
-        $currency = 'EUR';
+        $currency = yaaw_region_default_currency($region);
     }
 
     $image = '';
@@ -208,7 +193,7 @@ function yaaw_apify_fetch_prices(array $asins, string $region): array
         if ($key === null || !array_key_exists($key, $result)) {
             continue;
         }
-        $product = yaaw_apify_row_to_product($row);
+        $product = yaaw_apify_row_to_product($row, $region);
         if ($product !== false) {
             $result[$key] = $product;
         }

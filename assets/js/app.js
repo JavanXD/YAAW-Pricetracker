@@ -39,6 +39,16 @@ function escapeHtml(text) {
         .replace(/'/g, '&#39;');
 }
 
+function yaawFormatMoney(amount, code) {
+    if (window.yaawMoney && typeof window.yaawMoney.format === 'function') {
+        return window.yaawMoney.format(amount, code);
+    }
+    if (amount == null || Number.isNaN(Number(amount))) {
+        return '—';
+    }
+    return String(amount);
+}
+
 function yaawSafeHttpsUrl(raw) {
     if (raw == null || raw === '') {
         return null;
@@ -333,7 +343,10 @@ function addProductToLayout(product) {
     var titleText = product.ProductTitle == null ? '' : String(product.ProductTitle);
     var productUrl = yaawSafeHttpsUrl(product.ProductUrl);
     var imageUrl = yaawSafeHttpsUrl(product.ProductImage);
-    var code = product.ProductCode == null ? '' : String(product.ProductCode);
+    var code = product.ProductCode == null ? 'EUR' : String(product.ProductCode);
+    var latestVal = parseFloat(String(product.LatestPrice || '').replace(',', '.'));
+    var maxVal = parseFloat(String(product.Max || '').replace(',', '.'));
+    var startedVal = parseFloat(String(product.PriceStarted || '').replace(',', '.'));
 
     var card = document.createElement('div');
     card.className = 'card mb-2 yaaw-product-card';
@@ -354,7 +367,7 @@ function addProductToLayout(product) {
     var titleWrap = document.createElement('div');
     titleWrap.className = 'yaaw-product-title-wrap';
 
-    if (window.yaawChart && Array.isArray(product.Sparkline) && product.Sparkline.length > 1) {
+    if (window.yaawChart && Array.isArray(product.Sparkline) && product.Sparkline.length > 0) {
         var spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         spark.className = 'yaaw-sparkline';
         window.yaawChart.renderSparkline(spark, product.Sparkline);
@@ -397,11 +410,29 @@ function addProductToLayout(product) {
     headerInner.appendChild(titleWrap);
     headerInner.appendChild(actions);
 
+    var priceRow = document.createElement('div');
+    priceRow.className = 'yaaw-product-price-row';
+    if (!Number.isNaN(latestVal) && latestVal > 0) {
+        var priceLabel = document.createElement('span');
+        priceLabel.className = 'yaaw-product-price';
+        priceLabel.textContent = yaawFormatMoney(latestVal, code);
+        priceRow.appendChild(priceLabel);
+        if (!Number.isNaN(maxVal) && maxVal > latestVal) {
+            var savePct = Math.round((1 - latestVal / maxVal) * 100);
+            if (savePct > 0) {
+                var saveBadge = document.createElement('span');
+                saveBadge.className = 'badge rounded-pill text-bg-warning yaaw-save-badge';
+                saveBadge.textContent = '−' + savePct + ' %';
+                priceRow.appendChild(saveBadge);
+            }
+        }
+    }
+
     var alarmRow = document.createElement('div');
     alarmRow.className = 'yaaw-alarm-inline';
     var alarmLabel = document.createElement('span');
     alarmLabel.className = 'small text-muted';
-    alarmLabel.textContent = 'Wunschpreis (' + code + ')';
+    alarmLabel.textContent = 'Wunschpreis';
     var alarmInput = document.createElement('input');
     alarmInput.type = 'text';
     alarmInput.className = 'form-control form-control-sm';
@@ -421,11 +452,18 @@ function addProductToLayout(product) {
     alarmRow.appendChild(alarmInput);
     alarmRow.appendChild(alarmSave);
     var startNote = document.createElement('span');
-    startNote.className = 'small text-muted';
-    startNote.textContent = 'Start: ' + String(product.PriceStarted) + ' ' + code;
+    startNote.className = 'small text-muted yaaw-start-price';
+    if (!Number.isNaN(startedVal) && startedVal > 0) {
+        startNote.textContent = 'Start ' + yaawFormatMoney(startedVal, code);
+    } else if (product.PriceStarted) {
+        startNote.textContent = 'Start ' + yaawFormatMoney(product.PriceStarted, code);
+    }
     alarmRow.appendChild(startNote);
 
     header.appendChild(headerInner);
+    if (priceRow.childNodes.length) {
+        header.appendChild(priceRow);
+    }
     header.appendChild(alarmRow);
 
     var collapse = document.createElement('div');

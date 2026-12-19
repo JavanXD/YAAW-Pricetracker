@@ -249,7 +249,7 @@
 }
 
 .yaaw-product-card .card-header {
-  padding: 0.65rem 0.75rem;
+  padding: 0.5rem 0.65rem;
   background: transparent;
 }
 
@@ -485,6 +485,35 @@
 
 .yaaw-chart-badge {
   font-weight: 500;
+  font-size: 0.7rem;
+}
+
+.yaaw-chart-axis-label {
+  font-size: 0.62rem;
+  fill: var(--yaaw-muted);
+  font-family: var(--bs-body-font-family);
+}
+
+.yaaw-product-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
+
+.yaaw-product-price {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.yaaw-save-badge {
+  font-size: 0.65rem;
+}
+
+.yaaw-start-price {
+  margin-left: auto;
 }
 
 .yaaw-alarm-inline {

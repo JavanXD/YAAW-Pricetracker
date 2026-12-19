@@ -2,16 +2,90 @@
 
 declare(strict_types=1);
 
+/**
+ * @return array<string, array{tld: string, currency: string}>
+ */
+function yaaw_marketplaces(): array
+{
+    static $map = null;
+    if ($map !== null) {
+        return $map;
+    }
+    $map = [
+        'de' => ['tld' => 'de', 'currency' => 'EUR'],
+        'fr' => ['tld' => 'fr', 'currency' => 'EUR'],
+        'it' => ['tld' => 'it', 'currency' => 'EUR'],
+        'es' => ['tld' => 'es', 'currency' => 'EUR'],
+        'nl' => ['tld' => 'nl', 'currency' => 'EUR'],
+        'be' => ['tld' => 'be', 'currency' => 'EUR'],
+        'com' => ['tld' => 'com', 'currency' => 'USD'],
+        'uk' => ['tld' => 'co.uk', 'currency' => 'GBP'],
+        'ca' => ['tld' => 'ca', 'currency' => 'CAD'],
+        'jp' => ['tld' => 'co.jp', 'currency' => 'JPY'],
+        'au' => ['tld' => 'com.au', 'currency' => 'AUD'],
+        'pl' => ['tld' => 'pl', 'currency' => 'PLN'],
+        'se' => ['tld' => 'se', 'currency' => 'SEK'],
+    ];
+
+    return $map;
+}
+
 /** @var list<string> */
 function yaaw_allowed_shop_regions(): array
 {
-    return ['de', 'com', 'uk', 'gb', 'fr', 'it', 'es'];
+    return array_keys(yaaw_marketplaces());
 }
 
-/** @return list<string> Amazon registrable suffixes for product URLs */
-function yaaw_amazon_registrable_suffixes(): array
+/** Longest TLD first — avoid matching `com` inside `com.au`. */
+function yaaw_amazon_tlds_longest_first(): array
 {
-    return ['de', 'com', 'co.uk', 'fr', 'it', 'es'];
+    $tlds = array_map(static fn (array $m): string => $m['tld'], yaaw_marketplaces());
+    usort($tlds, static fn (string $a, string $b): int => strlen($b) <=> strlen($a));
+
+    return array_values(array_unique($tlds));
+}
+
+function yaaw_region_default_currency(string $region): string
+{
+    $region = yaaw_normalize_shop_region($region);
+    $meta = yaaw_marketplaces()[$region] ?? null;
+
+    return $meta['currency'] ?? 'EUR';
+}
+
+function yaaw_shop_region_to_tld(string $region): string
+{
+    $region = yaaw_normalize_shop_region($region);
+    $meta = yaaw_marketplaces()[$region] ?? null;
+
+    return $meta['tld'] ?? 'de';
+}
+
+function yaaw_region_from_amazon_host(string $host): ?string
+{
+    $host = strtolower(trim($host, '.'));
+    if ($host === '') {
+        return null;
+    }
+    foreach (yaaw_amazon_tlds_longest_first() as $tld) {
+        $quoted = preg_quote($tld, '#');
+        if (preg_match("#^(?:www|smile)\.amazon\.{$quoted}$#", $host) === 1) {
+            foreach (yaaw_marketplaces() as $region => $meta) {
+                if ($meta['tld'] === $tld) {
+                    return $region;
+                }
+            }
+        }
+        if (preg_match("#^amazon\.{$quoted}$#", $host) === 1) {
+            foreach (yaaw_marketplaces() as $region => $meta) {
+                if ($meta['tld'] === $tld) {
+                    return $region;
+                }
+            }
+        }
+    }
+
+    return null;
 }
 
 function yaaw_is_non_public_ip(string $ip): bool
@@ -61,8 +135,8 @@ function yaaw_host_matches_amazon(string $host): bool
         return false;
     }
 
-    foreach (yaaw_amazon_registrable_suffixes() as $suffix) {
-        $quoted = preg_quote($suffix, '#');
+    foreach (yaaw_amazon_tlds_longest_first() as $tld) {
+        $quoted = preg_quote($tld, '#');
         if (preg_match("#^(?:www|smile)\.amazon\.{$quoted}$#", $host) === 1) {
             return true;
         }

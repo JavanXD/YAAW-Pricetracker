@@ -20,7 +20,7 @@ function yaaw_product_stub_pending(string $region, string $asin): array
     }
 
     return [
-        'code' => 'EUR',
+        'code' => yaaw_region_default_currency($region),
         'price' => '0.00',
         'image' => '',
         'url' => htmlspecialchars($url, ENT_QUOTES, 'UTF-8'),

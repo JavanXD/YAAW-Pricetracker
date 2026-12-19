@@ -28,6 +28,7 @@
   --yaaw-chart-line: var(--yaaw-brand);
   --yaaw-chart-grid: #ced4da;
   --yaaw-chart-target: #6c757d;
+  --yaaw-chart-point-ring: #ffffff;
 }
 
 [data-bs-theme='dark'] {
@@ -44,6 +45,7 @@
   --bs-link-hover-color: #a5d8ff;
   --yaaw-chart-grid: #495057;
   --yaaw-chart-target: #adb5bd;
+  --yaaw-chart-point-ring: #212529;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -61,5 +63,6 @@
     --bs-link-hover-color: #a5d8ff;
     --yaaw-chart-grid: #495057;
     --yaaw-chart-target: #adb5bd;
+    --yaaw-chart-point-ring: #212529;
   }
 }

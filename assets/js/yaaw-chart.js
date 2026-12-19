@@ -9,12 +9,14 @@
         return v || fallback;
     }
 
-    function formatPrice(value, suffix) {
+    function formatMoney(value, currency) {
+        if (global.yaawMoney && typeof global.yaawMoney.format === 'function') {
+            return global.yaawMoney.format(value, currency);
+        }
         if (value == null || Number.isNaN(value)) {
             return '—';
         }
-        var s = Number(value).toFixed(2).replace('.', ',');
-        return suffix ? s + ' ' + suffix : s;
+        return Number(value).toFixed(2).replace('.', ',');
     }
 
     function formatDate(ts) {
@@ -22,6 +24,14 @@
             return new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts));
         } catch (e) {
             return String(ts);
+        }
+    }
+
+    function formatAxisDate(ts) {
+        try {
+            return new Intl.DateTimeFormat('de-DE', { month: 'short', day: 'numeric' }).format(new Date(ts));
+        } catch (e) {
+            return '';
         }
     }
 
@@ -86,25 +96,68 @@
         };
     }
 
-    function linePath(values, width, height, pad) {
-        if (!values.length) {
-            return '';
+    function yDomain(minP, maxP, target, paddingRatio) {
+        var min = minP;
+        var max = maxP;
+        if (!Number.isNaN(target) && target > 0) {
+            min = Math.min(min, target);
+            max = Math.max(max, target);
         }
-        var min = Math.min.apply(null, values);
-        var max = Math.max.apply(null, values);
-        if (min === max) {
-            max += 1;
-            min -= 1;
+        var span = max - min;
+        if (span <= 0) {
+            var base = Math.max(Math.abs(min), 1);
+            span = base * 0.2;
+            min -= span / 2;
+            max += span / 2;
+        } else {
+            var pad = span * (paddingRatio || 0.12);
+            min -= pad;
+            max += pad;
         }
-        var innerW = width - pad * 2;
-        var innerH = height - pad * 2;
-        return values
-            .map(function (v, i) {
-                var x = pad + (values.length === 1 ? innerW / 2 : (i / (values.length - 1)) * innerW);
-                var y = pad + (1 - (v - min) / (max - min)) * innerH;
-                return (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2);
+        return { min: min, max: max };
+    }
+
+    function coordsForSeries(series, width, height, padX, padY, domain) {
+        var innerW = width - padX * 2;
+        var innerH = height - padY * 2;
+        return series.map(function (pt, i) {
+            var x =
+                padX +
+                (series.length === 1 ? innerW / 2 : (i / (series.length - 1)) * innerW);
+            var y =
+                padY + (1 - (pt.p - domain.min) / (domain.max - domain.min)) * innerH;
+            return { x: x, y: y, t: pt.t, p: pt.p };
+        });
+    }
+
+    function linePathFromCoords(coords) {
+        return coords
+            .map(function (c, i) {
+                return (i === 0 ? 'M' : 'L') + c.x.toFixed(2) + ' ' + c.y.toFixed(2);
             })
             .join(' ');
+    }
+
+    function areaPathFromCoords(coords, height, padY) {
+        if (!coords.length) {
+            return '';
+        }
+        var baseY = height - padY;
+        var line = linePathFromCoords(coords);
+        var last = coords[coords.length - 1];
+        var first = coords[0];
+        return (
+            line +
+            ' L' +
+            last.x.toFixed(2) +
+            ' ' +
+            baseY +
+            ' L' +
+            first.x.toFixed(2) +
+            ' ' +
+            baseY +
+            ' Z'
+        );
     }
 
     function renderSparkline(svg, values) {
@@ -115,15 +168,20 @@
             svg.setAttribute('aria-hidden', 'true');
             return;
         }
-        var w = 96;
-        var h = 28;
+        var w = 112;
+        var h = 32;
         svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
         svg.setAttribute('width', String(w));
         svg.setAttribute('height', String(h));
         svg.setAttribute('role', 'img');
         svg.setAttribute('aria-label', 'Kurzverlauf der letzten Preise');
+        var domain = yDomain(Math.min.apply(null, values), Math.max.apply(null, values), NaN, 0.15);
+        var pts = values.map(function (v, i) {
+            return { t: i, p: v };
+        });
+        var coords = coordsForSeries(pts, w, h, 2, 2, domain);
         var path = document.createElementNS(SVG_NS, 'path');
-        path.setAttribute('d', linePath(values, w, h, 2));
+        path.setAttribute('d', linePathFromCoords(coords));
         path.setAttribute('fill', 'none');
         path.setAttribute('stroke', cssVar('--yaaw-chart-line', '#ff9f0e'));
         path.setAttribute('stroke-width', '1.5');
@@ -157,13 +215,17 @@
             var badges = document.createElement('div');
             badges.className = 'd-flex flex-wrap gap-1 mb-2 yaaw-chart-badges';
             if (st.min != null) {
-                badges.appendChild(badge('Tief: ' + formatPrice(st.min, currency), 'text-bg-success'));
+                badges.appendChild(
+                    badge('Tiefstpreis ' + formatMoney(st.min, currency), 'text-bg-success')
+                );
             }
             if (st.max != null) {
-                badges.appendChild(badge('Hoch: ' + formatPrice(st.max, currency), 'text-bg-danger'));
+                badges.appendChild(
+                    badge('Höchstpreis ' + formatMoney(st.max, currency), 'text-bg-danger')
+                );
             }
             if (st.avg != null) {
-                badges.appendChild(badge('Ø ' + formatPrice(st.avg, currency), 'text-bg-secondary'));
+                badges.appendChild(badge('Ø ' + formatMoney(st.avg, currency), 'text-bg-secondary'));
             }
             if (st.latest != null && st.max != null && st.max > 0) {
                 var savePct = Math.round((1 - st.latest / st.max) * 100);
@@ -207,10 +269,11 @@
             );
 
             var width = 640;
-            var height = 160;
-            var pad = 12;
+            var height = 200;
+            var padX = 36;
+            var padY = 16;
             svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
             if (!series.length) {
                 var empty = document.createElement('p');
@@ -224,64 +287,104 @@
             var prices = series.map(function (pt) {
                 return pt.p;
             });
-            var minP = Math.min.apply(null, prices);
-            var maxP = Math.max.apply(null, prices);
-            if (hasTarget) {
-                minP = Math.min(minP, target);
-                maxP = Math.max(maxP, target);
-            }
-            if (minP === maxP) {
-                maxP += 1;
-                minP -= 1;
-            }
+            var domain = yDomain(
+                Math.min.apply(null, prices),
+                Math.max.apply(null, prices),
+                hasTarget ? target : NaN,
+                0.14
+            );
+            var coords = coordsForSeries(series, width, height, padX, padY, domain);
 
-            var grid = document.createElementNS(SVG_NS, 'line');
-            grid.setAttribute('x1', String(pad));
-            grid.setAttribute('x2', String(width - pad));
-            grid.setAttribute('y1', String(height - pad));
-            grid.setAttribute('y2', String(height - pad));
-            grid.setAttribute('stroke', cssVar('--yaaw-chart-grid', '#ced4da'));
-            svg.appendChild(grid);
+            var defs = document.createElementNS(SVG_NS, 'defs');
+            var grad = document.createElementNS(SVG_NS, 'linearGradient');
+            grad.setAttribute('id', 'yaaw-chart-fill-' + Math.random().toString(36).slice(2, 8));
+            grad.setAttribute('x1', '0');
+            grad.setAttribute('y1', '0');
+            grad.setAttribute('x2', '0');
+            grad.setAttribute('y2', '1');
+            var stopA = document.createElementNS(SVG_NS, 'stop');
+            stopA.setAttribute('offset', '0%');
+            stopA.setAttribute('stop-color', cssVar('--yaaw-chart-line', '#ff9f0e'));
+            stopA.setAttribute('stop-opacity', '0.28');
+            var stopB = document.createElementNS(SVG_NS, 'stop');
+            stopB.setAttribute('offset', '100%');
+            stopB.setAttribute('stop-color', cssVar('--yaaw-chart-line', '#ff9f0e'));
+            stopB.setAttribute('stop-opacity', '0');
+            grad.appendChild(stopA);
+            grad.appendChild(stopB);
+            defs.appendChild(grad);
+            svg.appendChild(defs);
+
+            var gridColor = cssVar('--yaaw-chart-grid', '#ced4da');
+            for (var g = 0; g < 4; g++) {
+                var gy = padY + (g / 3) * (height - padY * 2);
+                var grid = document.createElementNS(SVG_NS, 'line');
+                grid.setAttribute('x1', String(padX));
+                grid.setAttribute('x2', String(width - padX));
+                grid.setAttribute('y1', gy.toFixed(2));
+                grid.setAttribute('y2', gy.toFixed(2));
+                grid.setAttribute('stroke', gridColor);
+                grid.setAttribute('stroke-opacity', '0.45');
+                svg.appendChild(grid);
+            }
 
             if (hasTarget) {
                 var yTarget =
-                    pad + (1 - (target - minP) / (maxP - minP)) * (height - pad * 2);
+                    padY + (1 - (target - domain.min) / (domain.max - domain.min)) * (height - padY * 2);
                 var targetLine = document.createElementNS(SVG_NS, 'line');
-                targetLine.setAttribute('x1', String(pad));
-                targetLine.setAttribute('x2', String(width - pad));
+                targetLine.setAttribute('x1', String(padX));
+                targetLine.setAttribute('x2', String(width - padX));
                 targetLine.setAttribute('y1', yTarget.toFixed(2));
                 targetLine.setAttribute('y2', yTarget.toFixed(2));
                 targetLine.setAttribute('stroke', cssVar('--yaaw-chart-target', '#6c757d'));
-                targetLine.setAttribute('stroke-dasharray', '4 4');
+                targetLine.setAttribute('stroke-dasharray', '5 4');
                 svg.appendChild(targetLine);
             }
 
+            var area = document.createElementNS(SVG_NS, 'path');
+            area.setAttribute('d', areaPathFromCoords(coords, height, padY));
+            area.setAttribute('fill', 'url(#' + grad.getAttribute('id') + ')');
+            svg.appendChild(area);
+
             var path = document.createElementNS(SVG_NS, 'path');
-            path.setAttribute('d', linePath(prices, width, height, pad));
+            path.setAttribute('d', linePathFromCoords(coords));
             path.setAttribute('fill', 'none');
             path.setAttribute('stroke', cssVar('--yaaw-chart-line', '#ff9f0e'));
-            path.setAttribute('stroke-width', '2');
+            path.setAttribute('stroke-width', '2.25');
+            path.setAttribute('stroke-linejoin', 'round');
             svg.appendChild(path);
 
-            series.forEach(function (pt, i) {
-                var x =
-                    pad +
-                    (series.length === 1
-                        ? (width - pad * 2) / 2
-                        : (i / (series.length - 1)) * (width - pad * 2));
-                var y =
-                    pad + (1 - (pt.p - minP) / (maxP - minP)) * (height - pad * 2);
+            var dotR = series.length <= 3 ? 5 : 3.5;
+            coords.forEach(function (c) {
                 var dot = document.createElementNS(SVG_NS, 'circle');
-                dot.setAttribute('cx', x.toFixed(2));
-                dot.setAttribute('cy', y.toFixed(2));
-                dot.setAttribute('r', '3');
+                dot.setAttribute('cx', c.x.toFixed(2));
+                dot.setAttribute('cy', c.y.toFixed(2));
+                dot.setAttribute('r', String(dotR));
                 dot.setAttribute('fill', cssVar('--yaaw-chart-line', '#ff9f0e'));
+                dot.setAttribute('stroke', cssVar('--yaaw-chart-point-ring', '#fff'));
+                dot.setAttribute('stroke-width', '1.5');
                 dot.setAttribute('tabindex', '0');
                 var title = document.createElementNS(SVG_NS, 'title');
-                title.textContent = formatDate(pt.t) + ': ' + formatPrice(pt.p, currency);
+                title.textContent = formatDate(c.t) + ': ' + formatMoney(c.p, currency);
                 dot.appendChild(title);
                 svg.appendChild(dot);
             });
+
+            var tickCount = Math.min(4, series.length);
+            for (var ti = 0; ti < tickCount; ti++) {
+                var idx =
+                    tickCount === 1
+                        ? 0
+                        : Math.round((ti / (tickCount - 1)) * (series.length - 1));
+                var c = coords[idx];
+                var text = document.createElementNS(SVG_NS, 'text');
+                text.setAttribute('x', c.x.toFixed(2));
+                text.setAttribute('y', String(height - 4));
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('class', 'yaaw-chart-axis-label');
+                text.textContent = formatAxisDate(c.t);
+                svg.appendChild(text);
+            }
 
             wrap.appendChild(svg);
             container.appendChild(wrap);

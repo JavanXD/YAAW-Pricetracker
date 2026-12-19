@@ -45,6 +45,16 @@ assert_same('EUR', $product['code'] ?? '', 'currency mapped');
 $noPrice = yaaw_apify_row_to_product(['title' => 'x', 'product_url' => 'https://a.de/dp/B005ZAJTZ2', 'price_value' => 0]);
 assert_true($noPrice === false, 'zero price_value returns false');
 
+$usdFallback = yaaw_apify_row_to_product(
+    [
+        'title' => 'US item',
+        'product_url' => 'https://www.amazon.com/dp/B005ZAJTZ2',
+        'price_value' => 9.99,
+    ],
+    'com'
+);
+assert_same('USD', $usdFallback['code'] ?? '', 'fallback currency for com');
+
 assert_same('amazon.de', yaaw_apify_website_for_region('de'), 'website de');
 assert_same('co.uk', yaaw_shop_region_to_tld('uk'), 'tld uk');
 

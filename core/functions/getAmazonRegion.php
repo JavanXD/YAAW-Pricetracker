@@ -11,25 +11,7 @@ function getAmazonRegion($url)
     if (!is_string($host) || $host === '') {
         return 'de';
     }
-    $host = strtolower($host);
-    if (str_contains($host, 'amazon.co.uk')) {
-        return 'uk';
-    }
-    if (str_contains($host, 'amazon.fr')) {
-        return 'fr';
-    }
-    if (str_contains($host, 'amazon.it')) {
-        return 'it';
-    }
-    if (str_contains($host, 'amazon.es')) {
-        return 'es';
-    }
-    if (str_contains($host, 'amazon.com')) {
-        return 'com';
-    }
-    if (str_contains($host, 'amazon.de')) {
-        return 'de';
-    }
+    $region = yaaw_region_from_amazon_host($host);
 
-    return 'de';
+    return $region !== null ? $region : 'de';
 }
