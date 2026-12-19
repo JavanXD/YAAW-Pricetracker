@@ -133,3 +133,30 @@ test('muted helper text meets contrast on surface', async ({ page }) => {
   });
   expect(ratio).toBeGreaterThanOrEqual(4.5);
 });
+
+test('index navbar marks current page and exposes accessible menu toggle', async ({ page }) => {
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  const current = page.locator('.yaaw-navbar-nav a[aria-current="page"]');
+  await expect(current).toHaveCount(1);
+  await expect(current).toHaveText(/Start/);
+  const toggler = page.locator('.navbar-toggler[aria-controls="yaawPrimaryNav"]');
+  await expect(toggler).toHaveAttribute('aria-label', /Hauptmenü/);
+});
+
+test.describe('mobile navbar offcanvas', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('menu opens with labeled offcanvas panel', async ({ page }) => {
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('.navbar-toggler').click();
+    const panel = page.locator('#yaawPrimaryNav');
+    await expect(panel).toHaveClass(/show/);
+    await expect(page.locator('#yaawPrimaryNavTitle')).toHaveText('Menü');
+    const togglerBox = await page.locator('.navbar-toggler').boundingBox();
+    expect(togglerBox).not.toBeNull();
+    if (togglerBox) {
+      expect(togglerBox.width).toBeGreaterThanOrEqual(44);
+      expect(togglerBox.height).toBeGreaterThanOrEqual(44);
+    }
+  });
+});

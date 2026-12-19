@@ -57,7 +57,7 @@ test('list.html loads with mocked API and navbar toggle', async ({ page }) => {
 
   const toggler = page.locator('.navbar-toggler');
   await toggler.click();
-  await expect(page.locator('#navbarNav')).toHaveClass(/show/);
+  await expect(page.locator('#yaawPrimaryNav')).toHaveClass(/show/);
 
   await page.locator('#add').scrollIntoViewIfNeeded();
   await expect(page.locator('#product_url')).toBeVisible();
