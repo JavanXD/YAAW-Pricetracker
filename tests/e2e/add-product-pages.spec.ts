@@ -3,6 +3,23 @@ import { test, expect } from '@playwright/test';
 const TEST_EMAIL = 'pages-add@example.com';
 const API_HOST = 'https://www.yaaw.de';
 const SAMPLE_URL = 'https://www.amazon.de/dp/B079QHMFWC/';
+const PAGES_PRODUCT = {
+  TrackID: 1,
+  ProductID: 7,
+  ProductTitle: 'Pages Saved',
+  ProductUrl: SAMPLE_URL,
+  ProductImage: '',
+  ProductCode: 'EUR',
+  PriceAlarm: 9.99,
+  PriceStarted: 12,
+  IsMuted: 0,
+  IsFavorite: 0,
+  Min: '9',
+  Max: '12',
+  AVG: '10.5',
+  LatestPrice: '9.99',
+  Sparkline: [12, 10, 9.99],
+};
 
 function isBenignConsoleError(text: string): boolean {
   return /google-analytics|analytics\.js|googletagmanager|gstatic\.com\/charts|net::ERR_FAILED|Failed to load resource/i.test(
@@ -68,19 +85,12 @@ test('Pages build posts addProduct to API_BASE and persists in list', async ({ p
     }
     if (url.includes('addProduct.php')) {
       addUrl = url;
-      list.push({
-        TrackID: 1,
-        ProductTitle: 'Pages Saved',
-        ProductUrl: SAMPLE_URL,
-        ProductImage: '',
-        ProductCode: 'EUR',
-        PriceAlarm: 9.99,
-      });
+      list.push(PAGES_PRODUCT);
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
         headers: cors,
-        body: JSON.stringify({ title: 'Pages Saved', price: '12.00' }),
+        body: JSON.stringify({ ...PAGES_PRODUCT, price: '12.00' }),
       });
       return;
     }
