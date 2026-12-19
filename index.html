@@ -75,26 +75,19 @@
     <div class="container-fluid yaaw-page-wrap">
         <div class="row justify-content-center g-0">
             <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
-                <div class="row fill-height g-2 g-md-3">
+                <div class="row yaaw-panel-body g-2 g-md-3">
                     <div class="col-12">
                         <h1 class="yaaw-page-title">Amazon Preis-Tracker</h1>
-                        <p class="yaaw-page-lead-short d-md-none">E-Mail eingeben — fertig.</p>
+                        <p class="yaaw-page-lead-short d-md-none">E-Mail für deine Produktliste — eintragen und loslegen.</p>
                         <p class="yaaw-page-lead d-none d-md-block">YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert.</p>
-                        <div class="alert alert-info py-2 small mb-2 mb-md-3 d-flex align-items-start gap-2" role="status">
-                            <i class="fa fa-info-circle mt-1" aria-hidden="true"></i>
-                            <span>E-Mail für deine persönliche Produktliste.</span>
-                        </div>
-                        <form action="list.html" method="post" autocomplete="on" class="mb-3" onsubmit="return listProducts(this)" aria-labelledby="login-heading">
+                        <form action="list.html" method="post" autocomplete="on" class="yaaw-login-form mb-3" onsubmit="return listProducts(this)" aria-labelledby="login-heading">
                             <h2 id="login-heading" class="visually-hidden">Anmeldung</h2>
-                            <div class="input-group yaaw-login-group">
-                                <span class="input-group-text" aria-hidden="true"><i class="fa fa-envelope-o fa-fw"></i></span>
-                                <div class="form-floating flex-grow-1">
-                                    <input id="email" name="email" type="email" class="form-control" placeholder="name@beispiel.de" autocomplete="email" required aria-describedby="email-help" />
-                                    <label for="email">E-Mail-Adresse</label>
-                                </div>
-                                <button type="submit" class="btn btn-warning">Anmelden</button>
+                            <div class="form-floating yaaw-login-field">
+                                <input id="email" name="email" type="email" class="form-control" placeholder="name@beispiel.de" autocomplete="email" required aria-describedby="email-help" />
+                                <label for="email">E-Mail-Adresse</label>
                             </div>
-                            <p id="email-help" class="form-text small text-muted mb-0">Wird lokal auf diesem Gerät gespeichert.</p>
+                            <button type="submit" class="btn yaaw-btn-primary yaaw-login-submit">Anmelden</button>
+                            <p id="email-help" class="form-text small text-muted mb-0 yaaw-login-help">Wird nur lokal auf diesem Gerät gespeichert.</p>
                         </form>
                         <section class="yaaw-share-buttons d-none d-sm-block text-center" aria-labelledby="share-heading">
                             <h2 id="share-heading" class="h6 small text-muted mb-2">Teile YAAW.de</h2>
@@ -111,16 +104,22 @@
                             </div>
                         </section>
                         <hr class="my-3 my-md-4 soften">
-                        <section aria-labelledby="app-heading">
-                        <h2 id="app-heading" class="h5 mb-2">App</h2>
-                        <p class="alert alert-secondary text-start py-2 small mb-2">
-                            <strong>Android:</strong>
-                            <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" rel="noopener noreferrer" target="_blank">APK</a>
-                            · <a href="download.html">Download</a>
-                        </p>
-                        <p class="alert alert-secondary text-start py-2 small mb-0">
-                            <strong>Web-App:</strong> Zum Startbildschirm hinzufügen (PWA).
-                        </p>
+                        <section class="yaaw-app-section" aria-labelledby="app-heading">
+                        <h2 id="app-heading" class="h6 text-muted mb-2">App</h2>
+                        <ul class="list-group list-group-flush yaaw-app-list small">
+                            <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-1 align-items-center">
+                                <span>Android</span>
+                                <span>
+                                    <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" rel="noopener noreferrer" target="_blank">APK</a>
+                                    <span class="text-muted" aria-hidden="true"> · </span>
+                                    <a href="download.html">Download</a>
+                                </span>
+                            </li>
+                            <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-1 align-items-center">
+                                <span>Web-App</span>
+                                <span class="text-muted">Zum Startbildschirm hinzufügen (PWA)</span>
+                            </li>
+                        </ul>
                         </section>
                     </div>
                 </div>

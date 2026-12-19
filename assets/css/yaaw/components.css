@@ -160,10 +160,62 @@
   margin-bottom: 0.75rem;
 }
 
+.yaaw-btn-primary {
+  --bs-btn-bg: var(--yaaw-brand);
+  --bs-btn-border-color: #d98e00;
+  --bs-btn-color: #1a1a1a;
+  --bs-btn-hover-bg: #f0a020;
+  --bs-btn-hover-border-color: #c98600;
+  --bs-btn-hover-color: #111;
+  --bs-btn-active-bg: #e89510;
+  --bs-btn-active-border-color: #b87d00;
+  --bs-btn-active-color: #111;
+  --bs-btn-focus-shadow-rgb: var(--yaaw-brand-rgb);
+  font-weight: 600;
+  min-height: var(--yaaw-tap-min);
+}
+
+.yaaw-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.yaaw-login-form .yaaw-login-help {
+  order: 3;
+}
+
+.yaaw-login-field .form-control {
+  min-height: var(--yaaw-tap-min);
+}
+
+.yaaw-login-submit {
+  width: 100%;
+}
+
+.yaaw-app-section .yaaw-app-list {
+  border-radius: var(--bs-border-radius);
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.yaaw-app-section .list-group-item {
+  background: transparent;
+  border-color: rgba(0, 0, 0, 0.06);
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.yaaw-empty-hint {
+  padding: 0.35rem 0;
+}
+
 .yaaw-account-panel {
-  padding: 0.65rem 0.75rem;
   font-size: 0.85rem;
   border-radius: var(--bs-border-radius);
+}
+
+.yaaw-account-panel.card .card-body {
+  padding: 0.65rem 0.75rem;
 }
 
 .yaaw-account-panel .yaaw-account-row {
@@ -275,13 +327,6 @@
   margin-bottom: 0.25rem;
 }
 
-.yaaw-login-group .btn-warning,
-.yaaw-login-group .btn-outline-warning {
-  --bs-btn-color: var(--yaaw-text);
-  --bs-btn-border-color: var(--yaaw-brand);
-  font-weight: 600;
-}
-
 .yaaw-share-buttons .btn {
   min-width: var(--yaaw-tap-min);
   min-height: var(--yaaw-tap-min);
@@ -352,40 +397,37 @@
     min-height: var(--yaaw-tap-min);
   }
 
-  .yaaw-login-group {
-    flex-direction: column;
-    align-items: stretch;
+  .yaaw-price-hint-panel .input-group {
+    flex-wrap: nowrap;
   }
 
-  .yaaw-login-group > .input-group-text,
-  .yaaw-login-group > .form-floating,
-  .yaaw-login-group > .btn {
-    width: 100%;
-    min-height: var(--yaaw-tap-min);
-    border-radius: var(--bs-border-radius);
+  .yaaw-price-hint-panel .input-group .form-control {
+    min-width: 0;
   }
-
-  .yaaw-login-group > .input-group-text {
-    justify-content: center;
-    order: -1;
-  }
-
-  .yaaw-login-group > .form-floating {
-    flex: 1 1 auto;
-  }
-
-  .yaaw-login-group > .btn {
-    flex: 0 0 auto;
-    margin-top: 0.35rem;
-  }
-}
-
-.yaaw-login-group .form-floating {
-  flex: 1 1 auto;
-  min-width: 0;
 }
 
 @media (min-width: 768px) {
+  .yaaw-login-form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .yaaw-login-field {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  .yaaw-login-submit {
+    width: auto;
+    min-width: 9rem;
+    align-self: stretch;
+  }
+
+  .yaaw-login-help {
+    flex: 1 1 100%;
+  }
+
   .yaaw-page-lead-short {
     display: none;
   }

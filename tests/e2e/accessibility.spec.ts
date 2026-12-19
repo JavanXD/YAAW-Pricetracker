@@ -95,6 +95,49 @@ test('keyboard focus ring is visible on primary control', async ({ page }) => {
   expect(outline).not.toBe('none');
 });
 
+test('Anmelden primary button meets WCAG AA contrast', async ({ page }) => {
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  const ratio = await page.evaluate(() => {
+    const parse = (css: string): [number, number, number] | null => {
+      const m = css.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+      if (m) {
+        return [Number(m[1]), Number(m[2]), Number(m[3])];
+      }
+      return null;
+    };
+    const lum = (r: number, g: number, b: number) => {
+      const f = (v: number) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const contrast = (fg: [number, number, number], bg: [number, number, number]) => {
+      const L1 = lum(...fg);
+      const L2 = lum(...bg);
+      const hi = Math.max(L1, L2);
+      const lo = Math.min(L1, L2);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    const btn = document.querySelector('.yaaw-login-submit');
+    if (!btn) {
+      return 0;
+    }
+    const fg = parse(getComputedStyle(btn).color);
+    const bg = parse(getComputedStyle(btn).backgroundColor);
+    if (!fg || !bg) {
+      return 0;
+    }
+    return contrast(fg, bg);
+  });
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+});
+
+test('login form has no decorative email icon addon', async ({ page }) => {
+  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('.yaaw-login-form .input-group-text')).toHaveCount(0);
+});
+
 test('muted helper text meets contrast on surface', async ({ page }) => {
   await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
   const ratio = await page.evaluate(() => {

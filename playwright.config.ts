@@ -7,6 +7,7 @@ export default defineConfig({
     '**/add-product-pages.spec.ts',
     '**/layout-screenshots.spec.ts',
     '**/mobile-first-screenshots.spec.ts',
+    '**/ux-screenshots-v2.spec.ts',
   ],
   timeout: 60_000,
   use: {

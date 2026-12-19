@@ -86,12 +86,13 @@
 <div class="container-fluid yaaw-page-wrap">
     <div class="row justify-content-center g-0">
         <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
-            <div class="row fill-height g-2 g-md-3">
+            <div class="row yaaw-panel-body g-2 g-md-3">
                 <div class="col-12">
                     <h1 class="yaaw-page-title">Produktliste</h1>
                     <p class="yaaw-page-lead-short d-md-none">Preise beobachten, <a href="#add">Produkt hinzufügen</a>.</p>
                     <p class="yaaw-page-lead d-none d-md-block">Deine Preisüberwachungen kannst du hier ansehen und <a href="#add">neue Produkte hinzufügen</a>.</p>
-                    <div class="alert alert-secondary mb-0 yaaw-account-panel" id="yaaw-account-panel">
+                    <div class="card border-0 shadow-sm mb-0 yaaw-account-panel" id="yaaw-account-panel">
+                        <div class="card-body py-2 px-3">
                         <div class="yaaw-account-row">
                             <span><i class="fa fa-user" aria-hidden="true"></i> <span class="yaaw-account-email text-truncate d-inline-block" id="yaaw-account-email"></span></span>
                             <div class="yaaw-account-actions">
@@ -99,10 +100,10 @@
                                 <button type="button" class="btn btn-outline-danger" onclick="yaawForgetMe()">Vergiss mich</button>
                             </div>
                         </div>
+                        </div>
                     </div>
                     <hr class="my-3 my-md-4 soften">
-                    <div id="yaaw-empty-products" class="alert alert-info py-2 small mb-2 d-none" role="status" aria-live="polite">
-                        <i class="fa fa-info-circle" aria-hidden="true"></i>
+                    <div id="yaaw-empty-products" class="yaaw-empty-hint small text-muted mb-2 d-none" role="status" aria-live="polite">
                         Du hast noch kein Produkt hinzugefügt.
                     </div>
                     <h2 class="visually-hidden">Deine Produkte</h2>
@@ -115,7 +116,7 @@
                                 <label class="visually-hidden" for="product_url">Amazon-Produkt-URL</label>
                                 <div class="input-group yaaw-url-group">
                                     <input id="product_url" name="product_url" type="url" inputmode="url" autocomplete="off" placeholder="Amazon-URL einfügen" title="Amazon.de Produkt-URL, z. B. https://www.amazon.de/dp/B079QHMFWC/" class="form-control" aria-describedby="product-url-help" onchange="var str = this.value.split('http')[1];if(str !== undefined){this.value = 'http' + str;}" onkeyup="this.onchange();" onpaste="this.onchange();" oninput="this.onchange();" />
-                                    <button type="submit" class="btn btn-primary">Speichern</button>
+                                    <button type="submit" class="btn yaaw-btn-primary">Speichern</button>
                                 </div>
                                 <p id="product-url-help" class="form-text small text-muted d-md-none mb-0">z. B. https://www.amazon.de/dp/B079QHMFWC/</p>
                                 <div id="yaaw-price-hint" class="yaaw-price-hint-panel mt-2 d-none" aria-live="polite">

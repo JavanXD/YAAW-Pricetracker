@@ -8,10 +8,40 @@
 
 .yaaw-main {
   flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .yaaw-page-wrap {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   padding-bottom: 0.5rem;
+  min-height: 0;
+}
+
+.yaaw-page-wrap > .row {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.yaaw-page-wrap > .row > [class*='col-'] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.yaaw-main-panel.app {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.yaaw-panel-body {
+  flex: 1 1 auto;
 }
 
 .yaaw-main-panel.app,
@@ -24,8 +54,9 @@
   word-break: break-word;
 }
 
-.fill-height {
-  min-height: 300px;
+.fill-height,
+.yaaw-panel-body {
+  min-height: 0;
 }
 
 .footer {
