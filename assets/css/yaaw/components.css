@@ -1,0 +1,275 @@
+/* Navbar, cards, forms, loader, share buttons */
+
+.yaaw-navbar.navbar {
+  min-height: var(--yaaw-tap-min);
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+
+.yaaw-navbar .navbar-brand {
+  font-size: 1rem;
+  font-weight: 600;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+}
+
+.yaaw-navbar .navbar-brand img {
+  width: 28px;
+  height: 28px;
+}
+
+.yaaw-page-title {
+  font-size: clamp(1.25rem, 4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+}
+
+.yaaw-page-lead {
+  font-size: clamp(0.9rem, 2.5vw, 1.15rem);
+  margin-bottom: 0.75rem;
+  color: var(--yaaw-muted);
+}
+
+.yaaw-page-lead-short {
+  font-size: 0.9rem;
+  color: var(--yaaw-muted);
+  margin-bottom: 0.75rem;
+}
+
+.yaaw-account-panel {
+  padding: 0.65rem 0.75rem;
+  font-size: 0.85rem;
+  border-radius: var(--bs-border-radius);
+}
+
+.yaaw-account-panel .yaaw-account-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+}
+
+.yaaw-account-panel .yaaw-account-email {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 500;
+}
+
+.yaaw-account-panel .yaaw-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.yaaw-account-panel .btn {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.55rem;
+  min-height: 36px;
+}
+
+.yaaw-product-card.card {
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.yaaw-product-card .card-header {
+  padding: 0.65rem 0.75rem;
+  background: transparent;
+}
+
+.yaaw-product-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.yaaw-product-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.yaaw-product-title:hover {
+  color: #0d6efd;
+}
+
+.yaaw-product-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.yaaw-icon-btn {
+  min-width: var(--yaaw-tap-min);
+  min-height: var(--yaaw-tap-min);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.yaaw-product-meta {
+  font-size: 0.8rem;
+  color: var(--yaaw-muted);
+  margin-top: 0.35rem;
+}
+
+.yaaw-product-meta strong {
+  color: #212529;
+}
+
+.yaaw-add-section {
+  scroll-margin-top: 4.5rem;
+}
+
+.yaaw-add-sticky {
+  background: var(--yaaw-surface);
+}
+
+.yaaw-add-form .form-control::placeholder {
+  font-size: 0.85rem;
+}
+
+.yaaw-price-hint-panel {
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: #fff;
+}
+
+.yaaw-price-hint-panel .form-label {
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.yaaw-login-group .btn-warning,
+.yaaw-login-group .btn-outline-warning {
+  --bs-btn-color: var(--yaaw-text);
+  --bs-btn-border-color: var(--yaaw-brand);
+  font-weight: 600;
+}
+
+.yaaw-share-buttons .btn {
+  min-width: var(--yaaw-tap-min);
+  min-height: var(--yaaw-tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--bs-border-radius);
+}
+
+.amazon-image {
+  max-width: 96px;
+  max-height: 96px;
+  object-fit: contain;
+}
+
+.loader {
+  display: none;
+  position: fixed;
+  z-index: 2000;
+  inset: 0;
+  background: rgba(29, 30, 31, 0.45);
+  align-items: center;
+  justify-content: center;
+}
+
+.loader.is-active {
+  display: flex;
+}
+
+.loader .loader_html {
+  font-size: 3rem;
+  color: var(--yaaw-brand);
+}
+
+.row > .alert {
+  width: 100%;
+}
+
+.yaaw-toc-nav .list-group-item {
+  font-weight: 500;
+}
+
+@media (max-width: 767.98px) {
+  .yaaw-add-sticky {
+    position: sticky;
+    bottom: 0;
+    z-index: 1020;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0.65rem 0 0.75rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  .yaaw-add-form .input-group.yaaw-url-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .yaaw-add-form .yaaw-url-group .form-control {
+    border-radius: var(--bs-border-radius);
+    width: 100%;
+  }
+
+  .yaaw-add-form .yaaw-url-group .btn {
+    width: 100%;
+    margin-top: 0.35rem;
+    min-height: var(--yaaw-tap-min);
+  }
+
+  .yaaw-login-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .yaaw-login-group > .input-group-text,
+  .yaaw-login-group > .form-floating,
+  .yaaw-login-group > .btn {
+    width: 100%;
+    min-height: var(--yaaw-tap-min);
+    border-radius: var(--bs-border-radius);
+  }
+
+  .yaaw-login-group > .input-group-text {
+    justify-content: center;
+    order: -1;
+  }
+
+  .yaaw-login-group > .form-floating {
+    flex: 1 1 auto;
+  }
+
+  .yaaw-login-group > .btn {
+    flex: 0 0 auto;
+    margin-top: 0.35rem;
+  }
+}
+
+.yaaw-login-group .form-floating {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .yaaw-page-lead-short {
+    display: none;
+  }
+
+  .amazon-image {
+    max-width: 120px;
+    max-height: 120px;
+  }
+}

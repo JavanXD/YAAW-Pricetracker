@@ -103,15 +103,15 @@ function addProduct(form, event) {
     var productLink = form.product_url.value;
     var priceAlarm = form.price.value;
 
-    $('input[name=product_url]').parent().removeClass('has-danger');
-    $('input[name=price]').parent().removeClass('has-danger');
+    $('input[name=product_url]').removeClass('is-invalid');
+    $('input[name=price]').removeClass('is-invalid');
 
     if (productLink === '') {
-        $('input[name=product_url]').parent().addClass('has-danger');
+        $('input[name=product_url]').addClass('is-invalid');
         alert('Produkt-URL eingeben.');
     } else {
         if (yaaw_price_alarm_is_invalid_client(priceAlarm)) {
-            $('input[name=price]').parent().addClass('has-danger');
+            $('input[name=price]').addClass('is-invalid');
             alert('Ungültiger Wunschpreis.');
             return false;
         }
@@ -207,7 +207,7 @@ function addProductToLayout(product) {
         + '</p></div>'
         + '<div id="collapse_' + trackId + '" class="collapse" role="tabpanel" aria-labelledby="heading_' + trackId + '"><div class="card-body pt-2">'
         + '<div class="d-flex gap-2 align-items-start mb-2">'
-        + '<img src="' + img + '" alt="" class="amazon-image flex-shrink-0" />'
+        + '<img src="' + img + '" alt="' + title + '" class="amazon-image flex-shrink-0" loading="lazy" />'
         + '<a href="' + productUrl + '" target="_blank" rel="noreferrer noopener" class="small text-muted">' + title + '</a>'
         + '</div>'
         + '<p class="small mb-2">' + priceInfo + '</p>'
@@ -325,11 +325,20 @@ $(function () {
     });
 });
 
+function yaawSetPageLoading(loading) {
+    var loader = document.querySelector('.loader');
+    if (!loader) {
+        return;
+    }
+    loader.classList.toggle('is-active', loading);
+    loader.setAttribute('aria-busy', loading ? 'true' : 'false');
+}
+
 $(document).on({
     ajaxStart: function () {
-        $('.loader').show();
+        yaawSetPageLoading(true);
     },
     ajaxStop: function () {
-        $('.loader').hide('slow');
+        yaawSetPageLoading(false);
     }
 });

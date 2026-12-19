@@ -1,0 +1,74 @@
+/* Base typography, skip link, focus, and motion preferences */
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body.bg {
+  background-color: var(--yaaw-surface);
+  min-height: 100vh;
+}
+
+@media (min-width: 768px) {
+  body.bg {
+    background-color: var(--yaaw-frame);
+  }
+}
+
+.yaaw-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  z-index: 3000;
+  padding: 0.65rem 1rem;
+  background: #fff;
+  color: var(--yaaw-text);
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+}
+
+.yaaw-skip-link:focus,
+.yaaw-skip-link:focus-visible {
+  left: 0.75rem;
+  top: 0.75rem;
+  width: auto;
+  height: auto;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus {
+  outline: none;
+}
+
+:where(a, button, input, select, textarea, .btn, .form-control, .form-check-input):focus-visible {
+  outline: 2px solid var(--yaaw-focus-ring);
+  outline-offset: var(--yaaw-focus-offset);
+  box-shadow: none;
+}
+
+.text-muted {
+  color: var(--yaaw-muted) !important;
+}

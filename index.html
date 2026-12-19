@@ -12,22 +12,21 @@
         <meta name="referrer" content="no-referrer"/>
         <meta name="theme-color" content="#FF9F0E" />
         <link rel="manifest" href="manifest.json">
-        <meta name=apple-mobile-web-app-title content="YAAW.de">
-        <meta name=mobile-web-app-capable content=yes>
-        <meta name=apple-mobile-web-app-capable content=yes>
-        <meta name=apple-mobile-web-app-status-bar-style content=black-translucent>
+        <meta name="apple-mobile-web-app-title" content="YAAW.de">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
         <link rel="apple-touch-icon" href="assets/img/icons/apple-touch-icon-180x180.png" sizes="180x180">
         <link rel="shortcut icon" href="assets/img/favicon.ico" type="image/x-icon">
         <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
-        <link rel="stylesheet" href="assets/css/style.css">
         <link rel="stylesheet" href="assets/bootstrap5/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-        <link rel="stylesheet" href="assets/css/yaaw-bootstrap-overrides.css">
-        <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css" >
+        <link rel="stylesheet" href="assets/css/yaaw.css">
+        <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css">
         <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
         <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     </head>
-    <body class="bg">
+    <body class="bg d-flex flex-column min-vh-100">
     <script>
         (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
                 (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
@@ -37,15 +36,19 @@
         ga('set', 'anonymizeIp', true);
         ga('send', 'pageview');
     </script>
-    <nav class="navbar navbar-light bg-light yaaw-navbar">
+    <a class="yaaw-skip-link" href="#main-content">Zum Inhalt springen</a>
+    <header class="yaaw-site-header">
+    <nav class="navbar navbar-expand-md navbar-light bg-light yaaw-navbar border-bottom" aria-label="Hauptnavigation">
         <div class="container-fluid">
-        <a class="navbar-brand" href="javascript:location.reload()">
-            <img src="assets/img/logo.svg" width="26" height="26" class="d-inline-block align-top" alt="">
+        <a class="navbar-brand" href="index.html">
+            <img src="assets/img/logo.svg" width="28" height="28" class="d-inline-block align-top" alt="YAAW Logo">
             <span class="d-none d-md-inline">Yet Another Amazon Watcher</span>
             <span class="d-inline d-md-none">YAAW</span>
         </a>
         </div>
     </nav>
+    </header>
+    <main id="main-content" class="yaaw-main flex-grow-1">
     <div class="container-fluid yaaw-page-wrap">
         <div class="row justify-content-center g-0">
             <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
@@ -54,28 +57,39 @@
                         <h1 class="yaaw-page-title">Amazon Preis-Tracker</h1>
                         <p class="yaaw-page-lead-short d-md-none">E-Mail eingeben — fertig.</p>
                         <p class="yaaw-page-lead d-none d-md-block">YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert.</p>
-                        <p class="alert alert-info py-2 small mb-2 mb-md-3"><strong><i class="fa fa-info-circle" aria-hidden="true"></i></strong> E-Mail für deine persönliche Produktliste.</p>
-                        <form action="list.html" method="post" autocomplete="on" class="mb-3" onsubmit="return listProducts(this)">
+                        <div class="alert alert-info py-2 small mb-2 mb-md-3 d-flex align-items-start gap-2" role="status">
+                            <i class="fa fa-info-circle mt-1" aria-hidden="true"></i>
+                            <span>E-Mail für deine persönliche Produktliste.</span>
+                        </div>
+                        <form action="list.html" method="post" autocomplete="on" class="mb-3" onsubmit="return listProducts(this)" aria-labelledby="login-heading">
+                            <h2 id="login-heading" class="visually-hidden">Anmeldung</h2>
                             <div class="input-group yaaw-login-group">
-                                <span class="input-group-text"><i class="fa fa-envelope-o fa-fw" aria-hidden="true"></i></span>
-                                <input id="email" name="email" type="email" placeholder="E-Mail-Adresse" class="form-control"/>
-                                <button type="submit" class="btn btn-outline-warning">Anmelden</button>
+                                <span class="input-group-text" aria-hidden="true"><i class="fa fa-envelope-o fa-fw"></i></span>
+                                <div class="form-floating flex-grow-1">
+                                    <input id="email" name="email" type="email" class="form-control" placeholder="name@beispiel.de" autocomplete="email" required aria-describedby="email-help" />
+                                    <label for="email">E-Mail-Adresse</label>
+                                </div>
+                                <button type="submit" class="btn btn-warning">Anmelden</button>
                             </div>
+                            <p id="email-help" class="form-text small text-muted mb-0">Wird lokal auf diesem Gerät gespeichert.</p>
                         </form>
-                        <div class="text-center yaaw-share-buttons d-none d-sm-block">
-                            <p class="small text-muted mb-2">Teile YAAW.de</p>
-                            <a href="WhatsApp://send?text=https://www.yaaw.de - Benachrichtigt dich über Preisveränderungen bei deinen Wunschprodukten. Garantierte Geldersparnis!" class="btn btn-success">
+                        <section class="yaaw-share-buttons d-none d-sm-block text-center" aria-labelledby="share-heading">
+                            <h2 id="share-heading" class="h6 small text-muted mb-2">Teile YAAW.de</h2>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a href="WhatsApp://send?text=https://www.yaaw.de - Benachrichtigt dich über Preisveränderungen bei deinen Wunschprodukten. Garantierte Geldersparnis!" class="btn btn-success" aria-label="Auf WhatsApp teilen">
                                 <i class="fa fa-whatsapp text-white" aria-hidden="true"></i>
                             </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.yaaw.de" class="btn btn-primary" onclick="javascript:window.open(this.href,'', 'menubar=no,toolbar=no,resizable=yes,scrollbars=yes,height=600,width=600');return false;">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.yaaw.de" class="btn btn-primary" aria-label="Auf Facebook teilen" onclick="javascript:window.open(this.href,'', 'menubar=no,toolbar=no,resizable=yes,scrollbars=yes,height=600,width=600');return false;">
                                 <i class="fa fa-facebook-f text-white" aria-hidden="true"></i>
                             </a>
-                            <a href="https://twitter.com/intent/tweet?url=https://www.yaaw.de" class="btn btn-info" onclick="javascript:window.open(this.href,'', 'menubar=no,toolbar=no,resizable=yes,scrollbars=yes,height=600,width=600');return false;">
+                            <a href="https://twitter.com/intent/tweet?url=https://www.yaaw.de" class="btn btn-info" aria-label="Auf X teilen" onclick="javascript:window.open(this.href,'', 'menubar=no,toolbar=no,resizable=yes,scrollbars=yes,height=600,width=600');return false;">
                                 <i class="fa fa-twitter text-white" aria-hidden="true"></i>
                             </a>
-                        </div>
-                        <hr class="my-3 my-md-4">
-                        <h2 class="h6 mb-2">App</h2>
+                            </div>
+                        </section>
+                        <hr class="my-3 my-md-4 soften">
+                        <section aria-labelledby="app-heading">
+                        <h2 id="app-heading" class="h5 mb-2">App</h2>
                         <p class="alert alert-secondary text-start py-2 small mb-2">
                             <strong>Android:</strong>
                             <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" rel="noopener noreferrer" target="_blank">APK</a>
@@ -84,17 +98,19 @@
                         <p class="alert alert-secondary text-start py-2 small mb-0">
                             <strong>Web-App:</strong> Zum Startbildschirm hinzufügen (PWA).
                         </p>
+                        </section>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <footer class="footer">
+    </main>
+    <footer class="footer mt-auto">
         <p class="footer-links mb-0">
             <strong>&copy; <a href="https://www.yaaw.de/" class="footer-link footer-link--brand text-uppercase" target="_blank">YAAW.de</a></strong>
             <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" class="footer-link" rel="noopener noreferrer" target="_blank">APK</a>
             <a href="impressum.html" class="footer-link">Impressum</a>
-            <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="footer-link" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>
+            <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="footer-link" rel="noopener noreferrer" target="_blank" aria-label="GitHub-Projekt"><i class="fa fa-github" aria-hidden="true"></i></a>
         </p>
     </footer>
         <script type="text/javascript" src="assets/js/config.js"></script>

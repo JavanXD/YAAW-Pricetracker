@@ -1,0 +1,27 @@
+/* Design tokens and Bootstrap 5 variable overrides */
+
+:root,
+[data-bs-theme='light'] {
+  --yaaw-brand: #ff9f0e;
+  --yaaw-brand-rgb: 255, 159, 14;
+  --yaaw-surface: #faf6f6;
+  --yaaw-frame: #1d1e1f;
+  --yaaw-text: #1d1e1f;
+  --yaaw-muted: #495057;
+  --yaaw-footer-text: #e9ecef;
+  --yaaw-footer-brand: #ffdc73;
+  --yaaw-focus-ring: #ff9f0e;
+  --yaaw-focus-offset: 2px;
+  --yaaw-tap-min: 44px;
+
+  --bs-body-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --bs-body-color: var(--yaaw-text);
+  --bs-body-bg: var(--yaaw-surface);
+  --bs-warning: var(--yaaw-brand);
+  --bs-warning-rgb: var(--yaaw-brand-rgb);
+  --bs-link-color: #0a58ca;
+  --bs-link-hover-color: #084298;
+  --bs-border-radius: 0.375rem;
+  --bs-border-radius-sm: 0.25rem;
+}

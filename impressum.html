@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -11,14 +11,13 @@
 
     <link rel="shortcut icon" href="assets/img/favicon.ico" type="image/x-icon">
     <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
-    <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/bootstrap5/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/yaaw-bootstrap-overrides.css">
+    <link rel="stylesheet" href="assets/css/yaaw.css">
     <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css" >
     <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
     <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 </head>
-<body class="bg">
+<body class="bg d-flex flex-column min-vh-100">
 <script>
     (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
             (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
@@ -28,31 +27,38 @@
     ga('set', 'anonymizeIp', true);
     ga('send', 'pageview');
 </script>
-<nav class="navbar navbar-light bg-light yaaw-navbar">
+<a class="yaaw-skip-link" href="#main-content">Zum Inhalt springen</a>
+<header class="yaaw-site-header">
+<nav class="navbar navbar-light bg-light yaaw-navbar border-bottom" aria-label="Hauptnavigation">
     <div class="container-fluid">
         <a class="navbar-brand" href="index.html">
-            <img src="assets/img/logo.svg" width="26" height="26" class="d-inline-block align-top" alt="">
+            <img src="assets/img/logo.svg" width="28" height="28" class="d-inline-block align-top" alt="YAAW Logo">
             <span class="d-none d-md-inline">Yet Another Amazon Watcher</span>
             <span class="d-inline d-md-none">YAAW</span>
         </a>
     </div>
 </nav>
+</header>
+<main id="main-content" class="yaaw-main flex-grow-1">
 <div class="container-fluid yaaw-page-wrap">
     <div class="row justify-content-center g-0">
         <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
                 <div class="row g-3">
                     <div class="col-12">
+                        <h1 class="yaaw-page-title">Impressum &amp; Rechtliches</h1>
+                        <nav class="yaaw-toc-nav" aria-label="Inhaltsverzeichnis">
                         <ul class="list-group">
-                            <a href="#impressum" class="list-group-item list-group-item-action">Impressum</a>
-                            <a href="#privacy" class="list-group-item list-group-item-action">Datenschutzerklärung</a>
-                            <a href="#agreement" class="list-group-item list-group-item-action">Nutzungsbedingungen</a>
+                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#impressum" class="list-group-item list-group-item-action">Impressum</a></li>
+                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#privacy" class="list-group-item list-group-item-action">Datenschutzerklärung</a></li>
+                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#agreement" class="list-group-item list-group-item-action">Nutzungsbedingungen</a></li>
                         </ul>
-                        <hr class="my-4">
+                        </nav>
+                        <hr class="my-4 soften">
                     </div>
                 </div>
                 <div class="row g-3">
                     <div class="col-12">
-                        <h4 id="impressum">Impressum</h4>
+                        <h2 id="impressum" class="h4">Impressum</h2>
                         <p class="lead">Angaben gemäß § 5 TMG</p>
                         <p>
                             Javan Rasokat<br>
@@ -63,7 +69,7 @@
 
                             Inhaltlich verantwortlich: Javan Rasokat
                         </p>
-                        <h4>Kontakt</h4>
+                        <h2 class="h4">Kontakt</h2>
                         <p>
                             Telefonnummer: <a class="phone-link" href="https://imprint.javan.de/" rel="nofollow"><noscript>siehe imprint.javan.de</noscript></a><br>
                             E-Mailadresse: AmazonWatcher@yaaw.de
@@ -72,7 +78,7 @@
                             Plattform der Europäischen Kommission zur Online-Streitbeilegung (OS) für Verbraucher: https://ec.europa.eu/consumers/odr/. Wir sind nicht bereit und nicht verpflichtet an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
                         </p>
                         <hr class="my-4">
-                        <h3 id="privacy">Datenschutzerklärung</h3>
+                        <h2 id="privacy" class="h4">Datenschutzerklärung</h2>
                         <p>
                             Die Nutzung unserer Webseite ist in der Regel ohne Angabe personenbezogener Daten möglich. Soweit auf unseren Seiten personenbezogene Daten (beispielsweise Name, Anschrift oder eMail-Adressen) erhoben werden, erfolgt dies, soweit möglich, stets auf freiwilliger Basis. Diese Daten werden ohne Ihre ausdrückliche Zustimmung nicht an Dritte weitergegeben.</p>
                         <p>
@@ -82,11 +88,11 @@
                             Der Nutzung von im Rahmen der Impressumspflicht veröffentlichten Kontaktdaten durch Dritte zur Übersendung von nicht ausdrücklich angeforderter Werbung und Informationsmaterialien wird hiermit ausdrücklich widersprochen. Die Betreiber der Seiten behalten sich ausdrücklich rechtliche Schritte im Falle der unverlangten Zusendung von Werbeinformationen, etwa durch Spam-Mails, vor.
                         </p>
 
-                        <h4>Auskunft, Löschung, Sperrung</h4>
+                        <h3 class="h5">Auskunft, Löschung, Sperrung</h3>
                         <p>
                             Sie haben jederzeit das Recht auf unentgeltliche Auskunft über Ihre gespeicherten personenbezogenen Daten, deren Herkunft und Empfänger und den Zweck der Datenverarbeitung sowie ein Recht auf Berichtigung, Sperrung oder Löschung dieser Daten. Hierzu sowie zu weiteren Fragen zum Thema personenbezogene Daten können Sie sich jederzeit unter der im Impressum angegebenen Adresse an uns wenden.
                         </p>
-                        <h4>Datenverarbeitung</h4>
+                        <h3 class="h5">Datenverarbeitung</h3>
                         <p>
                             In den unvermeidlichen Serverstatistiken werden automatisch solche Daten gespeichert, die Ihr Browser an uns übermittelt. Dies sind:
                         </p>
@@ -100,7 +106,7 @@
                         <p>
                             Diese Daten sind für uns in der Regel nicht bestimmten Personen zuordenbar. Eine Zusammenführung dieser Daten mit anderen Datenquellen wird nicht vorgenommen, die Daten werden zudem nach einer statistischen Auswertung gelöscht.
                         </p>
-                        <h4>Cookies</h4>
+                        <h3 class="h5">Cookies</h3>
                         <p>
                             Die Internetseiten verwenden teilweise so genannte Cookies. Cookies richten auf Ihrem Rechner keinen Schaden an und enthalten keine Viren. Cookies dienen dazu, unser Angebot nutzerfreundlicher, effektiver und sicherer zu machen. Cookies sind kleine Textdateien, die auf Ihrem Rechner abgelegt werden und die Ihr Browser speichert.
                         </p>
@@ -110,7 +116,7 @@
                         <p>
                             Sie können Ihren Browser so einstellen, dass Sie über das Setzen von Cookies informiert werden und Cookies nur im Einzelfall erlauben, die Annahme von Cookies für bestimmte Fälle oder generell ausschließen sowie das automatische Löschen der Cookies beim Schließen des Browser aktivieren. Bei der Deaktivierung von Cookies kann die Funktionalität dieser Website eingeschränkt sein.
                         </p>
-                        <h4>Google Analytics Bedingungen</h4>
+                        <h3 class="h5">Google Analytics Bedingungen</h3>
                         <p>
                             Diese Website benutzt Google Analytics, einen Webanalysedienst der Google Inc. („Google“). Google Analytics verwendet sog. „Cookies“, Textdateien, die auf Ihrem Computer gespeichert werden und die eine Analyse der Benutzung der Website durch Sie ermöglichen. Die durch das Cookie erzeugten Informationen über Ihre Benutzung dieser Website werden in der Regel an einen Server von Google in den USA übertragen und dort gespeichert. Im Falle der Aktivierung der IP-Anonymisierung auf dieser Website, wird Ihre IP-Adresse von Google jedoch innerhalb von Mitgliedstaaten der Europäischen Union oder in anderen Vertragsstaaten des Abkommens über den Europäischen Wirtschaftsraum zuvor gekürzt. Nur in Ausnahmefällen wird die volle IP-Adresse an einen Server von Google in den USA übertragen und dort gekürzt. Im Auftrag des Betreibers dieser Website wird Google diese Informationen benutzen, um Ihre Nutzung der Website auszuwerten, um Reports über die Websiteaktivitäten zusammenzustellen und um weitere mit der Websitenutzung und der Internetnutzung verbundene Dienstleistungen gegenüber dem Websitebetreiber zu erbringen. Die im Rahmen von Google Analytics von Ihrem Browser übermittelte IP-Adresse wird nicht mit anderen Daten von Google zusammengeführt. Sie können die Speicherung der Cookies durch eine entsprechende Einstellung Ihrer Browser-Software verhindern; wir weisen Sie jedoch darauf hin, dass Sie in diesem Fall gegebenenfalls nicht sämtliche Funktionen dieser Website vollumfänglich werden nutzen können. Sie können darüber hinaus die Erfassung der durch das Cookie erzeugten und auf Ihre Nutzung der Website bezogenen Daten (inkl. Ihrer IP-Adresse) an Google sowie die Verarbeitung dieser Daten durch Google verhindern, indem Sie das unter dem folgenden Link (http://tools.google.com/dlpage/gaoptout?hl=de) verfügbare Browser-Plugin herunterladen und installieren.
                         </p>
@@ -121,7 +127,7 @@
                         <p>
                             Nähere Informationen zu Nutzungsbedingungen und Datenschutz finden Sie unter http://www.google.com/analytics/terms/de.html bzw. unter https://www.google.de/intl/de/policies/. Wir weisen Sie darauf hin, dass auf dieser Website Google Analytics um den Code „anonymizeIp“ erweitert wurde, um eine anonymisierte Erfassung von IP-Adressen (sog. IP-Masking) zu gewährleisten.
                         </p>
-                        <h4>Amazon Partnerprogramm</h4>
+                        <h3 class="h5">Amazon Partnerprogramm</h3>
                         <p>
                             Die Website ist Teilnehmer des Partnerprogramms von Amazon Europe S.à r.l., ein Partnerwerbeprogramm, das für Websites konzipiert wurde, mittels dessen durch die Platzierung von Werbeanzeigen und Links zu amazon.co.uk / Javari.co.uk / amazon.de / amazon.fr / Javari.fr / amazon.it Werbekostenerstattungen verdient werden können. Alle Produktinformationen und Preise stammen von Amazon Europe S.à r.l. und können jederzeit geändert oder gelöscht werden.
                         </p>
@@ -129,34 +135,34 @@
                             Darüberhinaus werden Werbelinks weiterer Affiliatepartner verwendet, die ebenfalls vergütet werden können.
                         </p>
                         <hr class="my-4">
-                        <h3>Disclaimer</h3>
-                        <h4>Haftung für Inhalte</h4>
+                        <h2 class="h4">Disclaimer</h2>
+                        <h3 class="h5">Haftung für Inhalte</h3>
                         <p>Als Diensteanbieter sind wir gemäß § 7 Abs.1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.</p>
                         <p>Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt. Eine diesbezügliche Haftung ist jedoch erst ab dem Zeitpunkt der Kenntnis einer konkreten Rechtsverletzung möglich. Bei Bekanntwerden von entsprechenden Rechtsverletzungen werden wir diese Inhalte umgehend entfernen.</p>
-                        <h4>Haftung für Links</h4>
+                        <h3 class="h5">Haftung für Links</h3>
                         <p>Unser Angebot enthält Links zu externen Webseiten Dritter, auf deren Inhalte wir keinen Einfluss haben. Deshalb können wir für diese fremden Inhalte auch keine Gewähr übernehmen. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich. Die verlinkten Seiten wurden zum Zeitpunkt der Verlinkung auf mögliche Rechtsverstöße überprüft. Rechtswidrige Inhalte waren zum Zeitpunkt der Verlinkung nicht erkennbar.</p>
                         <p>Eine permanente inhaltliche Kontrolle der verlinkten Seiten ist jedoch ohne konkrete Anhaltspunkte einer Rechtsverletzung nicht zumutbar. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links umgehend entfernen.</p>
-                        <h4>Urheberrecht</h4>
+                        <h3 class="h5">Urheberrecht</h3>
                         <p>Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet.</p>
                         <p>Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte Dritter beachtet. Insbesondere werden Inhalte Dritter als solche gekennzeichnet. Sollten Sie trotzdem auf eine Urheberrechtsverletzung aufmerksam werden, bitten wir um einen entsprechenden Hinweis. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Inhalte umgehend entfernen.</p><p><i>Quellverweis: <a href="https://www.e-recht24.de">https://www.e-recht24.de</a></i></p>
                         <hr class="my-4">
-                        <h3 id="agreement">Nutzungsbedingungen</h3>
-                        <h4>Kosten</h4>
+                        <h2 id="agreement" class="h4">Nutzungsbedingungen</h2>
+                        <h3 class="h5">Kosten</h3>
                         <p>
                             Dieser Dienst ist kostenlos. Sollten Sie kommerzielle Absichten verfolgen, ist eine vorherige Genehmigung des Betreibers erforderlich. Bitte nehmen Sie in diesem Fall Kontakt mit uns auf:
                             AmazonWatcher@yaaw.de
                         </p>
-                        <h4>Preise und Inhalt</h4>
+                        <h3 class="h5">Preise und Inhalt</h3>
                         <p>
                             Die Preise und weitere Informationen von den Artikeln werden von Amazon EU S.à.r.l geliefert. Der Betreiber dieser Seite garantiert nicht für die Korrektheit dieser Angaben. Insbesondere kann nicht die Korrektheit der hier angegebenen Artikel-Preise garantiert werden.
                             Alle Preise sind Endverbraucherpreise und enthalten die deutsche Mehrwertsteuer. Es können Versandkosten anfallen.
                             Es gelten immer die Preisangaben und Artikelbeschreibungen die auf Amazon angegeben sind!
                         </p>
-                        <h4>Persönliche Daten</h4>
+                        <h3 class="h5">Persönliche Daten</h3>
                         <p>
                             Die hier erhobenen personenbezogenen Daten (wie E-Mail-Adresse) werden nur für diesen Dienst verwendet und nicht an Dritte weitergegeben. Die Daten werden nicht für Werbezwecke oder sonstige Zwecke missbraucht.
                         </p>
-                        <h4>Benutzerkonto sperren / löschen</h4>
+                        <h3 class="h5">Benutzerkonto sperren / löschen</h3>
                         <p>
                             Der Betreiber behält sich das Recht vor, Ihr Benutzerkonto, insbesondere bei Missbrauch, ohne Vorankündigung oder Angabe von Gründen zu sperren oder zu löschen.
                         </p>
@@ -166,7 +172,8 @@
         </div>
     </div>
 </div>
-<footer class="footer">
+</main>
+<footer class="footer mt-auto">
     <p class="footer-links mb-0">
         <strong>&copy; <a href="https://www.yaaw.de/" class="footer-link footer-link--brand text-uppercase" target="_blank">yaaw.de</a></strong>
         <a href="impressum.html" class="footer-link">Impressum</a>
