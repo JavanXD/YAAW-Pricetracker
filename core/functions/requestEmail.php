@@ -1,5 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
+require_once __DIR__ . '/apiGuard.php';
+
 /**
  * Resolve the user's email from POST JSON, X-Yaaw-Email header, or form POST.
  * Legacy ?email= GET is accepted only for transition (avoid logging query values).
@@ -26,11 +30,12 @@ function yaaw_request_email(): ?string
         $email = $_GET['email'];
     }
 
-    if (!is_string($email) || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+  $sanitized = is_string($email) ? yaaw_sanitize_email_header_value($email) : null;
+    if ($sanitized === null) {
         return null;
     }
 
-    return $email;
+    return $sanitized;
 }
 
 /**
@@ -56,8 +61,12 @@ function yaaw_raw_json_body(): ?array
     if (!str_contains(strtolower($contentType), 'application/json')) {
         return null;
     }
-    $raw = file_get_contents('php://input');
+    $maxBytes = yaaw_api_max_json_bytes();
+    $raw = file_get_contents('php://input', false, null, 0, $maxBytes + 1);
     if (!is_string($raw) || $raw === '') {
+        return null;
+    }
+    if (strlen($raw) > $maxBytes) {
         return null;
     }
     try {

@@ -68,6 +68,12 @@ function yaaw_set_default_price_alarm_for_track(mysqli $mysqli, int $trackId, fl
     }
     $alarm = yaaw_suggest_price_alarm_from_current($currentPrice);
     $trackId = (int) $trackId;
-    $alarmEsc = $mysqli->real_escape_string((string) $alarm);
-    $mysqli->query("UPDATE Tracks SET PriceAlarm='$alarmEsc' WHERE TrackID='$trackId' AND PriceAlarm <= 0");
+    $alarmStr = (string) $alarm;
+    $stmt = $mysqli->prepare('UPDATE Tracks SET PriceAlarm = ? WHERE TrackID = ? AND PriceAlarm <= 0');
+    if ($stmt === false) {
+        return;
+    }
+    $stmt->bind_param('si', $alarmStr, $trackId);
+    $stmt->execute();
+    $stmt->close();
 }

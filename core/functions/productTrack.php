@@ -59,26 +59,23 @@ function yaaw_track_product(
         $pricePending = true;
     }
 
-    $asinEsc = $mysqli->real_escape_string($asinNorm);
-    $regionEsc = $mysqli->real_escape_string($region);
-    $titleEsc = $mysqli->real_escape_string(html_entity_decode($product['title'], ENT_QUOTES, 'UTF-8'));
-    $urlEsc = $mysqli->real_escape_string(html_entity_decode($product['url'], ENT_QUOTES, 'UTF-8'));
-    $imageEsc = $mysqli->real_escape_string(html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8'));
-    $codeEsc = $mysqli->real_escape_string($product['code']);
+    $titlePlain = html_entity_decode($product['title'], ENT_QUOTES, 'UTF-8');
+    $urlPlain = html_entity_decode($product['url'], ENT_QUOTES, 'UTF-8');
+    $imagePlain = html_entity_decode($product['image'], ENT_QUOTES, 'UTF-8');
+    $codePlain = $product['code'];
+    $lastUpdate = $pricePending ? 0 : time();
 
-    $lastUpdate = $pricePending ? '0' : (string) time();
-    // Existing products keep their title/URL/image/currency unless this fetch succeeded (LastUpdate > 0):
-    // a pending stub ("Preis wird ermittelt…") must never overwrite another user's product data.
-    $sql = "INSERT INTO Products (ASIN, Region, ProductCode, ProductTitle, ProductUrl, ProductImage, LastUpdate)
-            VALUES ('$asinEsc', '$regionEsc', '$codeEsc', '$titleEsc', '$urlEsc', '$imageEsc', $lastUpdate)
+    $sql = 'INSERT INTO Products (ASIN, Region, ProductCode, ProductTitle, ProductUrl, ProductImage, LastUpdate)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             ON DUPLICATE KEY UPDATE ProductID=LAST_INSERT_ID(`ProductID`),
               ProductCode=IF(VALUES(LastUpdate) > 0, VALUES(ProductCode), ProductCode),
-              ProductTitle=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductTitle) != '', VALUES(ProductTitle), ProductTitle),
-              ProductUrl=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductUrl) != '', VALUES(ProductUrl), ProductUrl),
-              ProductImage=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductImage) != '', VALUES(ProductImage), ProductImage),
-              LastUpdate=IF(VALUES(LastUpdate) > 0, VALUES(LastUpdate), Products.LastUpdate)";
-    if (!$mysqli->query($sql)) {
-        error_log('YAAW track_product: failed to upsert product ' . $mysqli->error);
+              ProductTitle=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductTitle) != "", VALUES(ProductTitle), ProductTitle),
+              ProductUrl=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductUrl) != "", VALUES(ProductUrl), ProductUrl),
+              ProductImage=IF(VALUES(LastUpdate) > 0 AND VALUES(ProductImage) != "", VALUES(ProductImage), ProductImage),
+              LastUpdate=IF(VALUES(LastUpdate) > 0, VALUES(LastUpdate), Products.LastUpdate)';
+    $stmt = $mysqli->prepare($sql);
+    if ($stmt === false) {
+        error_log('YAAW track_product: failed to prepare product upsert');
 
         return [
             'ok' => false,
@@ -86,6 +83,27 @@ function yaaw_track_product(
             'code' => 'database',
         ];
     }
+    $stmt->bind_param(
+        'ssssssi',
+        $asinNorm,
+        $region,
+        $codePlain,
+        $titlePlain,
+        $urlPlain,
+        $imagePlain,
+        $lastUpdate
+    );
+    if (!$stmt->execute()) {
+        error_log('YAAW track_product: failed to upsert product ' . $stmt->error);
+        $stmt->close();
+
+        return [
+            'ok' => false,
+            'error' => 'Fehler beim Erstellen des Produkts.',
+            'code' => 'database',
+        ];
+    }
+    $stmt->close();
 
     $productId = (int) $mysqli->insert_id;
     if ($productId <= 0) {
@@ -97,14 +115,30 @@ function yaaw_track_product(
     }
 
     if (!$pricePending) {
-        $priceEsc = $mysqli->real_escape_string($product['price']);
-        $mysqli->query("INSERT INTO Prices (ProductID, Price) VALUES ('$productId', '$priceEsc')");
+        $priceInsert = $mysqli->prepare('INSERT INTO Prices (ProductID, Price) VALUES (?, ?)');
+        if ($priceInsert !== false) {
+            $priceVal = $product['price'];
+            $priceInsert->bind_param('is', $productId, $priceVal);
+            $priceInsert->execute();
+            $priceInsert->close();
+        }
     }
 
-    $priceStarted = $pricePending ? '0' : $mysqli->real_escape_string($product['price']);
-    $alarmEsc = $mysqli->real_escape_string((string) $priceAlarm);
-    $userEsc = (int) $userId;
-    $mysqli->query("INSERT INTO Tracks (UserID, ProductID, PriceStarted, PriceAlarm) VALUES ('$userEsc', '$productId', '$priceStarted', '$alarmEsc')");
+    $priceStarted = $pricePending ? '0' : $product['price'];
+    $alarmStr = (string) $priceAlarm;
+    $trackInsert = $mysqli->prepare(
+        'INSERT INTO Tracks (UserID, ProductID, PriceStarted, PriceAlarm) VALUES (?, ?, ?, ?)'
+    );
+    if ($trackInsert === false) {
+        return [
+            'ok' => false,
+            'error' => 'Fehler beim Erstellen des Produkts.',
+            'code' => 'database',
+        ];
+    }
+    $trackInsert->bind_param('iiss', $userId, $productId, $priceStarted, $alarmStr);
+    $trackInsert->execute();
+    $trackInsert->close();
 
     $response = $product;
     $response['price_pending'] = $pricePending;

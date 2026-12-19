@@ -238,8 +238,9 @@ async function loadProducts(): Promise<void> {
 async function showChart(productId: number, trackId: number): Promise<void> {
   const host = document.querySelector<HTMLDivElement>(`#chart-${trackId}`);
   if (!host || host.dataset.loaded === '1') return;
+  if (!email) return;
   await loadGoogleCharts();
-  const jsonText = await fetchPriceChartJson(productId);
+  const jsonText = await fetchPriceChartJson(email, productId);
   const data = new google.visualization.DataTable(JSON.parse(jsonText));
   const chart = new google.visualization.LineChart(host);
   chart.draw(data, {

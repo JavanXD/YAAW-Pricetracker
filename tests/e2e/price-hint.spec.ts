@@ -4,7 +4,7 @@ const TEST_EMAIL = 'price-hint@example.com';
 const SAMPLE_URL = 'https://www.amazon.de/dp/B079QHMFWC/';
 
 function isBenignConsoleError(text: string): boolean {
-  return /google-analytics|analytics\.js|googletagmanager|gstatic\.com\/charts|net::ERR_FAILED|Failed to load resource/i.test(
+  return /google-analytics|googletagmanager|gstatic\.com\/charts|net::ERR_FAILED|Failed to load resource/i.test(
     text,
   );
 }
@@ -45,7 +45,21 @@ test('paste URL shows slider and saves without manual alarm price', async ({ pag
       return;
     }
     if (url.includes('addProduct.php')) {
-      list.push({ TrackID: 1, ProductTitle: 'Hinweis-Produkt', ProductUrl: SAMPLE_URL });
+      list.push({
+        TrackID: 1,
+        ProductID: 7,
+        ProductTitle: 'Hinweis-Produkt',
+        ProductUrl: SAMPLE_URL,
+        ProductImage: '',
+        ProductCode: 'EUR',
+        PriceAlarm: 0,
+        PriceStarted: 100,
+        IsMuted: 0,
+        IsFavorite: 0,
+        Min: '90',
+        Max: '110',
+        AVG: '100',
+      });
       await route.fulfill({
         status: 200,
         contentType: 'application/json',

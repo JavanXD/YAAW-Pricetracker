@@ -12,20 +12,29 @@ require_once '../functions/priceAlarm.php';
 require_once '../functions/price/cache.php';
 require_once '../functions/autoloadBatch.php';
 require_once '../functions/requestEmail.php';
+require_once '../functions/apiGuard.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
 }
+yaaw_api_require_post();
 
 $body = yaaw_read_json_body();
+
 $productUrl = $body['product_url'] ?? null;
 if (!is_string($productUrl) || trim($productUrl) === '') {
     echo json_encode(['ok' => false, 'code' => 'invalid_input', 'error' => 'Keine Produkt-URL.']);
     exit;
 }
 
-$rawAsin = getAmazonASIN($productUrl);
-$region = yaaw_normalize_shop_region(getAmazonRegion($productUrl));
+$validatedUrl = yaaw_validate_amazon_product_url($productUrl);
+if ($validatedUrl === null) {
+    echo json_encode(['ok' => false, 'code' => 'invalid_asin', 'error' => 'Keine ASIN in der URL erkannt.']);
+    exit;
+}
+
+$rawAsin = getAmazonASIN($validatedUrl);
+$region = yaaw_normalize_shop_region(getAmazonRegion($validatedUrl));
 $asin = yaaw_normalize_asin(is_string($rawAsin) ? $rawAsin : null);
 
 if ($asin === null) {

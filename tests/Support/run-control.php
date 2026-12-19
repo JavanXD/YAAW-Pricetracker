@@ -60,7 +60,7 @@ $emitPayload = static function (string $responseBody) use ($root): void {
         return;
     }
     $GLOBALS['YAAW_RUN_CONTROL_EMITTED'] = true;
-    $code = http_response_code();
+    $code = isset($GLOBALS['YAAW_TEST_HTTP_CODE']) ? (int) $GLOBALS['YAAW_TEST_HTTP_CODE'] : http_response_code();
     if ($code === false || $code === 0) {
         $code = 200;
     }

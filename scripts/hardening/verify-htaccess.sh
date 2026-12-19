@@ -20,4 +20,9 @@ grep -q 'mysql' "$CORE_HT" || fail "core must deny mysql.php"
 grep -q 'unittest' "$CORE_HT" || fail "core must deny unittest.php"
 grep -q 'functions/' "$CORE_HT" || fail "core must block functions/"
 
+grep -q 'Content-Security-Policy' "$ROOT_HT" || fail "root should set CSP"
+grep -q 'X-Content-Type-Options' "$ROOT_HT" || fail "root should set X-Content-Type-Options"
+grep -q 'X-Frame-Options' "$ROOT_HT" || fail "root should set X-Frame-Options"
+grep -q 'frame-ancestors' "$ROOT_HT" || fail "CSP should include frame-ancestors"
+
 echo "OK .htaccess deny rules present"

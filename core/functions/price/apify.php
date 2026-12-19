@@ -6,6 +6,7 @@
 
 require_once dirname(__DIR__) . '/validation.php';
 require_once dirname(__DIR__) . '/yaawSecrets.php';
+require_once dirname(__DIR__) . '/outboundHttp.php';
 
 /** @var null|callable(string,list<string>,string): array{body: string, http_code: int, curl_error: ?string} */
 $GLOBALS['YAAW_APIFY_HTTP_HANDLER'] = $GLOBALS['YAAW_APIFY_HTTP_HANDLER'] ?? null;
@@ -172,7 +173,7 @@ function yaaw_apify_fetch_prices(array $asins, string $region): array
     if (is_callable($handler)) {
         $http = $handler($url, $headers, $body);
     } else {
-        $http = yaaw_apify_http_post($url, $headers, $body);
+        $http = yaaw_curl_https_post($url, $headers, $body);
     }
 
     if ($http['curl_error'] !== null) {
@@ -214,38 +215,6 @@ function yaaw_apify_fetch_prices(array $asins, string $region): array
     }
 
     return $result;
-}
-
-/**
- * @param list<string> $headers
- * @return array{body: string, http_code: int, curl_error: ?string}
- */
-function yaaw_apify_http_post(string $url, array $headers, string $body): array
-{
-    if (!function_exists('curl_init')) {
-        return ['body' => '', 'http_code' => 0, 'curl_error' => 'curl extension missing'];
-    }
-
-    $curl = curl_init($url);
-    curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
-    curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($curl, CURLOPT_POST, true);
-    curl_setopt($curl, CURLOPT_POSTFIELDS, $body);
-    curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 2);
-    curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, true);
-    curl_setopt($curl, CURLOPT_CONNECTTIMEOUT, 15);
-    curl_setopt($curl, CURLOPT_TIMEOUT, 120);
-
-    $responseBody = curl_exec($curl);
-    $curlError = curl_errno($curl) ? curl_error($curl) : null;
-    $httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
-    curl_close($curl);
-
-    return [
-        'body' => is_string($responseBody) ? $responseBody : '',
-        'http_code' => $httpCode,
-        'curl_error' => $curlError,
-    ];
 }
 
 /**

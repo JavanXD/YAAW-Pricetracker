@@ -31,15 +31,6 @@
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js" async></script>
 </head>
 <body class="bg d-flex flex-column min-vh-100">
-<script>
-    (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-            (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-        m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-    })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-    ga('create', 'UA-96275605-1', 'auto');
-    ga('set', 'anonymizeIp', true);
-    ga('send', 'pageview');
-</script>
 <a class="yaaw-skip-link" href="#main-content">Zum Inhalt springen</a>
 <div class="loader" role="status" aria-live="polite" aria-busy="false" aria-label="Ladevorgang">
     <i class="loader_html fa fa-spinner fa-spin" aria-hidden="true"></i>
@@ -73,7 +64,7 @@
                         <a class="nav-link" href="impressum.html" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> Impressum</a>
                     </li>
                     <li class="nav-item ms-md-2">
-                        <a class="nav-link yaaw-nav-logout" href="index.html" data-bs-dismiss="offcanvas" onclick="yaawForgetMe();return false;"><i class="fa fa-sign-out" aria-hidden="true"></i> Abmelden</a>
+                        <a class="nav-link yaaw-nav-logout" href="index.html" data-bs-dismiss="offcanvas" data-yaaw-action="logout-forget"><i class="fa fa-sign-out" aria-hidden="true"></i> Abmelden</a>
                     </li>
                 </ul>
             </div>
@@ -96,8 +87,8 @@
                         <div class="yaaw-account-row">
                             <span><i class="fa fa-user" aria-hidden="true"></i> <span class="yaaw-account-email text-truncate d-inline-block" id="yaaw-account-email"></span></span>
                             <div class="yaaw-account-actions">
-                                <button type="button" class="btn btn-outline-secondary" onclick="yaawChangeEmail()">E-Mail</button>
-                                <button type="button" class="btn btn-outline-danger" onclick="yaawForgetMe()">Vergiss mich</button>
+                                <button type="button" class="btn btn-outline-secondary" data-yaaw-action="change-email">E-Mail</button>
+                                <button type="button" class="btn btn-outline-danger" data-yaaw-action="forget-me">Vergiss mich</button>
                             </div>
                         </div>
                         </div>
@@ -112,10 +103,10 @@
                     <section class="yaaw-add-section yaaw-add-sticky" id="add" aria-labelledby="add-product-heading">
                             <h2 id="add-product-heading" class="h5 mb-2">Produkt hinzufügen</h2>
                             <p class="text-muted small mb-2 d-none d-md-block"><i class="fa fa-info-circle" aria-hidden="true"></i> Amazon-Produkt-URL einfügen und speichern.</p>
-                            <form class="yaaw-add-form" onsubmit="this.product_url.onchange();return addProduct(this, event);">
+                            <form class="yaaw-add-form">
                                 <label class="visually-hidden" for="product_url">Amazon-Produkt-URL</label>
                                 <div class="input-group yaaw-url-group">
-                                    <input id="product_url" name="product_url" type="url" inputmode="url" autocomplete="off" placeholder="Amazon-URL einfügen" title="Amazon.de Produkt-URL, z. B. https://www.amazon.de/dp/B079QHMFWC/" class="form-control" aria-describedby="product-url-help" onchange="var str = this.value.split('http')[1];if(str !== undefined){this.value = 'http' + str;}" onkeyup="this.onchange();" onpaste="this.onchange();" oninput="this.onchange();" />
+                                    <input id="product_url" name="product_url" type="url" inputmode="url" autocomplete="off" placeholder="Amazon-URL einfügen" title="Amazon.de Produkt-URL, z. B. https://www.amazon.de/dp/B079QHMFWC/" class="form-control" aria-describedby="product-url-help" />
                                     <button type="submit" class="btn yaaw-btn-primary">Speichern</button>
                                 </div>
                                 <p id="product-url-help" class="form-text small text-muted d-md-none mb-0">z. B. https://www.amazon.de/dp/B079QHMFWC/</p>
@@ -128,7 +119,7 @@
                                         <p id="yaaw-alarm-slider-help" class="small text-muted mb-2"><span id="yaaw-alarm-pct">90</span>&nbsp;% ≈ <strong><span id="yaaw-alarm-preview">—</span> €</strong></p>
                                         <label class="form-label" for="yaaw-alarm-price">Oder Wunschpreis manuell (optional)</label>
                                         <div class="input-group">
-                                            <input id="yaaw-alarm-price" name="price" type="text" class="form-control" placeholder="leer = später per Cron" aria-describedby="basic-price" onchange="this.value = this.value.replace(',', '.').replace(/[^0-9\.]+/g,'');" onkeyup="this.onchange();" onpaste="this.onchange();" oninput="this.onchange();" />
+                                            <input id="yaaw-alarm-price" name="price" type="text" class="form-control" placeholder="leer = später per Cron" aria-describedby="basic-price" />
                                             <span class="input-group-text" id="basic-price">&euro;</span>
                                         </div>
                                     </div>

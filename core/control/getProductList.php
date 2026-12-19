@@ -3,42 +3,60 @@
 require_once '../mysql.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/cors.php';
+require_once '../functions/apiGuard.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
 }
+yaaw_api_require_post();
 
 $list = [];
 $emailRaw = yaaw_request_email();
 
 if ($emailRaw !== null) {
-    $email = $mysqli->real_escape_string($emailRaw);
-
-    $sql = "SELECT Tracks.TrackID, Tracks.IsMuted, Tracks.IsFavorite, Products.ProductID, Products.ProductTitle, Products.ProductUrl, Products.ProductImage, Products.ProductCode, Tracks.PriceStarted, Tracks.PriceAlarm 
-            FROM Tracks, Users, Products
-            WHERE Users.Email = '" . $email . "'
-            AND Products.ProductID = Tracks.ProductID
-            AND Users.UserID = Tracks.UserID
-            AND IsActive = 1
-            ORDER BY Tracks.IsFavorite DESC, Tracks.Created ASC";
-    $result = $mysqli->query($sql);
+    $stmt = $mysqli->prepare(
+        "SELECT Tracks.TrackID, Tracks.IsMuted, Tracks.IsFavorite, Products.ProductID, Products.ProductTitle,
+                Products.ProductUrl, Products.ProductImage, Products.ProductCode, Tracks.PriceStarted, Tracks.PriceAlarm
+         FROM Tracks
+         INNER JOIN Users ON Users.UserID = Tracks.UserID
+         INNER JOIN Products ON Products.ProductID = Tracks.ProductID
+         WHERE Users.Email = ? AND Tracks.IsActive = 1
+         ORDER BY Tracks.IsFavorite DESC, Tracks.Created ASC"
+    );
+    if ($stmt === false) {
+        echo json_encode(['error' => 'Wrong parameter.']);
+        exit;
+    }
+    $stmt->bind_param('s', $emailRaw);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $stmt->close();
 
     if ($result && $result->num_rows > 0) {
+        $priceStmt = $mysqli->prepare(
+            'SELECT ROUND(MIN(Price),2) AS MinP, ROUND(MAX(Price),2) AS MaxP, ROUND(AVG(Price),2) AS AVGP
+             FROM Prices WHERE ProductID = ?'
+        );
         while ($row = $result->fetch_assoc()) {
             $productId = (int) $row['ProductID'];
-            $sql = 'SELECT ROUND(MIN(Price),2) AS "Min", ROUND(MAX(Price),2) AS "Max", ROUND(AVG(Price),2) AS "AVG", Price AS "Newest", Time
-            FROM Prices
-            WHERE ProductID = "' . $productId . '"
-            ORDER BY Time DESC
-            LIMIT 0,1';
-            $result_product = $mysqli->query($sql);
-            $row_product = $result_product ? $result_product->fetch_assoc() : null;
-
-            $row['Min'] = $row_product['Min'] ?? null;
-            $row['Max'] = $row_product['Max'] ?? null;
-            $row['AVG'] = $row_product['AVG'] ?? null;
-
+            $row['Min'] = null;
+            $row['Max'] = null;
+            $row['AVG'] = null;
+            if ($priceStmt !== false) {
+                $priceStmt->bind_param('i', $productId);
+                $priceStmt->execute();
+                $agg = $priceStmt->get_result();
+                $row_product = $agg ? $agg->fetch_assoc() : null;
+                if ($row_product !== null) {
+                    $row['Min'] = $row_product['MinP'];
+                    $row['Max'] = $row_product['MaxP'];
+                    $row['AVG'] = $row_product['AVGP'];
+                }
+            }
             $list[] = $row;
+        }
+        if ($priceStmt !== false) {
+            $priceStmt->close();
         }
         echo json_encode($list);
         exit;

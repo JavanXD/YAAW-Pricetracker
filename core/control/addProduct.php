@@ -2,10 +2,12 @@
 
 require_once '../mysql.php';
 require_once '../functions/cors.php';
+require_once '../functions/apiGuard.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
 }
+yaaw_api_require_post();
 
 require_once '../functions/getAmazonASIN.php';
 require_once '../functions/getAmazonPrice.php';
@@ -24,9 +26,13 @@ $region = 'de';
 $ASIN = null;
 
 if ($productUrl && !$asinParam) {
-    $url = $productUrl;
-    $rawAsin = getAmazonASIN($url);
-    $region = yaaw_normalize_shop_region(getAmazonRegion($url));
+    $validatedUrl = yaaw_validate_amazon_product_url(is_string($productUrl) ? $productUrl : '');
+    if ($validatedUrl === null) {
+        echo json_encode(['error' => 'Ungültige Amazon-Produkt-URL oder ASIN. Bitte prüfe den Link.', 'code' => 'invalid_asin']);
+        exit;
+    }
+    $rawAsin = getAmazonASIN($validatedUrl);
+    $region = yaaw_normalize_shop_region(getAmazonRegion($validatedUrl));
     $ASIN = yaaw_normalize_asin(is_string($rawAsin) ? $rawAsin : null);
 } elseif (!$productUrl && $asinParam) {
     $region = yaaw_normalize_shop_region('de');
@@ -47,8 +53,6 @@ if ($ASIN === null) {
     exit;
 }
 
-$email = $mysqli->real_escape_string($emailRaw);
-
 $alarmRaw = $body['priceAlarm'] ?? $_REQUEST['priceAlarm'] ?? null;
 if (array_key_exists('priceAlarm', $body) && $body['priceAlarm'] === null) {
     $alarmRaw = null;
@@ -59,18 +63,32 @@ if (yaaw_price_alarm_is_invalid($alarmRaw)) {
 }
 $priceAlarm = yaaw_parse_price_alarm($alarmRaw) ?? 0.0;
 
-$result = $mysqli->query("SELECT UserID FROM Users WHERE Email='" . $email . "' LIMIT 0,1");
-$row_cnt = $result->num_rows;
+$stmt = $mysqli->prepare('SELECT UserID FROM Users WHERE Email = ? LIMIT 1');
+if ($stmt === false) {
+    echo json_encode(['error' => 'Service vorübergehend nicht verfügbar.', 'code' => 'database']);
+    exit;
+}
+$stmt->bind_param('s', $emailRaw);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result ? $result->fetch_assoc() : null;
+$stmt->close();
 
-if ($row_cnt == 0) {
-    $mysqli->query("INSERT INTO Users (Email) VALUES ('" . $email . "')");
+if ($row === null) {
+    $insert = $mysqli->prepare('INSERT INTO Users (Email) VALUES (?)');
+    if ($insert === false) {
+        echo json_encode(['error' => 'Service vorübergehend nicht verfügbar.', 'code' => 'database']);
+        exit;
+    }
+    $insert->bind_param('s', $emailRaw);
+    $insert->execute();
     $UserID = (int) $mysqli->insert_id;
+    $insert->close();
 
     $subject = 'Anmeldung';
     $message = welcomeMessage($emailRaw);
     sendMail($emailRaw, $subject, $message);
 } else {
-    $row = $result->fetch_assoc();
     $UserID = (int) $row['UserID'];
 }
 

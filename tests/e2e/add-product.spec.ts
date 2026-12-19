@@ -19,7 +19,7 @@ const SAMPLE_PRODUCT = {
 };
 
 function isBenignConsoleError(text: string): boolean {
-  return /google-analytics|analytics\.js|googletagmanager|gstatic\.com\/charts|net::ERR_FAILED|Failed to load resource/i.test(
+  return /google-analytics|googletagmanager|gstatic\.com\/charts|net::ERR_FAILED|Failed to load resource/i.test(
     text,
   );
 }

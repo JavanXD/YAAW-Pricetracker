@@ -108,9 +108,14 @@
         }, 600);
     }
 
+    function normalizeAlarmPriceInput(input) {
+        input.value = input.value.replace(',', '.').replace(/[^0-9.]+/g, '');
+    }
+
     function bind() {
         var urlInput = document.getElementById('product_url');
         var slider = document.getElementById('yaaw-alarm-slider');
+        var priceInput = document.getElementById('yaaw-alarm-price');
         if (urlInput) {
             urlInput.addEventListener('input', onUrlInput);
             urlInput.addEventListener('change', onUrlInput);
@@ -118,6 +123,13 @@
         if (slider) {
             slider.addEventListener('input', updateSliderUi);
             slider.addEventListener('change', updateSliderUi);
+        }
+        if (priceInput) {
+            ['input', 'change', 'paste', 'keyup'].forEach(function (evt) {
+                priceInput.addEventListener(evt, function () {
+                    normalizeAlarmPriceInput(priceInput);
+                });
+            });
         }
     }
 

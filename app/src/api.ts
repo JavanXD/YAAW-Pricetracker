@@ -42,10 +42,14 @@ export async function muteTrack(email: string, TrackID: number): Promise<void> {
   await postJson('muteTrack.php', { email, TrackID });
 }
 
-export async function fetchPriceChartJson(ProductID: number): Promise<string> {
-  const res = await fetch(`${API_BASE}getProductPrices.php?ProductID=${encodeURIComponent(String(ProductID))}`, {
-    method: 'GET',
-    headers: { Accept: 'application/json' },
+export async function fetchPriceChartJson(email: string, ProductID: number): Promise<string> {
+  const res = await fetch(`${API_BASE}getProductPrices.php`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json; charset=utf-8',
+    },
+    body: JSON.stringify({ email, ProductID }),
     credentials: 'omit',
   });
   if (!res.ok) {

@@ -1,5 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
+require_once __DIR__ . '/apiGuard.php';
+
 function yaaw_list_link_with_email(string $email, string $extraHashParams = ''): string
 {
     $hash = 'email=' . rawurlencode($email);
@@ -11,8 +15,21 @@ function yaaw_list_link_with_email(string $email, string $extraHashParams = ''):
 }
 
 function sendMail($to, $pSubject, $pMessage) {
+    $recipient = is_string($to) ? yaaw_sanitize_email_header_value($to) : null;
+    if ($recipient === null) {
+        error_log('YAAW sendMail: rejected invalid recipient');
 
-    $subject = 'YAAW.de - ' . $pSubject;
+        return false;
+    }
+
+    $subjectFragment = is_string($pSubject) ? yaaw_sanitize_mail_subject_fragment($pSubject) : null;
+    if ($subjectFragment === null) {
+        error_log('YAAW sendMail: rejected invalid subject');
+
+        return false;
+    }
+
+    $subject = 'YAAW.de - ' . $subjectFragment;
     $from = 'AmazonWatcher@yaaw.de';
 
     $message = '<html><body>';
@@ -26,7 +43,7 @@ function sendMail($to, $pSubject, $pMessage) {
         "Reply-To: $from" . "\r\n" .
         "Return-Path: $from" . "\r\n";
 
-    return mail($to, $subject, $message, $headers);
+    return mail($recipient, $subject, $message, $headers);
 }
 
 function createMessage($row, $product) {

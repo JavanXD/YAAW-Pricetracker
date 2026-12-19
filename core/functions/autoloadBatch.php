@@ -30,7 +30,26 @@ function yaaw_autoload_due_sql(int $refreshSeconds, int $limit): string
 function yaaw_autoload_fetch_due_rows(mysqli $mysqli, int $refreshSeconds, ?int $limit = null): array
 {
     $limit ??= yaaw_autoload_batch_limit();
-    $result = $mysqli->query(yaaw_autoload_due_sql($refreshSeconds, $limit));
+    $refreshSeconds = max(0, (int) $refreshSeconds);
+    $limit = max(1, (int) $limit);
+    $sql = 'SELECT Tracks.TrackID, Tracks.ProductID, Tracks.LastEmail, Tracks.LastEmailPrice, Tracks.IsMuted,
+        Products.ProductTitle, Products.ProductUrl, Products.ProductImage, Products.ProductCode,
+        Products.ASIN, Products.Region, Tracks.PriceAlarm, Users.Email, Products.LastUpdate
+        FROM Tracks, Users, Products
+        WHERE Products.ProductID = Tracks.ProductID
+        AND Users.UserID = Tracks.UserID
+        AND IsActive = 1
+        AND Products.LastUpdate < UNIX_TIMESTAMP() - ?
+        ORDER BY Products.LastUpdate ASC
+        LIMIT ?';
+    $stmt = $mysqli->prepare($sql);
+    if ($stmt === false) {
+        return [];
+    }
+    $stmt->bind_param('ii', $refreshSeconds, $limit);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $stmt->close();
     if ($result === false) {
         return [];
     }
@@ -91,13 +110,26 @@ function yaaw_autoload_build_price_lookup(array $rows, callable $fetchPricesForR
 function yaaw_autoload_record_price(mysqli $mysqli, int $productId, string $price, bool $updateLastUpdate): bool
 {
     $productId = (int) $productId;
-    $price = $mysqli->real_escape_string($price);
-    $ok = $mysqli->query("INSERT INTO Prices (ProductID, Price) VALUES ('$productId', '$price')");
+    $insert = $mysqli->prepare('INSERT INTO Prices (ProductID, Price) VALUES (?, ?)');
+    if ($insert === false) {
+        return false;
+    }
+    $insert->bind_param('is', $productId, $price);
+    $ok = $insert->execute();
+    $insert->close();
     if (!$ok) {
         return false;
     }
     if ($updateLastUpdate) {
-        return (bool) $mysqli->query("UPDATE Products SET LastUpdate=UNIX_TIMESTAMP() WHERE ProductID='$productId'");
+        $upd = $mysqli->prepare('UPDATE Products SET LastUpdate = UNIX_TIMESTAMP() WHERE ProductID = ?');
+        if ($upd === false) {
+            return false;
+        }
+        $upd->bind_param('i', $productId);
+        $result = $upd->execute();
+        $upd->close();
+
+        return $result;
     }
 
     return true;

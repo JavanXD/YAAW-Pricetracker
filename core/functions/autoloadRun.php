@@ -192,8 +192,15 @@ function yaaw_autoload_maybe_send_alert(mysqli $mysqli, array $row, array $produ
     }
 
     $trackId = (int) $row['TrackID'];
-    $escapedPrice = $mysqli->real_escape_string((string) $product['price']);
-    $mysqli->query("UPDATE Tracks SET LastEmail=UNIX_TIMESTAMP(), LastEmailPrice='$escapedPrice' WHERE TrackID='$trackId'");
+    $lastPrice = (string) $product['price'];
+    $upd = $mysqli->prepare(
+        'UPDATE Tracks SET LastEmail = UNIX_TIMESTAMP(), LastEmailPrice = ? WHERE TrackID = ?'
+    );
+    if ($upd !== false) {
+        $upd->bind_param('si', $lastPrice, $trackId);
+        $upd->execute();
+        $upd->close();
+    }
 
     return ['sent' => 1, 'message' => $price . ' <= alarm — emailed ' . $email . '.'];
 }
