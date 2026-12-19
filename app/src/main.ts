@@ -6,7 +6,7 @@ import {
   addProduct,
   extractAmazonUrl,
   favoriteTrack,
-  fetchPriceChartJson,
+  fetchPriceHistory,
   fetchProductList,
   muteTrack,
   removeProduct,
@@ -235,39 +235,39 @@ async function loadProducts(): Promise<void> {
   }
 }
 
+function drawInlineSvgChart(host: HTMLElement, points: { t: number; p: number }[]): void {
+  if (!points.length) {
+    host.textContent = 'Keine Preisdaten.';
+    return;
+  }
+  const width = 320;
+  const height = 110;
+  const pad = 8;
+  const prices = points.map((pt) => pt.p);
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const span = max - min || 1;
+  const path = prices
+    .map((value, index) => {
+      const x = pad + (index / Math.max(1, prices.length - 1)) * (width - pad * 2);
+      const y = pad + (1 - (value - min) / span) * (height - pad * 2);
+      return `${index === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(' ');
+  host.textContent = '';
+  host.insertAdjacentHTML(
+    'beforeend',
+    `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Preisverlauf"><path d="${path}" fill="none" stroke="#ff9f0e" stroke-width="2"/></svg>`,
+  );
+}
+
 async function showChart(productId: number, trackId: number): Promise<void> {
   const host = document.querySelector<HTMLDivElement>(`#chart-${trackId}`);
   if (!host || host.dataset.loaded === '1') return;
   if (!email) return;
-  await loadGoogleCharts();
-  const jsonText = await fetchPriceChartJson(email, productId);
-  const data = new google.visualization.DataTable(JSON.parse(jsonText));
-  const chart = new google.visualization.LineChart(host);
-  chart.draw(data, {
-    title: 'Preisverlauf',
-    height: 120,
-    legend: 'none',
-    colors: ['#FF9F0E'],
-  });
+  const payload = await fetchPriceHistory(email, productId);
+  drawInlineSvgChart(host, payload.points ?? []);
   host.dataset.loaded = '1';
-}
-
-let chartsLoadPromise: Promise<void> | null = null;
-
-function loadGoogleCharts(): Promise<void> {
-  if (chartsLoadPromise) return chartsLoadPromise;
-  chartsLoadPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://www.gstatic.com/charts/loader.js';
-    script.async = true;
-    script.onload = () => {
-      google.charts.load('current', { packages: ['corechart'] });
-      google.charts.setOnLoadCallback(() => resolve());
-    };
-    script.onerror = () => reject(new Error('charts'));
-    document.head.appendChild(script);
-  });
-  return chartsLoadPromise;
 }
 
 function handleShareText(text: string): void {

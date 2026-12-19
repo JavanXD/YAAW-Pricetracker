@@ -1,4 +1,4 @@
-import type { ApiError, YaawProduct } from './types';
+import type { ApiError, PriceHistoryPayload, YaawProduct } from './types';
 
 const API_BASE = 'https://www.yaaw.de/core/control/';
 
@@ -42,20 +42,19 @@ export async function muteTrack(email: string, TrackID: number): Promise<void> {
   await postJson('muteTrack.php', { email, TrackID });
 }
 
-export async function fetchPriceChartJson(email: string, ProductID: number): Promise<string> {
-  const res = await fetch(`${API_BASE}getProductPrices.php`, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json; charset=utf-8',
-    },
-    body: JSON.stringify({ email, ProductID }),
-    credentials: 'omit',
-  });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}`);
-  }
-  return res.text();
+export async function updatePriceAlarm(
+  email: string,
+  TrackID: number,
+  priceAlarm: string,
+): Promise<void> {
+  await postJson('updatePriceAlarm.php', { email, TrackID, priceAlarm });
+}
+
+export async function fetchPriceHistory(
+  email: string,
+  ProductID: number,
+): Promise<PriceHistoryPayload> {
+  return postJson('getProductPrices.php', { email, ProductID });
 }
 
 export function extractAmazonUrl(sharedText: string): string | null {

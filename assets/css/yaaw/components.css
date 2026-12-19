@@ -437,3 +437,76 @@
     max-height: 120px;
   }
 }
+
+.yaaw-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.yaaw-list-toolbar .form-select {
+  max-width: 14rem;
+}
+
+.yaaw-product-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.yaaw-product-title-wrap {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.yaaw-sparkline {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.yaaw-chart-panel {
+  margin-top: 0.5rem;
+}
+
+.yaaw-chart-svg {
+  display: block;
+  min-height: 8rem;
+  border-radius: var(--bs-border-radius);
+  background: color-mix(in srgb, var(--bs-body-bg) 92%, var(--yaaw-chart-line) 8%);
+}
+
+.yaaw-chart-badge {
+  font-weight: 500;
+}
+
+.yaaw-alarm-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
+.yaaw-alarm-inline .form-control {
+  max-width: 6.5rem;
+}
+
+[data-bs-theme='dark'] .yaaw-main-panel .card,
+[data-bs-theme='dark'] .yaaw-account-panel {
+  background-color: #1c2128;
+  color: var(--yaaw-text);
+}
+
+button.nav-link[data-yaaw-theme-toggle] {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}

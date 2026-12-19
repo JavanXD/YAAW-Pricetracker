@@ -55,17 +55,22 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 $rows = [];
+$points = [];
 if ($result) {
     while ($row = $result->fetch_assoc()) {
+        $ts = (int) $row['Time'];
+        $price = (float) $row['Price'];
+        $points[] = ['t' => $ts, 'p' => $price];
         $data = [];
-        $v1['v'] = 'Date(' . intval($row['Time']) . ')';
-        $v2['v'] = floatval($row['Price']);
+        $v1['v'] = 'Date(' . $ts . ')';
+        $v2['v'] = $price;
         $data[] = $v1;
         $data[] = $v2;
         $rows[]['c'] = $data;
     }
 }
 $stmt->close();
+$points = array_reverse($points);
 
 $col1['label'] = 'Date';
 $col1['type'] = 'datetime';
@@ -75,4 +80,5 @@ $cols = [$col1, $col2];
 
 $json['cols'] = $cols;
 $json['rows'] = $rows;
+$json['points'] = $points;
 echo json_encode($json);

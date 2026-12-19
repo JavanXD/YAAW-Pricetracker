@@ -24,11 +24,9 @@
     <link rel="stylesheet" href="assets/bootstrap5/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
     <link rel="stylesheet" href="assets/css/yaaw.css">
     <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css" >
+    <script src="assets/js/yaaw-theme.js"></script>
     <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
     <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
-
-    <!--Load the Google-Chart API-->
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js" async></script>
 </head>
 <body class="bg d-flex flex-column min-vh-100">
 <a class="yaaw-skip-link" href="#main-content">Zum Inhalt springen</a>
@@ -63,6 +61,12 @@
                     <li class="nav-item">
                         <a class="nav-link" href="impressum.html" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> Impressum</a>
                     </li>
+                    <li class="nav-item">
+                        <button type="button" class="nav-link" data-yaaw-theme-toggle data-bs-dismiss="offcanvas">
+                            <i class="fa fa-moon-o" data-yaaw-theme-icon aria-hidden="true"></i>
+                            <span class="visually-hidden">Design umschalten</span>
+                        </button>
+                    </li>
                     <li class="nav-item ms-md-2">
                         <a class="nav-link yaaw-nav-logout" href="index.html" data-bs-dismiss="offcanvas" data-yaaw-action="logout-forget"><i class="fa fa-sign-out" aria-hidden="true"></i> Abmelden</a>
                     </li>
@@ -94,6 +98,21 @@
                         </div>
                     </div>
                     <hr class="my-3 my-md-4 soften">
+                    <div class="yaaw-list-toolbar d-none" id="yaaw-list-toolbar">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Filter">
+                            <button type="button" class="btn btn-outline-secondary active" data-yaaw-filter="all">Alle</button>
+                            <button type="button" class="btn btn-outline-secondary" data-yaaw-filter="favorites">Favoriten</button>
+                            <button type="button" class="btn btn-outline-secondary" data-yaaw-filter="below">Unter Wunschpreis</button>
+                        </div>
+                        <label class="visually-hidden" for="yaaw-sort">Sortierung</label>
+                        <select id="yaaw-sort" class="form-select form-select-sm" data-yaaw-sort>
+                            <option value="default">Standard</option>
+                            <option value="favorites">Favoriten zuerst</option>
+                            <option value="drop">Größter Preisrückgang</option>
+                            <option value="price">Niedrigster Preis</option>
+                            <option value="name">Name A–Z</option>
+                        </select>
+                    </div>
                     <div id="yaaw-empty-products" class="yaaw-empty-hint small text-muted mb-2 d-none" role="status" aria-live="polite">
                         Du hast noch kein Produkt hinzugefügt.
                     </div>
@@ -144,6 +163,7 @@
 <script type="text/javascript" src="assets/js/config.js"></script>
 <script type="text/javascript" src="assets/js/yaaw-session.js"></script>
 <script type="text/javascript" src="assets/js/yaaw-price-hint.js"></script>
+<script type="text/javascript" src="assets/js/yaaw-chart.js"></script>
 <script type="text/javascript" src="assets/js/app.js"></script>
 </body>
 </html>

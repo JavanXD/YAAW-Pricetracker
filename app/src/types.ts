@@ -12,6 +12,17 @@ export type YaawProduct = {
   Min?: string;
   Max?: string;
   AVG?: string;
+  LatestPrice?: string;
+  Sparkline?: number[];
+};
+
+export type PricePoint = { t: number; p: number };
+
+export type PriceHistoryPayload = {
+  points?: PricePoint[];
+  cols?: unknown[];
+  rows?: unknown[];
+  error?: string;
 };
 
 export type ApiError = { error: string };

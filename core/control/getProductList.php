@@ -37,11 +37,19 @@ if ($emailRaw !== null) {
             'SELECT ROUND(MIN(Price),2) AS MinP, ROUND(MAX(Price),2) AS MaxP, ROUND(AVG(Price),2) AS AVGP
              FROM Prices WHERE ProductID = ?'
         );
+        $latestStmt = $mysqli->prepare(
+            'SELECT Price FROM Prices WHERE ProductID = ? ORDER BY Time DESC LIMIT 1'
+        );
+        $sparkStmt = $mysqli->prepare(
+            'SELECT Price FROM Prices WHERE ProductID = ? ORDER BY Time DESC LIMIT 30'
+        );
         while ($row = $result->fetch_assoc()) {
             $productId = (int) $row['ProductID'];
             $row['Min'] = null;
             $row['Max'] = null;
             $row['AVG'] = null;
+            $row['LatestPrice'] = null;
+            $row['Sparkline'] = [];
             if ($priceStmt !== false) {
                 $priceStmt->bind_param('i', $productId);
                 $priceStmt->execute();
@@ -53,10 +61,37 @@ if ($emailRaw !== null) {
                     $row['AVG'] = $row_product['AVGP'];
                 }
             }
+            if ($latestStmt !== false) {
+                $latestStmt->bind_param('i', $productId);
+                $latestStmt->execute();
+                $latestRes = $latestStmt->get_result();
+                $latestRow = $latestRes ? $latestRes->fetch_assoc() : null;
+                if ($latestRow !== null) {
+                    $row['LatestPrice'] = $latestRow['Price'];
+                }
+            }
+            if ($sparkStmt !== false) {
+                $sparkStmt->bind_param('i', $productId);
+                $sparkStmt->execute();
+                $sparkRes = $sparkStmt->get_result();
+                $spark = [];
+                if ($sparkRes) {
+                    while ($s = $sparkRes->fetch_assoc()) {
+                        $spark[] = round((float) $s['Price'], 2);
+                    }
+                }
+                $row['Sparkline'] = array_reverse($spark);
+            }
             $list[] = $row;
         }
         if ($priceStmt !== false) {
             $priceStmt->close();
+        }
+        if ($latestStmt !== false) {
+            $latestStmt->close();
+        }
+        if ($sparkStmt !== false) {
+            $sparkStmt->close();
         }
         echo json_encode($list);
         exit;

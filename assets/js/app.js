@@ -90,6 +90,9 @@ var boot = yaawSession.bootstrapFromUrl();
 var email = boot.email;
 var urlIntent = boot.productUrl;
 var pendingActions = boot.pending;
+var yaawAllProducts = [];
+var yaawListFilter = 'all';
+var yaawListSort = 'default';
 
 if (!email || !isValidEmailAddress(email)) {
     window.location.href = 'index.html';
@@ -208,6 +211,102 @@ function yaawSetEmptyProductsVisible(show) {
     }
 }
 
+function yaawToolbarVisible(show) {
+    var bar = document.getElementById('yaaw-list-toolbar');
+    if (bar) {
+        bar.classList.toggle('d-none', !show);
+    }
+}
+
+function yaawProductBelowAlarm(product) {
+    var alarm = parseFloat(String(product.PriceAlarm).replace(',', '.'));
+    var latest = parseFloat(String(product.LatestPrice || '').replace(',', '.'));
+    return alarm > 0 && latest > 0 && latest <= alarm;
+}
+
+function yaawSortProducts(items) {
+    var list = items.slice();
+    list.sort(function (a, b) {
+        if (yaawListSort === 'name') {
+            return String(a.ProductTitle || '').localeCompare(String(b.ProductTitle || ''), 'de');
+        }
+        if (yaawListSort === 'price') {
+            var pa = parseFloat(String(a.LatestPrice || '999999').replace(',', '.'));
+            var pb = parseFloat(String(b.LatestPrice || '999999').replace(',', '.'));
+            return pa - pb;
+        }
+        if (yaawListSort === 'favorites') {
+            return (b.IsFavorite == 1) - (a.IsFavorite == 1);
+        }
+        if (yaawListSort === 'drop') {
+            var dropA = yaawPriceDropRatio(a);
+            var dropB = yaawPriceDropRatio(b);
+            return dropB - dropA;
+        }
+        return 0;
+    });
+    return list;
+}
+
+function yaawPriceDropRatio(product) {
+    var latest = parseFloat(String(product.LatestPrice || '').replace(',', '.'));
+    var peak = parseFloat(String(product.Max || '').replace(',', '.'));
+    if (!(peak > 0 && latest > 0)) {
+        return 0;
+    }
+    return (peak - latest) / peak;
+}
+
+function yaawFilterProducts(items) {
+    return items.filter(function (product) {
+        if (yaawListFilter === 'favorites') {
+            return product.IsFavorite == 1;
+        }
+        if (yaawListFilter === 'below') {
+            return yaawProductBelowAlarm(product);
+        }
+        return true;
+    });
+}
+
+function renderProductListFromCache() {
+    $('#accordion .card').remove();
+    if (!yaawAllProducts.length) {
+        yaawSetEmptyProductsVisible(true);
+        yaawToolbarVisible(false);
+        return;
+    }
+    yaawToolbarVisible(true);
+    yaawSetEmptyProductsVisible(false);
+    var visible = yaawSortProducts(yaawFilterProducts(yaawAllProducts));
+    visible.forEach(function (item) {
+        addProductToLayout(item);
+    });
+    if (!visible.length) {
+        yaawSetEmptyProductsVisible(true);
+    }
+}
+
+function savePriceAlarm(trackId, rawValue) {
+    if (yaaw_price_alarm_is_invalid_client(rawValue)) {
+        alert('Ungültiger Wunschpreis.');
+        return;
+    }
+    var payload = { TrackID: trackId };
+    if (rawValue !== '') {
+        payload.priceAlarm = rawValue;
+    } else {
+        payload.priceAlarm = '';
+    }
+    yaawApiPost('updatePriceAlarm.php', payload)
+        .done(function () {
+            loadProductList();
+        })
+        .fail(function () {
+            alert('Wunschpreis konnte nicht gespeichert werden.');
+        });
+}
+
 function yaawAppendIconButton(parent, options) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -239,6 +338,10 @@ function addProductToLayout(product) {
     var card = document.createElement('div');
     card.className = 'card mb-2 yaaw-product-card';
     card.id = 'card_' + trackId;
+    card.setAttribute('data-track-id', String(trackId));
+    card.setAttribute('data-product-id', String(productId));
+    card.setAttribute('data-price-alarm', String(product.PriceAlarm || '0'));
+    card.setAttribute('data-currency', code);
 
     var header = document.createElement('div');
     header.className = 'card-header border-bottom-0';
@@ -248,6 +351,16 @@ function addProductToLayout(product) {
     var headerInner = document.createElement('div');
     headerInner.className = 'yaaw-product-header notranslate';
 
+    var titleWrap = document.createElement('div');
+    titleWrap.className = 'yaaw-product-title-wrap';
+
+    if (window.yaawChart && Array.isArray(product.Sparkline) && product.Sparkline.length > 1) {
+        var spark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        spark.className = 'yaaw-sparkline';
+        window.yaawChart.renderSparkline(spark, product.Sparkline);
+        titleWrap.appendChild(spark);
+    }
+
     var titleLink = document.createElement('a');
     titleLink.className = 'yaaw-product-title';
     titleLink.setAttribute('data-bs-toggle', 'collapse');
@@ -256,6 +369,7 @@ function addProductToLayout(product) {
     titleLink.setAttribute('aria-expanded', 'false');
     titleLink.setAttribute('aria-controls', 'collapse_' + trackId);
     titleLink.textContent = titleText;
+    titleWrap.appendChild(titleLink);
 
     var actions = document.createElement('div');
     actions.className = 'yaaw-product-actions';
@@ -280,26 +394,39 @@ function addProductToLayout(product) {
         action: 'mute'
     });
 
-    headerInner.appendChild(titleLink);
+    headerInner.appendChild(titleWrap);
     headerInner.appendChild(actions);
 
-    var meta = document.createElement('p');
-    meta.className = 'yaaw-product-meta mb-0';
-    var metaIcon = document.createElement('i');
-    metaIcon.className = 'fa fa-bell';
-    metaIcon.setAttribute('aria-hidden', 'true');
-    meta.appendChild(metaIcon);
-    meta.appendChild(document.createTextNode(' Wunschpreis '));
-    var alarmStrong = document.createElement('strong');
-    alarmStrong.textContent = String(product.PriceAlarm) + ' ' + code;
-    meta.appendChild(alarmStrong);
-    meta.appendChild(document.createTextNode(' · Start '));
-    var startStrong = document.createElement('strong');
-    startStrong.textContent = String(product.PriceStarted) + ' ' + code;
-    meta.appendChild(startStrong);
+    var alarmRow = document.createElement('div');
+    alarmRow.className = 'yaaw-alarm-inline';
+    var alarmLabel = document.createElement('span');
+    alarmLabel.className = 'small text-muted';
+    alarmLabel.textContent = 'Wunschpreis (' + code + ')';
+    var alarmInput = document.createElement('input');
+    alarmInput.type = 'text';
+    alarmInput.className = 'form-control form-control-sm';
+    alarmInput.setAttribute('data-yaaw-alarm-input', String(trackId));
+    alarmInput.setAttribute('aria-label', 'Wunschpreis für ' + titleText);
+    alarmInput.value =
+        product.PriceAlarm && parseFloat(String(product.PriceAlarm)) > 0
+            ? String(product.PriceAlarm)
+            : '';
+    var alarmSave = document.createElement('button');
+    alarmSave.type = 'button';
+    alarmSave.className = 'btn btn-sm btn-outline-secondary';
+    alarmSave.textContent = 'Speichern';
+    alarmSave.setAttribute('data-yaaw-action', 'save-alarm');
+    alarmSave.setAttribute('data-track-id', String(trackId));
+    alarmRow.appendChild(alarmLabel);
+    alarmRow.appendChild(alarmInput);
+    alarmRow.appendChild(alarmSave);
+    var startNote = document.createElement('span');
+    startNote.className = 'small text-muted';
+    startNote.textContent = 'Start: ' + String(product.PriceStarted) + ' ' + code;
+    alarmRow.appendChild(startNote);
 
     header.appendChild(headerInner);
-    header.appendChild(meta);
+    header.appendChild(alarmRow);
 
     var collapse = document.createElement('div');
     collapse.id = 'collapse_' + trackId;
@@ -337,13 +464,6 @@ function addProductToLayout(product) {
         row.appendChild(titleOnly);
     }
 
-    var priceInfo = document.createElement('p');
-    priceInfo.className = 'small mb-2';
-    priceInfo.innerHTML =
-        'Hoch: <strong>' + escapeHtml(product.Max) + '</strong> <i class="fa fa-long-arrow-up text-danger" aria-hidden="true"></i> · '
-        + 'Tief: <strong>' + escapeHtml(product.Min) + '</strong> <i class="fa fa-long-arrow-down text-success" aria-hidden="true"></i> · '
-        + 'Ø <strong>' + escapeHtml(product.AVG) + '</strong>';
-
     var btnRow = document.createElement('div');
     btnRow.className = 'd-flex flex-wrap gap-2';
     if (productUrl) {
@@ -352,7 +472,11 @@ function addProductToLayout(product) {
         offer.target = '_blank';
         offer.rel = 'noreferrer';
         offer.className = 'btn btn-sm btn-outline-secondary text-success';
-        offer.innerHTML = '<i class="fa fa-shopping-cart" aria-hidden="true"></i> Zum Angebot';
+        var cartIcon = document.createElement('i');
+        cartIcon.className = 'fa fa-shopping-cart';
+        cartIcon.setAttribute('aria-hidden', 'true');
+        offer.appendChild(cartIcon);
+        offer.appendChild(document.createTextNode(' Zum Angebot'));
         btnRow.appendChild(offer);
     }
     var chartBtn = document.createElement('button');
@@ -361,7 +485,11 @@ function addProductToLayout(product) {
     chartBtn.setAttribute('data-yaaw-action', 'chart');
     chartBtn.setAttribute('data-product-id', String(productId));
     chartBtn.setAttribute('data-track-id', String(trackId));
-    chartBtn.innerHTML = '<i class="fa fa-line-chart" aria-hidden="true"></i> Verlauf';
+    var chartIcon = document.createElement('i');
+    chartIcon.className = 'fa fa-line-chart';
+    chartIcon.setAttribute('aria-hidden', 'true');
+    chartBtn.appendChild(chartIcon);
+    chartBtn.appendChild(document.createTextNode(' Verlauf'));
     btnRow.appendChild(chartBtn);
 
     var chartDiv = document.createElement('div');
@@ -369,7 +497,6 @@ function addProductToLayout(product) {
     chartDiv.className = 'chart';
 
     body.appendChild(row);
-    body.appendChild(priceInfo);
     body.appendChild(btnRow);
     body.appendChild(chartDiv);
     collapse.appendChild(body);
@@ -386,17 +513,16 @@ function addProductToLayout(product) {
 function loadProductList() {
     return yaawApiPost('getProductList.php', {})
         .done(function (response) {
-            $('#accordion .card').remove();
             if (typeof response.error !== 'undefined') {
+                yaawAllProducts = [];
+                renderProductListFromCache();
                 if (response.error === 'Empty.') {
                     yaawSetEmptyProductsVisible(true);
                 }
-            } else if (Array.isArray(response)) {
-                response.forEach(function (item) {
-                    addProductToLayout(item);
-                });
-                yaawSetEmptyProductsVisible(response.length === 0);
+                return;
             }
+            yaawAllProducts = Array.isArray(response) ? response : [];
+            renderProductListFromCache();
         })
         .fail(function () {
             console.error('error: loadProductList');
@@ -441,43 +567,30 @@ function processPendingHashActions() {
 }
 
 function loadChart(ProductID, TrackID) {
-    var jsonData = $.ajax({
-        url: path + 'getProductPrices.php',
-        method: 'POST',
-        contentType: 'application/json; charset=utf-8',
-        dataType: 'json',
-        data: JSON.stringify({ ProductID: ProductID, email: email }),
-        async: false
-    }).responseText;
-
-    google.charts.load('current', { packages: ['corechart'] });
-    google.charts.setOnLoadCallback(function () {
-        drawChart(jsonData, ProductID, TrackID);
-    });
-
-    function drawChart(jsonData, ProductID, TrackID) {
-        var data = new google.visualization.DataTable(jsonData);
-        var options = {
-            title: 'Preisverlauf',
-            height: 100,
-            legend: 'none',
-            explorer: {
-                axis: 'horizontal',
-                keepInBounds: true,
-                maxZoomIn: 4.0
-            },
-            colors: ['#FF9F0E']
-        };
-        var chart = new google.visualization.LineChart(document.getElementById('chart_' + TrackID));
-        chart.draw(data, options);
+    var host = document.getElementById('chart_' + TrackID);
+    if (!host || !window.yaawChart) {
+        return;
     }
-
-    $(window).on('resize', function () {
-        var chartEl = document.getElementById('chart_' + TrackID);
-        if (chartEl && chartEl.innerHTML.length > 10) {
-            drawChart(jsonData, ProductID, TrackID);
-        }
-    });
+    host.textContent = 'Lade Verlauf …';
+    yaawApiPost('getProductPrices.php', { ProductID: ProductID })
+        .done(function (data) {
+            if (data && data.error) {
+                host.textContent = 'Preisverlauf nicht verfügbar.';
+                return;
+            }
+            var card = document.getElementById('card_' + TrackID);
+            var alarm = card ? card.getAttribute('data-price-alarm') : '0';
+            var currency = card ? card.getAttribute('data-currency') : '';
+            window.yaawChart.mountDetail(host, {
+                points: window.yaawChart.pointsFromPayload(data),
+                targetPrice: alarm,
+                currency: currency,
+                rangeDays: 90,
+            });
+        })
+        .fail(function () {
+            host.textContent = 'Preisverlauf konnte nicht geladen werden.';
+        });
 }
 
 function yaawNormalizeAmazonUrlInput(input) {
@@ -512,10 +625,34 @@ $(function () {
             var productId = parseInt(this.getAttribute('data-product-id'), 10);
             if (!Number.isNaN(productId) && !Number.isNaN(trackId)) {
                 loadChart(productId, trackId);
-                $(this).hide();
+                this.classList.add('d-none');
             }
+        } else if (action === 'save-alarm' && !Number.isNaN(trackId)) {
+            event.stopPropagation();
+            var cardEl = document.getElementById('card_' + trackId);
+            var input = cardEl
+                ? cardEl.querySelector('[data-yaaw-alarm-input="' + trackId + '"]')
+                : null;
+            savePriceAlarm(trackId, input ? input.value.trim() : '');
         }
     });
+
+    document.querySelectorAll('[data-yaaw-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            yaawListFilter = btn.getAttribute('data-yaaw-filter') || 'all';
+            document.querySelectorAll('[data-yaaw-filter]').forEach(function (b) {
+                b.classList.toggle('active', b === btn);
+            });
+            renderProductListFromCache();
+        });
+    });
+    var sortSelect = document.querySelector('[data-yaaw-sort]');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', function () {
+            yaawListSort = sortSelect.value || 'default';
+            renderProductListFromCache();
+        });
+    }
 
     $(document).on('click', '[data-yaaw-action="change-email"]', function (e) {
         e.preventDefault();

@@ -8,6 +8,12 @@ test('root htaccess documents security headers for production', () => {
   expect(htaccess).toContain('X-Content-Type-Options');
   expect(htaccess).toContain('frame-ancestors');
   expect(htaccess).not.toContain('UA-96275605-1');
+  expect(htaccess).not.toContain('gstatic.com');
+});
+
+test('list.html source does not reference Google Charts loader', () => {
+  const html = readFileSync(join(process.cwd(), 'list.html'), 'utf8');
+  expect(html).not.toContain('gstatic.com/charts');
 });
 
 test('index page does not load legacy Universal Analytics', async ({ page }) => {

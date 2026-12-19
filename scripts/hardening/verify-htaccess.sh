@@ -24,5 +24,6 @@ grep -q 'Content-Security-Policy' "$ROOT_HT" || fail "root should set CSP"
 grep -q 'X-Content-Type-Options' "$ROOT_HT" || fail "root should set X-Content-Type-Options"
 grep -q 'X-Frame-Options' "$ROOT_HT" || fail "root should set X-Frame-Options"
 grep -q 'frame-ancestors' "$ROOT_HT" || fail "CSP should include frame-ancestors"
+grep -q 'gstatic.com' "$ROOT_HT" && fail "CSP must not allow gstatic.com"
 
 echo "OK .htaccess deny rules present"
