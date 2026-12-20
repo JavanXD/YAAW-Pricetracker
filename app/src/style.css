@@ -77,6 +77,22 @@ main {
   opacity: 0.9;
 }
 
+.yaaw-account-panel-app {
+  margin-bottom: 0.75rem;
+}
+
+.yaaw-account-email-app {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+  word-break: break-all;
+}
+
+.yaaw-account-actions-app {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 label {
   display: block;
   margin: 0.5rem 0 0.25rem;
@@ -239,6 +255,10 @@ footer.site a {
 
 .yaaw-app-toast-error {
   border-left: 4px solid var(--danger);
+}
+
+.yaaw-app-toast-info {
+  border-left: 4px solid var(--accent);
 }
 
 #yaaw-app-dialog-root {

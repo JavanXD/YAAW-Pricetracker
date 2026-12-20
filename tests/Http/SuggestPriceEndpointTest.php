@@ -39,6 +39,10 @@ final class SuggestPriceEndpointTest extends DatabaseTestCase
         $json2 = json_decode($second['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertTrue($json2['ok']);
         self::assertTrue($json2['cached']);
+        self::assertArrayNotHasKey('asin', $json2);
+        self::assertArrayNotHasKey('region', $json2);
+        self::assertArrayNotHasKey('title', $json2);
+        self::assertArrayNotHasKey('suggested_alarm', $json2);
     }
 
     public function test_missing_url_rejected(): void

@@ -7,6 +7,7 @@ require_once '../functions/cors.php';
 require_once '../functions/apiGuard.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/priceAlarm.php';
+require_once '../functions/apiErrors.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
@@ -19,8 +20,7 @@ $trackId = isset($body['TrackID']) ? (int) $body['TrackID'] : 0;
 $alarmRaw = $body['priceAlarm'] ?? null;
 
 if ($emailRaw === null || $trackId <= 0) {
-    echo json_encode(['error' => 'Wrong parameter.', 'code' => 'invalid_input']);
-    exit;
+    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
 }
 
 if ($alarmRaw === null || $alarmRaw === '') {
@@ -39,8 +39,7 @@ $stmt = $mysqli->prepare(
      WHERE U.Email = ? AND T.TrackID = ?'
 );
 if ($stmt === false) {
-    echo json_encode(['error' => 'Service vorübergehend nicht verfügbar.', 'code' => 'database']);
-    exit;
+    yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
 }
 $stmt->bind_param('ssi', $alarmStr, $emailRaw, $trackId);
 $stmt->execute();
@@ -48,8 +47,7 @@ $affected = $stmt->affected_rows;
 $stmt->close();
 
 if ($affected !== 1) {
-    echo json_encode(['error' => 'Wrong parameter.', 'code' => 'forbidden']);
-    exit;
+    yaaw_api_json_error('forbidden', YAAW_API_MSG_FORBIDDEN);
 }
 
 echo json_encode(['ok' => true, 'PriceAlarm' => $alarmStr]);

@@ -638,7 +638,7 @@ function loadProductList() {
             if (typeof response.error !== 'undefined') {
                 yaawAllProducts = [];
                 renderProductListFromCache();
-                if (response.error === 'Empty.') {
+                if (response.code === 'empty') {
                     yaawSetEmptyProductsVisible(true);
                 }
                 return;

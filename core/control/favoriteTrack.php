@@ -4,6 +4,7 @@ require_once '../mysql.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/cors.php';
 require_once '../functions/apiGuard.php';
+require_once '../functions/apiErrors.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
@@ -21,8 +22,7 @@ if ($emailRaw !== null && $trackId > 0) {
          WHERE U.Email = ? AND T.TrackID = ?'
     );
     if ($stmt === false) {
-        echo json_encode(['error' => 'Wrong parameter.']);
-        exit;
+        yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
     }
     $stmt->bind_param('si', $emailRaw, $trackId);
     $stmt->execute();
@@ -45,4 +45,4 @@ if ($emailRaw !== null && $trackId > 0) {
     }
 }
 
-echo json_encode(['error' => 'Wrong parameter.']);
+yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);

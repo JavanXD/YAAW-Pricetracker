@@ -57,7 +57,8 @@ final class GetProductPricesIdorTest extends DatabaseTestCase
 
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
-        self::assertSame('Wrong parameter.', $json['error']);
+        self::assertSame('forbidden', $json['code']);
+        self::assertSame('Keine Berechtigung für diese Anfrage.', $json['error']);
     }
 
     public function test_allows_price_history_for_owning_email(): void

@@ -4,6 +4,7 @@ require_once '../mysql.php';
 require_once '../functions/cors.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/apiGuard.php';
+require_once '../functions/apiErrors.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
@@ -15,8 +16,7 @@ $productId = isset($body['ProductID']) ? (int) $body['ProductID'] : (isset($_REQ
 $emailRaw = yaaw_request_email();
 
 if ($emailRaw === null || $productId <= 0) {
-    echo json_encode(['error' => 'Wrong parameter.']);
-    exit;
+    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
 }
 
 $own = $mysqli->prepare(
@@ -26,16 +26,14 @@ $own = $mysqli->prepare(
      LIMIT 1'
 );
 if ($own === false) {
-    echo json_encode(['error' => 'Wrong parameter.']);
-    exit;
+    yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
 }
 $own->bind_param('si', $emailRaw, $productId);
 $own->execute();
 $owned = $own->get_result();
 $own->close();
 if ($owned === false || $owned->num_rows < 1) {
-    echo json_encode(['error' => 'Wrong parameter.']);
-    exit;
+    yaaw_api_json_error('forbidden', YAAW_API_MSG_FORBIDDEN);
 }
 
 $stmt = $mysqli->prepare(
@@ -47,8 +45,7 @@ $stmt = $mysqli->prepare(
      LIMIT 5000'
 );
 if ($stmt === false) {
-    echo json_encode(['error' => 'Wrong parameter.']);
-    exit;
+    yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
 }
 $stmt->bind_param('i', $productId);
 $stmt->execute();

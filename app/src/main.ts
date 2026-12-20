@@ -13,7 +13,7 @@ import {
 } from './api';
 import { clearStoredEmail, getStoredEmail, setStoredEmail } from './storage';
 import type { ApiError, YaawProduct } from './types';
-import { confirmDialog, showToast } from './ui';
+import { confirmDialog, promptDialog, showToast } from './ui';
 
 registerSW({ immediate: true });
 
@@ -124,6 +124,12 @@ async function renderList(): Promise<void> {
   }
 
   shell('Produktliste', true, `
+    <div class="panel yaaw-account-panel-app">
+      <p class="yaaw-account-email-app">${escapeHtml(email)}</p>
+      <div class="yaaw-account-actions-app">
+        <button type="button" class="secondary" id="change-email-btn">E-Mail ändern</button>
+      </div>
+    </div>
     <div class="panel">
       <h2>Deine Überwachungen</h2>
       <p class="lead"><a href="#add">Neues Produkt hinzufügen</a></p>
@@ -149,6 +155,25 @@ async function renderList(): Promise<void> {
       document.querySelector('#add')?.scrollIntoView({ behavior: 'smooth' });
     }
   }
+
+  document.querySelector<HTMLButtonElement>('#change-email-btn')?.addEventListener('click', async () => {
+    if (!email) return;
+    const next = await promptDialog({
+      title: 'E-Mail ändern',
+      label: 'Neue E-Mail-Adresse für YAAW',
+      defaultValue: email,
+      inputType: 'email',
+    });
+    if (!next) return;
+    if (!isValidEmail(next)) {
+      showToast('Bitte eine gültige E-Mail-Adresse eingeben.', 'error');
+      return;
+    }
+    await setStoredEmail(next);
+    email = next;
+    showToast('E-Mail-Adresse wurde aktualisiert.', 'info');
+    await renderList();
+  });
 
   document.querySelector<HTMLFormElement>('#add-form')?.addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -219,10 +244,11 @@ async function loadProducts(): Promise<void> {
   try {
     const res = await fetchProductList(email);
     if (res && typeof res === 'object' && 'error' in res) {
-      const err = (res as ApiError).error;
-      if (err === 'Empty.') {
+      const payload = res as ApiError;
+      if (payload.code === 'empty') {
         listEl.innerHTML = '<div class="alert">Du hast noch kein Produkt hinzugefügt.</div>';
       } else {
+        const err = payload.error;
         listEl.innerHTML = `<div class="alert error">${escapeHtml(err)}</div>`;
       }
       return;

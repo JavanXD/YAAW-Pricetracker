@@ -25,4 +25,4 @@ export type PriceHistoryPayload = {
   error?: string;
 };
 
-export type ApiError = { error: string };
+export type ApiError = { error: string; code?: string };

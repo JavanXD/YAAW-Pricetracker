@@ -1,32 +1,28 @@
 <?php
 
+declare(strict_types=1);
+
 header('Content-type:application/json;charset=utf-8');
 
-require_once("../functions/getAmazonASIN.php");
-require_once("../functions/getAmazonRegion.php");
-require_once("../functions/getAmazonPrice.php");
+require_once '../functions/getAmazonASIN.php';
+require_once '../functions/getAmazonRegion.php';
+require_once '../functions/getAmazonPrice.php';
+require_once '../functions/apiErrors.php';
 
-if (isset($_REQUEST['product_url']) && !isset($_REQUEST['asin']))
-{
+if (isset($_REQUEST['product_url']) && !isset($_REQUEST['asin'])) {
     $url = $_REQUEST['product_url'];
     $asin = getAmazonASIN($url);
     $region = getAmazonRegion($url);
-} else if (!isset($_REQUEST['product_url']) && isset($_REQUEST['asin']))
-{
+} elseif (!isset($_REQUEST['product_url']) && isset($_REQUEST['asin'])) {
     $asin = $_REQUEST['asin'];
-    $region = "de";
+    $region = 'de';
 } else {
-    $error["error"] = "para error";
-    echo json_encode( $error );
-    exit;
+    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
 }
 
-if (strlen($asin) == 10)
-{
-    $response = getAmazonPrice($region, $asin);
-    echo json_encode($response);
-} else {
-    $error["error"] = "asin error";
-    echo json_encode($error);
-    exit;
+if (!is_string($asin) || strlen($asin) !== 10) {
+    yaaw_api_json_error('invalid_asin', 'Ungültige Amazon-Produkt-URL oder ASIN.');
 }
+
+$response = getAmazonPrice($region, $asin);
+echo json_encode($response);

@@ -12,7 +12,7 @@ const LANDMARK_PAGES = [
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ error: 'Empty.' }),
+          body: JSON.stringify({ error: 'Noch keine Produkte in der Liste.', code: 'empty' }),
         });
       });
     },

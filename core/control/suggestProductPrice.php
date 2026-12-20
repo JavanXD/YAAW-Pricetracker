@@ -8,7 +8,6 @@ require_once '../functions/validation.php';
 require_once '../functions/getAmazonASIN.php';
 require_once '../functions/getAmazonRegion.php';
 require_once '../functions/getAmazonPrice.php';
-require_once '../functions/priceAlarm.php';
 require_once '../functions/price/cache.php';
 require_once '../functions/autoloadBatch.php';
 require_once '../functions/requestEmail.php';
@@ -54,16 +53,9 @@ if (!yaaw_product_fetch_succeeded($product)) {
     exit;
 }
 
-$current = (float) $product['price'];
-$suggested = yaaw_suggest_price_alarm_from_current($current);
-
 echo json_encode([
     'ok' => true,
-    'asin' => $asin,
-    'region' => $region,
     'current_price' => $product['price'],
     'currency' => $product['code'] ?? 'EUR',
-    'suggested_alarm' => (string) $suggested,
-    'title' => html_entity_decode($product['title'], ENT_QUOTES, 'UTF-8'),
     'cached' => $cachedBefore,
 ], JSON_THROW_ON_ERROR);

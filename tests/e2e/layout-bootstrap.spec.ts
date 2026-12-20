@@ -54,7 +54,7 @@ for (const width of MOBILE_WIDTHS) {
         await route.fulfill({
           status: 200,
           contentType: 'application/json',
-          body: JSON.stringify({ error: 'Empty.' }),
+          body: JSON.stringify({ error: 'Noch keine Produkte in der Liste.', code: 'empty' }),
         });
       });
       await page.goto('/list.html', { waitUntil: 'networkidle' });

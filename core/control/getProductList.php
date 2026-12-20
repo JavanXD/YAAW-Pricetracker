@@ -5,6 +5,7 @@ require_once '../functions/requestEmail.php';
 require_once '../functions/cors.php';
 require_once '../functions/apiGuard.php';
 require_once '../functions/validation.php';
+require_once '../functions/apiErrors.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
@@ -25,8 +26,7 @@ if ($emailRaw !== null) {
          ORDER BY Tracks.IsFavorite DESC, Tracks.Created ASC"
     );
     if ($stmt === false) {
-        echo json_encode(['error' => 'Wrong parameter.']);
-        exit;
+        yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
     }
     $stmt->bind_param('s', $emailRaw);
     $stmt->execute();
@@ -98,9 +98,7 @@ if ($emailRaw !== null) {
         echo json_encode($list);
         exit;
     }
-    $error = ['error' => 'Empty.'];
-} else {
-    $error = ['error' => 'Wrong parameter.'];
+    yaaw_api_json_error('empty', YAAW_API_MSG_EMPTY_LIST);
 }
 
-echo json_encode($error);
+yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);

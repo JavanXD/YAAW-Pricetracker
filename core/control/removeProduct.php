@@ -4,6 +4,7 @@ require_once '../mysql.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/cors.php';
 require_once '../functions/apiGuard.php';
+require_once '../functions/apiErrors.php';
 
 $body = yaaw_read_json_body();
 $emailRaw = yaaw_request_email();
@@ -51,7 +52,7 @@ if ($emailRaw !== null && $trackId > 0) {
 }
 
 if ($wantsJson) {
-    echo json_encode(['error' => 'Wrong parameter.']);
+    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
 } else {
     header('Location: ' . WATCHER_URI . '/list.html');
 }
