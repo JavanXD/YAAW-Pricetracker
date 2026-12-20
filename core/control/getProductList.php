@@ -26,7 +26,7 @@ if ($emailRaw !== null) {
          ORDER BY Tracks.IsFavorite DESC, Tracks.Created ASC"
     );
     if ($stmt === false) {
-        yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
+        yaaw_api_json_error('database');
     }
     $stmt->bind_param('s', $emailRaw);
     $stmt->execute();
@@ -98,7 +98,7 @@ if ($emailRaw !== null) {
         echo json_encode($list);
         exit;
     }
-    yaaw_api_json_error('empty', YAAW_API_MSG_EMPTY_LIST);
+    yaaw_api_json_error('empty');
 }
 
-yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
+yaaw_api_json_error('invalid_input');

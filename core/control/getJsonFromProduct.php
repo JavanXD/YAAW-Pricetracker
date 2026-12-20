@@ -17,11 +17,11 @@ if (isset($_REQUEST['product_url']) && !isset($_REQUEST['asin'])) {
     $asin = $_REQUEST['asin'];
     $region = 'de';
 } else {
-    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
+    yaaw_api_json_error('invalid_input');
 }
 
 if (!is_string($asin) || strlen($asin) !== 10) {
-    yaaw_api_json_error('invalid_asin', 'Ungültige Amazon-Produkt-URL oder ASIN.');
+    yaaw_api_json_error('invalid_asin');
 }
 
 $response = getAmazonPrice($region, $asin);

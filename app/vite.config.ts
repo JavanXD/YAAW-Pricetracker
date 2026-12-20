@@ -1,8 +1,14 @@
+import path from 'node:path';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
   base: './',
+  resolve: {
+    alias: {
+      '@yaaw/locales': path.resolve(__dirname, '../locales'),
+    },
+  },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',

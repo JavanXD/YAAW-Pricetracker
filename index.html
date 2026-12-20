@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-yaaw-title-key="meta.indexTitle">
     <head>
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
         <title>YAAW - Yet Another Amazon Watcher</title>
 
-        <meta name="description" content="YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert.">
+        <meta name="description" content="YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert." data-i18n-content="meta.indexDescription">
 
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="referrer" content="no-referrer"/>
@@ -27,42 +27,47 @@
         <link rel="stylesheet" href="assets/css/yaaw/components.css">
         <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css">
         <script src="assets/js/yaaw-theme.js"></script>
+        <script src="assets/js/yaaw-i18n.js"></script>
         <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
         <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
     </head>
     <body class="bg d-flex flex-column min-vh-100">
-    <a class="yaaw-skip-link" href="#main-content">Zum Inhalt springen</a>
+    <a class="yaaw-skip-link" href="#main-content" data-i18n="nav.skipToContent">Zum Inhalt springen</a>
     <header class="yaaw-site-header">
-    <nav class="navbar navbar-expand-md navbar-dark yaaw-navbar" aria-label="Hauptnavigation">
+    <nav class="navbar navbar-expand-md navbar-dark yaaw-navbar" aria-label="Hauptnavigation" data-i18n-aria-label="nav.mainAria">
         <div class="container-fluid yaaw-navbar-container">
         <a class="navbar-brand" href="index.html">
             <img src="assets/img/logo.svg" width="30" height="30" class="d-inline-block" alt="YAAW Logo">
-            <span class="d-none d-md-inline">Yet Another Amazon Watcher</span>
-            <span class="d-inline d-md-none yaaw-brand-short">YAAW</span>
+            <span class="d-none d-md-inline" data-i18n="nav.brandLong">Yet Another Amazon Watcher</span>
+            <span class="d-inline d-md-none yaaw-brand-short" data-i18n="nav.brandShort">YAAW</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#yaawPrimaryNav" aria-controls="yaawPrimaryNav" aria-label="Hauptmenü ein- oder ausblenden">
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#yaawPrimaryNav" aria-controls="yaawPrimaryNav" aria-label="Hauptmenü ein- oder ausblenden" data-i18n-aria-label="nav.menuOpen">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="offcanvas offcanvas-end offcanvas-md yaaw-nav-offcanvas text-bg-dark" tabindex="-1" id="yaawPrimaryNav" aria-labelledby="yaawPrimaryNavTitle">
             <div class="offcanvas-header d-md-none">
-                <h2 class="offcanvas-title h5 mb-0" id="yaawPrimaryNavTitle">Menü</h2>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Menü schließen"></button>
+                <h2 class="offcanvas-title h5 mb-0" id="yaawPrimaryNavTitle" data-i18n="nav.menuTitle">Menü</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Menü schließen" data-i18n-aria-label="nav.menuClose"></button>
             </div>
             <div class="offcanvas-body">
                 <ul class="navbar-nav ms-md-auto yaaw-navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link active" href="index.html" aria-current="page" data-bs-dismiss="offcanvas"><i class="fa fa-home" aria-hidden="true"></i> Start</a>
+                        <a class="nav-link active" href="index.html" aria-current="page" data-bs-dismiss="offcanvas"><i class="fa fa-home" aria-hidden="true"></i> <span data-i18n="nav.home">Start</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="list.html" data-bs-dismiss="offcanvas"><i class="fa fa-list-ul" aria-hidden="true"></i> Produktliste</a>
+                        <a class="nav-link" href="list.html" data-bs-dismiss="offcanvas"><i class="fa fa-list-ul" aria-hidden="true"></i> <span data-i18n="nav.productList">Produktliste</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="impressum.html" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> Impressum</a>
+                        <a class="nav-link" href="impressum.html" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> <span data-i18n="nav.impressum">Impressum</span></a>
+                    </li>
+                    <li class="nav-item yaaw-lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherAria">
+                        <button type="button" class="nav-link yaaw-lang-btn px-2" data-yaaw-lang="de" data-i18n="nav.langDe">DE</button>
+                        <button type="button" class="nav-link yaaw-lang-btn px-2" data-yaaw-lang="en" data-i18n="nav.langEn">EN</button>
                     </li>
                     <li class="nav-item">
                         <button type="button" class="nav-link" data-yaaw-theme-toggle data-bs-dismiss="offcanvas">
                             <i class="fa fa-moon-o" data-yaaw-theme-icon aria-hidden="true"></i>
-                            <span class="visually-hidden">Design umschalten</span>
+                            <span class="visually-hidden" data-i18n="nav.themeToggle">Design umschalten</span>
                         </button>
                     </li>
                 </ul>
@@ -78,47 +83,47 @@
             <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
                 <div class="row yaaw-panel-body g-2 g-md-3">
                     <div class="col-12">
-                        <h1 class="yaaw-page-title">Amazon Preis-Tracker</h1>
-                        <p class="yaaw-page-lead-short d-md-none">E-Mail für deine Produktliste — eintragen und loslegen.</p>
-                        <p class="yaaw-page-lead d-none d-md-block">YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert.</p>
+                        <h1 class="yaaw-page-title" data-i18n="index.pageTitle">Amazon Preis-Tracker</h1>
+                        <p class="yaaw-page-lead-short d-md-none" data-i18n="index.leadShort">E-Mail für deine Produktliste — eintragen und loslegen.</p>
+                        <p class="yaaw-page-lead d-none d-md-block" data-i18n="index.lead">YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert.</p>
                         <form action="list.html" method="post" autocomplete="on" class="yaaw-login-form mb-3" aria-labelledby="login-heading">
-                            <h2 id="login-heading" class="visually-hidden">Anmeldung</h2>
+                            <h2 id="login-heading" class="visually-hidden" data-i18n="index.loginHeading">Anmeldung</h2>
                             <div class="form-floating yaaw-login-field">
-                                <input id="email" name="email" type="email" class="form-control" placeholder="name@beispiel.de" autocomplete="email" required aria-describedby="email-help" />
-                                <label for="email">E-Mail-Adresse</label>
+                                <input id="email" name="email" type="email" class="form-control" placeholder="name@beispiel.de" autocomplete="email" required aria-describedby="email-help" data-i18n-placeholder="index.emailPlaceholder" />
+                                <label for="email" data-i18n="index.emailLabel">E-Mail-Adresse</label>
                             </div>
-                            <button type="submit" class="btn yaaw-btn-primary yaaw-login-submit">Anmelden</button>
-                            <p id="email-help" class="form-text small text-muted mb-0 yaaw-login-help">Wird nur lokal auf diesem Gerät gespeichert.</p>
+                            <button type="submit" class="btn yaaw-btn-primary yaaw-login-submit" data-i18n="index.loginSubmit">Anmelden</button>
+                            <p id="email-help" class="form-text small text-muted mb-0 yaaw-login-help" data-i18n="index.emailHelp">Wird nur lokal auf diesem Gerät gespeichert.</p>
                         </form>
                         <section class="yaaw-share-buttons d-none d-sm-block text-center" aria-labelledby="share-heading">
-                            <h2 id="share-heading" class="h6 small text-muted mb-2">Teile YAAW.de</h2>
+                            <h2 id="share-heading" class="h6 small text-muted mb-2" data-i18n="index.shareHeading">Teile YAAW.de</h2>
                             <div class="d-flex flex-wrap justify-content-center gap-2">
-                            <a href="WhatsApp://send?text=https://www.yaaw.de - Benachrichtigt dich über Preisveränderungen bei deinen Wunschprodukten. Garantierte Geldersparnis!" class="btn btn-success" aria-label="Auf WhatsApp teilen">
+                            <a href="WhatsApp://send?text=https://www.yaaw.de - Benachrichtigt dich über Preisveränderungen bei deinen Wunschprodukten. Garantierte Geldersparnis!" class="btn btn-success" aria-label="Auf WhatsApp teilen" data-i18n-aria-label="index.shareWhatsapp">
                                 <i class="fa fa-whatsapp text-white" aria-hidden="true"></i>
                             </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.yaaw.de" class="btn btn-primary" aria-label="Auf Facebook teilen" data-yaaw-share-popup="1">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.yaaw.de" class="btn btn-primary" aria-label="Auf Facebook teilen" data-yaaw-share-popup="1" data-i18n-aria-label="index.shareFacebook">
                                 <i class="fa fa-facebook-f text-white" aria-hidden="true"></i>
                             </a>
-                            <a href="https://twitter.com/intent/tweet?url=https://www.yaaw.de" class="btn btn-info" aria-label="Auf X teilen" data-yaaw-share-popup="1">
+                            <a href="https://twitter.com/intent/tweet?url=https://www.yaaw.de" class="btn btn-info" aria-label="Auf X teilen" data-yaaw-share-popup="1" data-i18n-aria-label="index.shareTwitter">
                                 <i class="fa fa-twitter text-white" aria-hidden="true"></i>
                             </a>
                             </div>
                         </section>
                         <hr class="my-3 my-md-4 soften">
                         <section class="yaaw-app-section" aria-labelledby="app-heading">
-                        <h2 id="app-heading" class="h6 text-muted mb-2">App</h2>
+                        <h2 id="app-heading" class="h6 text-muted mb-2" data-i18n="index.appHeading">App</h2>
                         <ul class="list-group list-group-flush yaaw-app-list small">
                             <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-1 align-items-center">
-                                <span>Android</span>
+                                <span data-i18n="index.android">Android</span>
                                 <span>
                                     <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" rel="noopener noreferrer" target="_blank">APK</a>
                                     <span class="text-muted" aria-hidden="true"> · </span>
-                                    <a href="download.html">Download</a>
+                                    <a href="download.html" data-i18n="index.download">Download</a>
                                 </span>
                             </li>
                             <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-1 align-items-center">
-                                <span>Web-App</span>
-                                <span class="text-muted">Zum Startbildschirm hinzufügen (PWA)</span>
+                                <span data-i18n="index.webApp">Web-App</span>
+                                <span class="text-muted" data-i18n="index.webAppHint">Zum Startbildschirm hinzufügen (PWA)</span>
                             </li>
                         </ul>
                         </section>
@@ -132,8 +137,8 @@
         <p class="footer-links mb-0">
             <strong>&copy; <a href="https://www.yaaw.de/" class="footer-link footer-link--brand text-uppercase" target="_blank">YAAW.de</a></strong>
             <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" class="footer-link" rel="noopener noreferrer" target="_blank">APK</a>
-            <a href="impressum.html" class="footer-link">Impressum</a>
-            <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="footer-link" rel="noopener noreferrer" target="_blank" aria-label="GitHub-Projekt"><i class="fa fa-github" aria-hidden="true"></i></a>
+            <a href="impressum.html" class="footer-link" data-i18n="footer.impressum">Impressum</a>
+            <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="footer-link" rel="noopener noreferrer" target="_blank" aria-label="GitHub-Projekt" data-i18n-aria-label="index.footerGithub"><i class="fa fa-github" aria-hidden="true"></i></a>
         </p>
     </footer>
         <script type="text/javascript" src="assets/js/config.js"></script>

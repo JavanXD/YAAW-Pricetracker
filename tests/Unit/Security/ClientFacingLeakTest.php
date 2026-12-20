@@ -55,9 +55,12 @@ final class ClientFacingLeakTest extends TestCase
 
     public function test_pending_price_info_message_is_user_safe(): void
     {
-        $src = file_get_contents(dirname(__DIR__, 3) . '/core/functions/productTrack.php') ?: '';
-        self::assertStringContainsString('wird in Kürze automatisch ermittelt', $src);
-        self::assertStringNotContainsString('APIFY', $src);
-        self::assertStringNotContainsString('Cronjob', $src);
+        $localePath = dirname(__DIR__, 3) . '/locales/de.json';
+        $json = file_get_contents($localePath) ?: '';
+        self::assertStringContainsString('wird in Kürze automatisch ermittelt', $json);
+        self::assertStringNotContainsString('APIFY', $json);
+        self::assertStringNotContainsString('Cronjob', $json);
+        $track = file_get_contents(dirname(__DIR__, 3) . '/core/functions/productTrack.php') ?: '';
+        self::assertStringContainsString("yaaw_api_message('price_pending')", $track);
     }
 }

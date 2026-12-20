@@ -22,7 +22,7 @@ if ($emailRaw !== null && $trackId > 0) {
          WHERE U.Email = ? AND T.TrackID = ?'
     );
     if ($stmt === false) {
-        yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
+        yaaw_api_json_error('database');
     }
     $stmt->bind_param('si', $emailRaw, $trackId);
     $stmt->execute();
@@ -45,4 +45,4 @@ if ($emailRaw !== null && $trackId > 0) {
     }
 }
 
-yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
+yaaw_api_json_error('invalid_input');

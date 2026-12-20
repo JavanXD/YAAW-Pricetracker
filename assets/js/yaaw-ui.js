@@ -42,7 +42,10 @@
         close.type = 'button';
         close.className = 'btn-close me-2 m-auto';
         close.setAttribute('data-bs-dismiss', 'toast');
-        close.setAttribute('aria-label', 'Schließen');
+        close.setAttribute(
+            'aria-label',
+            global.yaawI18n && global.yaawI18n.t ? global.yaawI18n.t('toast.close') : 'Schließen'
+        );
 
         flex.appendChild(body);
         flex.appendChild(close);
@@ -143,10 +146,14 @@
         var okBtn = document.getElementById('yaawConfirmOk');
         var cancelBtn = document.getElementById('yaawConfirmCancel');
 
-        titleEl.textContent = options.title || 'Bestätigen';
+        var i18n = global.yaawI18n;
+        titleEl.textContent =
+            options.title || (i18n && i18n.t ? i18n.t('dialog.confirm') : 'Bestätigen');
         bodyEl.textContent = options.message || '';
-        okBtn.textContent = options.confirmLabel || 'Bestätigen';
-        cancelBtn.textContent = options.cancelLabel || 'Abbrechen';
+        okBtn.textContent =
+            options.confirmLabel || (i18n && i18n.t ? i18n.t('dialog.confirm') : 'Bestätigen');
+        cancelBtn.textContent =
+            options.cancelLabel || (i18n && i18n.t ? i18n.t('dialog.cancel') : 'Abbrechen');
         okBtn.className =
             options.danger === true ? 'btn btn-danger' : 'btn yaaw-btn-primary';
 
@@ -186,7 +193,10 @@
         var inputEl = document.getElementById('yaawPromptInput');
         var okBtn = document.getElementById('yaawPromptOk');
 
-        titleEl.textContent = options.title || 'Eingabe';
+        titleEl.textContent =
+            options.title || (global.yaawI18n && global.yaawI18n.t
+                ? global.yaawI18n.t('dialog.promptTitle')
+                : 'Eingabe');
         labelEl.textContent = options.label || options.message || '';
         inputEl.type = options.inputType || 'text';
         inputEl.value = options.defaultValue == null ? '' : String(options.defaultValue);

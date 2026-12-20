@@ -19,8 +19,8 @@ function yaaw_api_require_post(): void
         } else {
             http_response_code(405);
         }
-        echo json_encode(['error' => 'Nur POST-Anfragen sind erlaubt.', 'code' => 'method_not_allowed']);
-        exit;
+        require_once __DIR__ . '/apiErrors.php';
+        yaaw_api_json_error('method_not_allowed');
     }
 }
 

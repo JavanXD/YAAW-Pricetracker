@@ -20,14 +20,13 @@ $trackId = isset($body['TrackID']) ? (int) $body['TrackID'] : 0;
 $alarmRaw = $body['priceAlarm'] ?? null;
 
 if ($emailRaw === null || $trackId <= 0) {
-    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
+    yaaw_api_json_error('invalid_input');
 }
 
 if ($alarmRaw === null || $alarmRaw === '') {
     $alarmValue = 0.0;
 } elseif (yaaw_price_alarm_is_invalid($alarmRaw)) {
-    echo json_encode(['error' => 'Ungültiger Wunschpreis.', 'code' => 'invalid_input']);
-    exit;
+    yaaw_api_json_error('invalid_target_price');
 } else {
     $alarmValue = yaaw_parse_price_alarm($alarmRaw) ?? 0.0;
 }
@@ -39,7 +38,7 @@ $stmt = $mysqli->prepare(
      WHERE U.Email = ? AND T.TrackID = ?'
 );
 if ($stmt === false) {
-    yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
+    yaaw_api_json_error('database');
 }
 $stmt->bind_param('ssi', $alarmStr, $emailRaw, $trackId);
 $stmt->execute();
@@ -47,7 +46,7 @@ $affected = $stmt->affected_rows;
 $stmt->close();
 
 if ($affected !== 1) {
-    yaaw_api_json_error('forbidden', YAAW_API_MSG_FORBIDDEN);
+    yaaw_api_json_error('forbidden');
 }
 
 echo json_encode(['ok' => true, 'PriceAlarm' => $alarmStr]);

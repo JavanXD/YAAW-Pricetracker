@@ -3,6 +3,19 @@
  */
 (function (global) {
     var SVG_NS = 'http://www.w3.org/2000/svg';
+    var detailOptionsByHost = new WeakMap();
+
+    function chartT(key, params) {
+        return global.yaawI18n && global.yaawI18n.t
+            ? global.yaawI18n.t('chart.' + key, params)
+            : key;
+    }
+
+    function intlLocale() {
+        return global.yaawI18n && global.yaawI18n.intlLocale
+            ? global.yaawI18n.intlLocale()
+            : 'de-DE';
+    }
 
     function cssVar(name, fallback) {
         var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -21,7 +34,10 @@
 
     function formatDate(ts) {
         try {
-            return new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts));
+            return new Intl.DateTimeFormat(intlLocale(), {
+                dateStyle: 'medium',
+                timeStyle: 'short',
+            }).format(new Date(ts));
         } catch (e) {
             return String(ts);
         }
@@ -29,7 +45,9 @@
 
     function formatAxisDate(ts) {
         try {
-            return new Intl.DateTimeFormat('de-DE', { month: 'short', day: 'numeric' }).format(new Date(ts));
+            return new Intl.DateTimeFormat(intlLocale(), { month: 'short', day: 'numeric' }).format(
+                new Date(ts)
+            );
         } catch (e) {
             return '';
         }
@@ -174,7 +192,7 @@
         svg.setAttribute('width', String(w));
         svg.setAttribute('height', String(h));
         svg.setAttribute('role', 'img');
-        svg.setAttribute('aria-label', 'Kurzverlauf der letzten Preise');
+        svg.setAttribute('aria-label', chartT('sparklineAria'));
         var domain = yDomain(Math.min.apply(null, values), Math.max.apply(null, values), NaN, 0.15);
         var pts = values.map(function (v, i) {
             return { t: i, p: v };
@@ -197,6 +215,7 @@
     }
 
     function mountDetail(container, options) {
+        detailOptionsByHost.set(container, options);
         var points = options.points || [];
         var rangeDays = options.rangeDays == null ? 90 : options.rangeDays;
         var currency = options.currency || '';
@@ -216,42 +235,46 @@
             badges.className = 'd-flex flex-wrap gap-1 mb-2 yaaw-chart-badges';
             if (st.min != null) {
                 badges.appendChild(
-                    badge('Tiefstpreis ' + formatMoney(st.min, currency), 'text-bg-success')
+                    badge(chartT('lowest', { price: formatMoney(st.min, currency) }), 'text-bg-success')
                 );
             }
             if (st.max != null) {
                 badges.appendChild(
-                    badge('Höchstpreis ' + formatMoney(st.max, currency), 'text-bg-danger')
+                    badge(chartT('highest', { price: formatMoney(st.max, currency) }), 'text-bg-danger')
                 );
             }
             if (st.avg != null) {
-                badges.appendChild(badge('Ø ' + formatMoney(st.avg, currency), 'text-bg-secondary'));
+                badges.appendChild(
+                    badge(chartT('average', { price: formatMoney(st.avg, currency) }), 'text-bg-secondary')
+                );
             }
             if (st.latest != null && st.max != null && st.max > 0) {
                 var savePct = Math.round((1 - st.latest / st.max) * 100);
                 if (savePct > 0) {
-                    badges.appendChild(badge('Ersparnis −' + savePct + ' %', 'text-bg-warning'));
+                    badges.appendChild(
+                        badge(chartT('savings', { pct: savePct }), 'text-bg-warning')
+                    );
                 }
             }
             if (st.latest != null && st.min != null && st.latest <= st.min) {
-                badges.appendChild(badge('Allzeittief', 'text-bg-info'));
+                badges.appendChild(badge(chartT('allTimeLow'), 'text-bg-info'));
             }
             wrap.appendChild(badges);
 
             var rangeRow = document.createElement('div');
             rangeRow.className = 'btn-group btn-group-sm mb-2';
             rangeRow.setAttribute('role', 'group');
-            rangeRow.setAttribute('aria-label', 'Zeitraum');
+            rangeRow.setAttribute('aria-label', chartT('rangeAria'));
             [
-                { label: '30 T', days: 30 },
-                { label: '90 T', days: 90 },
-                { label: 'Alle', days: 0 },
+                { labelKey: 'range30', days: 30 },
+                { labelKey: 'range90', days: 90 },
+                { labelKey: 'rangeAll', days: 0 },
             ].forEach(function (item) {
                 var btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className =
                     'btn btn-outline-secondary' + (rangeDays === item.days ? ' active' : '');
-                btn.textContent = item.label;
+                btn.textContent = chartT(item.labelKey);
                 btn.addEventListener('click', function () {
                     options.rangeDays = item.days;
                     mountDetail(container, options);
@@ -263,10 +286,7 @@
             var svg = document.createElementNS(SVG_NS, 'svg');
             svg.className = 'yaaw-chart-svg w-100';
             svg.setAttribute('role', 'img');
-            svg.setAttribute(
-                'aria-label',
-                'Preisverlauf mit ' + series.length + ' Messpunkten'
-            );
+            svg.setAttribute('aria-label', chartT('detailAria', { count: series.length }));
 
             var width = 640;
             var height = 200;
@@ -278,7 +298,7 @@
             if (!series.length) {
                 var empty = document.createElement('p');
                 empty.className = 'small text-muted mb-0';
-                empty.textContent = 'Noch keine Preisdaten für den Chart.';
+                empty.textContent = chartT('noData');
                 wrap.appendChild(empty);
                 container.appendChild(wrap);
                 return;
@@ -391,6 +411,17 @@
         }
 
         draw();
+    }
+
+    if (global.yaawI18n && typeof global.yaawI18n.onChange === 'function') {
+        global.yaawI18n.onChange(function () {
+            document.querySelectorAll('.chart').forEach(function (host) {
+                var opts = detailOptionsByHost.get(host);
+                if (opts && host.querySelector('.yaaw-chart-panel')) {
+                    mountDetail(host, opts);
+                }
+            });
+        });
     }
 
     global.yaawChart = {

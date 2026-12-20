@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-yaaw-title-key="meta.listTitle">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -27,23 +27,24 @@
     <link rel="stylesheet" href="assets/css/yaaw/layout.css">
     <link rel="stylesheet" href="assets/css/yaaw/components.css">
     <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css" >
-    <script src="assets/js/yaaw-theme.js"></script>
+        <script src="assets/js/yaaw-theme.js"></script>
+        <script src="assets/js/yaaw-i18n.js"></script>
     <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
     <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 </head>
 <body class="bg d-flex flex-column min-vh-100">
-<a class="yaaw-skip-link" href="#main-content">Zum Inhalt springen</a>
-<div class="loader" role="status" aria-live="polite" aria-busy="false" aria-label="Ladevorgang">
+<a class="yaaw-skip-link" href="#main-content" data-i18n="nav.skipToContent">Zum Inhalt springen</a>
+<div class="loader" role="status" aria-live="polite" aria-busy="false" aria-label="Ladevorgang" data-i18n-aria-label="list.loaderAria">
     <i class="loader_html fa fa-spinner fa-spin" aria-hidden="true"></i>
-    <span class="visually-hidden">Laden …</span>
+    <span class="visually-hidden" data-i18n="list.loaderText">Laden …</span>
 </div>
 <header class="yaaw-site-header">
-<nav class="navbar navbar-expand-md navbar-dark yaaw-navbar" aria-label="Hauptnavigation">
+<nav class="navbar navbar-expand-md navbar-dark yaaw-navbar" aria-label="Hauptnavigation" data-i18n-aria-label="nav.mainAria">
     <div class="container-fluid yaaw-navbar-container">
         <a class="navbar-brand" href="list.html">
             <img src="assets/img/logo.svg" width="30" height="30" class="d-inline-block" alt="YAAW Logo">
-            <span class="d-none d-md-inline">Yet Another Amazon Watcher</span>
-            <span class="d-inline d-md-none yaaw-brand-short">YAAW</span>
+            <span class="d-none d-md-inline" data-i18n="nav.brandLong">Yet Another Amazon Watcher</span>
+            <span class="d-inline d-md-none yaaw-brand-short" data-i18n="nav.brandShort">YAAW</span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#yaawPrimaryNav" aria-controls="yaawPrimaryNav" aria-label="Hauptmenü ein- oder ausblenden">
             <span class="navbar-toggler-icon"></span>
@@ -62,16 +63,20 @@
                         <a class="nav-link active" href="list.html" aria-current="page" data-bs-dismiss="offcanvas"><i class="fa fa-list-ul" aria-hidden="true"></i> Produktliste</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="impressum.html" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> Impressum</a>
+                        <a class="nav-link" href="impressum.html" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> <span data-i18n="nav.impressum">Impressum</span></a>
+                    </li>
+                    <li class="nav-item yaaw-lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherAria">
+                        <button type="button" class="nav-link yaaw-lang-btn px-2" data-yaaw-lang="de" data-i18n="nav.langDe">DE</button>
+                        <button type="button" class="nav-link yaaw-lang-btn px-2" data-yaaw-lang="en" data-i18n="nav.langEn">EN</button>
                     </li>
                     <li class="nav-item">
                         <button type="button" class="nav-link" data-yaaw-theme-toggle data-bs-dismiss="offcanvas">
                             <i class="fa fa-moon-o" data-yaaw-theme-icon aria-hidden="true"></i>
-                            <span class="visually-hidden">Design umschalten</span>
+                            <span class="visually-hidden" data-i18n="nav.themeToggle">Design umschalten</span>
                         </button>
                     </li>
                     <li class="nav-item ms-md-2">
-                        <a class="nav-link yaaw-nav-logout" href="index.html" data-bs-dismiss="offcanvas" data-yaaw-action="logout-forget"><i class="fa fa-sign-out" aria-hidden="true"></i> Abmelden</a>
+                        <a class="nav-link yaaw-nav-logout" href="index.html" data-bs-dismiss="offcanvas" data-yaaw-action="logout-forget"><i class="fa fa-sign-out" aria-hidden="true"></i> <span data-i18n="nav.logout">Abmelden</span></a>
                     </li>
                 </ul>
             </div>
@@ -86,62 +91,62 @@
         <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
             <div class="row yaaw-panel-body g-2 g-md-3">
                 <div class="col-12">
-                    <h1 class="yaaw-page-title">Produktliste</h1>
-                    <p class="yaaw-page-lead-short d-md-none">Preise beobachten, <a href="#add">Produkt hinzufügen</a>.</p>
-                    <p class="yaaw-page-lead d-none d-md-block">Deine Preisüberwachungen kannst du hier ansehen und <a href="#add">neue Produkte hinzufügen</a>.</p>
+                    <h1 class="yaaw-page-title" data-i18n="list.pageTitle">Produktliste</h1>
+                    <p class="yaaw-page-lead-short d-md-none"><span data-i18n="list.leadShortBefore">Preise beobachten, </span><a href="#add" data-i18n="list.leadShortAdd">Produkt hinzufügen</a><span data-i18n="list.leadShortAfter">.</span></p>
+                    <p class="yaaw-page-lead d-none d-md-block"><span data-i18n="list.leadBefore">Deine Preisüberwachungen kannst du hier ansehen und </span><a href="#add" data-i18n="list.leadAdd">neue Produkte hinzufügen</a><span data-i18n="list.leadAfter">.</span></p>
                     <div class="card border-0 shadow-sm mb-0 yaaw-account-panel" id="yaaw-account-panel">
                         <div class="card-body py-2 px-3">
                         <div class="yaaw-account-row">
                             <span><i class="fa fa-user" aria-hidden="true"></i> <span class="yaaw-account-email text-truncate d-inline-block" id="yaaw-account-email"></span></span>
                             <div class="yaaw-account-actions">
-                                <button type="button" class="btn btn-outline-secondary" data-yaaw-action="change-email">E-Mail</button>
-                                <button type="button" class="btn btn-outline-danger" data-yaaw-action="forget-me">Vergiss mich</button>
+                                <button type="button" class="btn btn-outline-secondary" data-yaaw-action="change-email" data-i18n="list.changeEmail">E-Mail</button>
+                                <button type="button" class="btn btn-outline-danger" data-yaaw-action="forget-me" data-i18n="list.forgetMe">Vergiss mich</button>
                             </div>
                         </div>
                         </div>
                     </div>
                     <hr class="my-3 my-md-4 soften">
                     <div class="yaaw-list-toolbar d-none" id="yaaw-list-toolbar">
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Filter">
-                            <button type="button" class="btn btn-outline-secondary active" data-yaaw-filter="all">Alle</button>
-                            <button type="button" class="btn btn-outline-secondary" data-yaaw-filter="favorites">Favoriten</button>
-                            <button type="button" class="btn btn-outline-secondary" data-yaaw-filter="below">Unter Wunschpreis</button>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Filter" data-i18n-aria-label="list.filterAria">
+                            <button type="button" class="btn btn-outline-secondary active" data-yaaw-filter="all" data-i18n="list.filterAll">Alle</button>
+                            <button type="button" class="btn btn-outline-secondary" data-yaaw-filter="favorites" data-i18n="list.filterFavorites">Favoriten</button>
+                            <button type="button" class="btn btn-outline-secondary" data-yaaw-filter="below" data-i18n="list.filterBelow">Unter Wunschpreis</button>
                         </div>
-                        <label class="visually-hidden" for="yaaw-sort">Sortierung</label>
+                        <label class="visually-hidden" for="yaaw-sort" data-i18n="list.sortLabel">Sortierung</label>
                         <select id="yaaw-sort" class="form-select form-select-sm" data-yaaw-sort>
-                            <option value="default">Standard</option>
-                            <option value="favorites">Favoriten zuerst</option>
-                            <option value="drop">Größter Preisrückgang</option>
-                            <option value="price">Niedrigster Preis</option>
-                            <option value="name">Name A–Z</option>
+                            <option value="default" data-i18n="list.sortDefault">Standard</option>
+                            <option value="favorites" data-i18n="list.sortFavorites">Favoriten zuerst</option>
+                            <option value="drop" data-i18n="list.sortDrop">Größter Preisrückgang</option>
+                            <option value="price" data-i18n="list.sortPrice">Niedrigster Preis</option>
+                            <option value="name" data-i18n="list.sortName">Name A–Z</option>
                         </select>
                     </div>
-                    <div id="yaaw-empty-products" class="yaaw-empty-hint small text-muted mb-2 d-none" role="status" aria-live="polite">
+                    <div id="yaaw-empty-products" class="yaaw-empty-hint small text-muted mb-2 d-none" role="status" aria-live="polite" data-i18n="list.emptyProducts">
                         Du hast noch kein Produkt hinzugefügt.
                     </div>
-                    <h2 class="visually-hidden">Deine Produkte</h2>
-                    <div id="accordion" class="accordion" role="tablist" aria-label="Produktliste"></div>
+                    <h2 class="visually-hidden" data-i18n="list.productsHeading">Deine Produkte</h2>
+                    <div id="accordion" class="accordion" role="tablist" aria-label="Produktliste" data-i18n-aria-label="list.accordionAria"></div>
                     <hr class="my-3 my-md-4 d-none d-md-block soften">
                     <section class="yaaw-add-section yaaw-add-sticky" id="add" aria-labelledby="add-product-heading">
-                            <h2 id="add-product-heading" class="h5 mb-2">Produkt hinzufügen</h2>
-                            <p class="text-muted small mb-2 d-none d-md-block"><i class="fa fa-info-circle" aria-hidden="true"></i> Amazon-Produkt-URL einfügen und speichern.</p>
+                            <h2 id="add-product-heading" class="h5 mb-2" data-i18n="list.addHeading">Produkt hinzufügen</h2>
+                            <p class="text-muted small mb-2 d-none d-md-block"><i class="fa fa-info-circle" aria-hidden="true"></i> <span data-i18n="list.addHint">Amazon-Produkt-URL einfügen und speichern.</span></p>
                             <form class="yaaw-add-form">
-                                <label class="visually-hidden" for="product_url">Amazon-Produkt-URL</label>
+                                <label class="visually-hidden" for="product_url" data-i18n="list.productUrlLabel">Amazon-Produkt-URL</label>
                                 <div class="input-group yaaw-url-group">
-                                    <input id="product_url" name="product_url" type="url" inputmode="url" autocomplete="off" placeholder="Amazon-URL einfügen" title="Amazon-Produkt-URL (alle gängigen Marktplätze), z. B. https://www.amazon.de/dp/B079QHMFWC/ oder https://www.amazon.com/dp/B005ZAJTZ2" class="form-control" aria-describedby="product-url-help" />
-                                    <button type="submit" class="btn yaaw-btn-primary">Speichern</button>
+                                    <input id="product_url" name="product_url" type="url" inputmode="url" autocomplete="off" placeholder="Amazon-URL einfügen" title="Amazon-Produkt-URL (alle gängigen Marktplätze), z. B. https://www.amazon.de/dp/B079QHMFWC/ oder https://www.amazon.com/dp/B005ZAJTZ2" class="form-control" aria-describedby="product-url-help" data-i18n-placeholder="list.productUrlPlaceholder" data-i18n-title="list.productUrlTitle" />
+                                    <button type="submit" class="btn yaaw-btn-primary" data-i18n="list.save">Speichern</button>
                                 </div>
-                                <p id="product-url-help" class="form-text small text-muted d-md-none mb-0">z. B. https://www.amazon.de/dp/B079QHMFWC/</p>
+                                <p id="product-url-help" class="form-text small text-muted d-md-none mb-0" data-i18n="list.productUrlHelp">z. B. https://www.amazon.de/dp/B079QHMFWC/</p>
                                 <div id="yaaw-price-hint" class="yaaw-price-hint-panel mt-2 d-none" aria-live="polite">
                                     <div>
                                         <p class="mb-1 text-muted small" id="yaaw-price-hint-status"></p>
-                                        <p class="mb-2">Aktueller Preis: <strong id="yaaw-current-price">—</strong><span id="yaaw-current-currency" class="visually-hidden"></span></p>
-                                        <label class="form-label" for="yaaw-alarm-slider">Benachrichtigung ab (optional, Schieberegler 50–100&nbsp;% des aktuellen Preises)</label>
+                                        <p class="mb-2"><span data-i18n="list.currentPrice">Aktueller Preis:</span> <strong id="yaaw-current-price">—</strong><span id="yaaw-current-currency" class="visually-hidden"></span></p>
+                                        <label class="form-label" for="yaaw-alarm-slider" data-i18n="list.alarmSliderLabel">Benachrichtigung ab (optional, Schieberegler 50–100&nbsp;% des aktuellen Preises)</label>
                                         <input type="range" class="form-range" id="yaaw-alarm-slider" name="yaaw_alarm_slider" min="50" max="100" step="1" value="90" aria-valuemin="50" aria-valuemax="100" aria-valuenow="90" aria-describedby="yaaw-alarm-slider-help" />
                                         <p id="yaaw-alarm-slider-help" class="small text-muted mb-2"><span id="yaaw-alarm-pct">90</span>&nbsp;% ≈ <strong><span id="yaaw-alarm-preview">—</span></strong></p>
-                                        <label class="form-label" for="yaaw-alarm-price">Oder Wunschpreis manuell (optional)</label>
+                                        <label class="form-label" for="yaaw-alarm-price" data-i18n="list.alarmManualLabel">Oder Wunschpreis manuell (optional)</label>
                                         <div class="input-group">
-                                            <input id="yaaw-alarm-price" name="price" type="text" class="form-control" placeholder="optional — wird automatisch ermittelt" aria-describedby="basic-price" />
+                                            <input id="yaaw-alarm-price" name="price" type="text" class="form-control" placeholder="optional — wird automatisch ermittelt" aria-describedby="basic-price" data-i18n-placeholder="list.alarmManualPlaceholder" />
                                             <span class="input-group-text" id="basic-price" aria-hidden="true">…</span>
                                         </div>
                                     </div>
@@ -159,8 +164,8 @@
     <p class="footer-links mb-0">
         <strong>&copy; <a href="https://www.yaaw.de/" class="footer-link footer-link--brand text-uppercase" target="_blank">yaaw.de</a></strong>
         <a href="https://github.com/JavanXD/YAAW-Pricetracker/releases/latest" class="footer-link" rel="noopener noreferrer" target="_blank">APK</a>
-        <a href="impressum.html" class="footer-link">Impressum</a>
-        <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="footer-link" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><i class="fa fa-github" aria-hidden="true"></i></a>
+        <a href="impressum.html" class="footer-link" data-i18n="footer.impressum">Impressum</a>
+        <a href="https://github.com/JavanXD/YAAW-Pricetracker" class="footer-link" rel="noopener noreferrer" target="_blank" aria-label="GitHub" data-i18n-aria-label="list.footerGithub"><i class="fa fa-github" aria-hidden="true"></i></a>
     </p>
 </footer>
 <script type="text/javascript" src="assets/js/config.js"></script>

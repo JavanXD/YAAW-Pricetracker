@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-yaaw-title-key="meta.impressumTitle">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="assets/css/yaaw/components.css">
     <link rel="stylesheet" href="assets/fontawesome/css/font-awesome.min.css" >
     <script src="assets/js/yaaw-theme.js"></script>
+    <script src="assets/js/yaaw-i18n.js"></script>
     <script src="assets/js/jquery-4.1.0.min.js" integrity="sha384-UGSi5euAzE1p4sK41+yKs3vtdPcidmaW6fY2NUITZkjIPyMVUUYB/BV4A5Oa8uu2" crossorigin="anonymous"></script>
     <script src="assets/bootstrap5/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 </head>
@@ -48,12 +49,16 @@
                         <a class="nav-link" href="list.html" data-bs-dismiss="offcanvas"><i class="fa fa-list-ul" aria-hidden="true"></i> Produktliste</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="impressum.html" aria-current="page" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> Impressum</a>
+                        <a class="nav-link active" href="impressum.html" aria-current="page" data-bs-dismiss="offcanvas"><i class="fa fa-gavel" aria-hidden="true"></i> <span data-i18n="nav.impressum">Impressum</span></a>
+                    </li>
+                    <li class="nav-item yaaw-lang-switcher" role="group" data-i18n-aria-label="nav.langSwitcherAria">
+                        <button type="button" class="nav-link yaaw-lang-btn px-2" data-yaaw-lang="de" data-i18n="nav.langDe">DE</button>
+                        <button type="button" class="nav-link yaaw-lang-btn px-2" data-yaaw-lang="en" data-i18n="nav.langEn">EN</button>
                     </li>
                     <li class="nav-item">
                         <button type="button" class="nav-link" data-yaaw-theme-toggle data-bs-dismiss="offcanvas">
                             <i class="fa fa-moon-o" data-yaaw-theme-icon aria-hidden="true"></i>
-                            <span class="visually-hidden">Design umschalten</span>
+                            <span class="visually-hidden" data-i18n="nav.themeToggle">Design umschalten</span>
                         </button>
                     </li>
                 </ul>
@@ -69,19 +74,19 @@
         <div class="col-12 col-md-11 col-lg-9 col-xl-8 yaaw-main-panel app">
                 <div class="row g-3">
                     <div class="col-12">
-                        <h1 class="yaaw-page-title">Impressum &amp; Rechtliches</h1>
-                        <nav class="yaaw-toc-nav" aria-label="Inhaltsverzeichnis">
+                        <h1 class="yaaw-page-title" data-i18n="impressum.pageTitle">Impressum &amp; Rechtliches</h1>
+                        <nav class="yaaw-toc-nav" aria-label="Inhaltsverzeichnis" data-i18n-aria-label="impressum.tocAria">
                         <ul class="list-group">
-                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#impressum" class="list-group-item list-group-item-action">Impressum</a></li>
-                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#privacy" class="list-group-item list-group-item-action">Datenschutzerklärung</a></li>
-                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#agreement" class="list-group-item list-group-item-action">Nutzungsbedingungen</a></li>
+                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#impressum" class="list-group-item list-group-item-action" data-i18n="impressum.tocImpressum">Impressum</a></li>
+                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#privacy" class="list-group-item list-group-item-action" data-i18n="impressum.tocPrivacy">Datenschutzerklärung</a></li>
+                            <li class="list-group-item p-0 border-0 bg-transparent"><a href="#agreement" class="list-group-item list-group-item-action" data-i18n="impressum.tocTerms">Nutzungsbedingungen</a></li>
                         </ul>
                         </nav>
                         <hr class="my-4 soften">
                     </div>
                 </div>
                 <div class="row g-3">
-                    <div class="col-12">
+                    <div class="col-12" data-i18n-lang="de">
                         <h2 id="impressum" class="h4">Impressum</h2>
                         <p class="lead">Angaben gemäß § 5 TMG</p>
                         <p>
@@ -190,6 +195,64 @@
                         <p>
                             Der Betreiber behält sich das Recht vor, Ihr Benutzerkonto, insbesondere bei Missbrauch, ohne Vorankündigung oder Angabe von Gründen zu sperren oder zu löschen.
                         </p>
+                    </div>
+                    <div class="col-12 d-none" data-i18n-lang="en">
+                        <h2 id="impressum-en" class="h4">Legal notice</h2>
+                        <p class="lead">Information pursuant to Section 5 TMG (Germany)</p>
+                        <p>
+                            Javan Rasokat<br>
+                            <span class="obf-street"></span><br>
+                            <span class="obf-city"></span><br>
+                            <span class="obf-country"></span><br>
+                            <noscript>Address and phone: see <a href="https://imprint.javan.de/">imprint.javan.de</a><br></noscript><br>
+                            Responsible for content: Javan Rasokat
+                        </p>
+                        <h2 class="h4">Contact</h2>
+                        <p>
+                            Phone: <a class="phone-link" href="https://imprint.javan.de/" rel="nofollow"><noscript>see imprint.javan.de</noscript></a><br>
+                            Email: AmazonWatcher@yaaw.de
+                        </p>
+                        <p>
+                            EU platform for online dispute resolution (ODR) for consumers: https://ec.europa.eu/consumers/odr/. We are not willing nor obliged to participate in dispute resolution proceedings before a consumer arbitration board.
+                        </p>
+                        <hr class="my-4">
+                        <h2 id="privacy-en" class="h4">Privacy policy</h2>
+                        <p>Using our website is generally possible without providing personal data. Where personal data (e.g. name, address or email) is collected on our pages, this is always on a voluntary basis where possible. These data will not be passed on to third parties without your express consent.</p>
+                        <p>Data transmission over the Internet (e.g. when communicating by email) may have security gaps. Complete protection against access by third parties is not possible.</p>
+                        <p>We object to the use of contact data published within the scope of the imprint obligation by third parties for sending unsolicited advertising and information material. The operators reserve the right to take legal action in the event of unsolicited mailings of advertising information, such as spam emails.</p>
+                        <h3 class="h5">Information, deletion, blocking</h3>
+                        <p>You have the right at any time to free information about your stored personal data, its origin and recipients and the purpose of processing, as well as the right to rectification, blocking or deletion of this data. For this and other questions on personal data, contact us at the address given in the legal notice.</p>
+                        <h3 class="h5">Data processing</h3>
+                        <p>In unavoidable server statistics, data transmitted by your browser is stored automatically, including browser type/version, operating system, referrer URL, hostname (IP address) and time of the server request. These data are usually not attributable to specific individuals and are not merged with other sources; they are deleted after statistical evaluation.</p>
+                        <h3 class="h5">Local storage in the browser (localStorage)</h3>
+                        <p>yaaw.de does <strong>not</strong> use third-party tracking cookies and does <strong>not</strong> use Google Analytics or Google Charts. JavaScript, stylesheets, fonts and charts are served only from yaaw.de.</p>
+                        <p>We store only technically necessary entries in your browser’s <code>localStorage</code> so the service works on your device: your email as a session identifier (to load your product list), optional theme (light/dark) and similar comfort settings. These remain on your device until you remove them via “Log out” or clear browser storage. We do not sell these data or use them for advertising.</p>
+                        <h3 class="h5">Data we process on the server</h3>
+                        <p>When you watch products we store, linked to your email: Amazon product URLs you submit, your target price, price history and product metadata (e.g. title and currency of the marketplace). This processing is solely for price watching and sending notification emails when a price drops below your target.</p>
+                        <p>Current prices and product data are fetched via an external price data service from the respective Amazon marketplaces. Your requests leave our server only as needed for price lookup; there is no advertising profiling.</p>
+                        <p>We use our mail server or designated SMTP service for notification emails; recipient, subject and content are processed accordingly.</p>
+                        <h3 class="h5">Cookies</h3>
+                        <p>The yaaw.de web UI currently does not set its own marketing or analytics cookies. If your browser or embedded services set strictly necessary session cookies, use your browser settings to delete or block cookies.</p>
+                        <h3 class="h5">Amazon Associates</h3>
+                        <p>This site participates in the Amazon EU Associates Programme. Product information and prices come from Amazon Europe S.à r.l. and may change or be removed at any time. Affiliate links from other partners may also be used.</p>
+                        <hr class="my-4">
+                        <h2 class="h4">Disclaimer</h2>
+                        <h3 class="h5">Liability for content</h3>
+                        <p>As a service provider we are responsible for our own content on these pages under general law. We are not obliged to monitor transmitted or stored third-party information or to investigate circumstances indicating illegal activity. Obligations to remove or block use of information under general law remain unaffected; liability is only possible from the time of knowledge of a specific infringement.</p>
+                        <h3 class="h5">Liability for links</h3>
+                        <p>Our site contains links to external third-party websites over whose content we have no control. The respective provider is responsible for linked pages. Illegal content was not recognisable at the time of linking; permanent monitoring without concrete indications is unreasonable.</p>
+                        <h3 class="h5">Copyright</h3>
+                        <p>Content and works created by the site operators are subject to German copyright. Reproduction, editing and distribution outside the limits of copyright require written consent. Downloads and copies are permitted for private, non-commercial use only.</p>
+                        <hr class="my-4">
+                        <h2 id="agreement-en" class="h4">Terms of use</h2>
+                        <h3 class="h5">Cost</h3>
+                        <p>This service is free of charge. Commercial use requires prior approval from the operator; contact AmazonWatcher@yaaw.de.</p>
+                        <h3 class="h5">Prices and content</h3>
+                        <p>Prices and product information are supplied by Amazon EU S.à.r.l. The operator does not guarantee accuracy. Prices and currencies match the marketplace of the product URL; shipping and taxes may apply as shown on Amazon. Amazon’s listings always prevail.</p>
+                        <h3 class="h5">Personal data</h3>
+                        <p>Personal data collected (such as email) is used only for this service and not passed to third parties or misused for advertising.</p>
+                        <h3 class="h5">Suspension / deletion</h3>
+                        <p>The operator may suspend or delete your account without notice, especially in case of abuse.</p>
                     </div>
                 </div>
             </div>

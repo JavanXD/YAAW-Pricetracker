@@ -47,7 +47,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
         ]);
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
-        self::assertSame('invalid_input', $json['code']);
+        self::assertSame('invalid_email', $json['code']);
     }
 
     public function test_invalid_asin_url_rejected(): void

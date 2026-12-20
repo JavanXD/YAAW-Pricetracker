@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/apiErrors.php';
 require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/yaawSecrets.php';
 require_once __DIR__ . '/price/apify.php';
@@ -24,7 +25,7 @@ function yaaw_product_stub_pending(string $region, string $asin): array
         'price' => '0.00',
         'image' => '',
         'url' => htmlspecialchars($url, ENT_QUOTES, 'UTF-8'),
-        'title' => htmlspecialchars('Preis wird ermittelt…', ENT_QUOTES, 'UTF-8'),
+        'title' => htmlspecialchars(yaaw_product_pending_title(), ENT_QUOTES, 'UTF-8'),
     ];
 }
 
@@ -45,7 +46,7 @@ function yaaw_track_product(
     if ($asinNorm === null) {
         return [
             'ok' => false,
-            'error' => 'Ungültige Amazon-Produkt-URL oder ASIN. Bitte prüfe den Link.',
+            'error' => yaaw_api_message('invalid_asin'),
             'code' => 'invalid_asin',
         ];
     }
@@ -79,8 +80,8 @@ function yaaw_track_product(
 
         return [
             'ok' => false,
-            'error' => 'Fehler beim Erstellen des Produkts.',
-            'code' => 'database',
+            'error' => yaaw_api_message('product_create_failed'),
+            'code' => 'product_create_failed',
         ];
     }
     $stmt->bind_param(
@@ -99,8 +100,8 @@ function yaaw_track_product(
 
         return [
             'ok' => false,
-            'error' => 'Fehler beim Erstellen des Produkts.',
-            'code' => 'database',
+            'error' => yaaw_api_message('product_create_failed'),
+            'code' => 'product_create_failed',
         ];
     }
     $stmt->close();
@@ -109,8 +110,8 @@ function yaaw_track_product(
     if ($productId <= 0) {
         return [
             'ok' => false,
-            'error' => 'Fehler beim Erstellen des Produkts.',
-            'code' => 'database',
+            'error' => yaaw_api_message('product_create_failed'),
+            'code' => 'product_create_failed',
         ];
     }
 
@@ -132,8 +133,8 @@ function yaaw_track_product(
     if ($trackInsert === false) {
         return [
             'ok' => false,
-            'error' => 'Fehler beim Erstellen des Produkts.',
-            'code' => 'database',
+            'error' => yaaw_api_message('product_create_failed'),
+            'code' => 'product_create_failed',
         ];
     }
     $trackInsert->bind_param('iiss', $userId, $productId, $priceStarted, $alarmStr);
@@ -143,8 +144,7 @@ function yaaw_track_product(
     $response = $product;
     $response['price_pending'] = $pricePending;
     if ($pricePending) {
-        $response['info'] =
-            'Produkt gespeichert. Der aktuelle Preis wird in Kürze automatisch ermittelt.';
+        $response['info'] = yaaw_api_message('price_pending');
     }
 
     return [

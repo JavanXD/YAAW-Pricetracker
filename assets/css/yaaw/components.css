@@ -696,3 +696,27 @@ button.nav-link[data-yaaw-theme-toggle] {
 [data-bs-theme='dark'] .yaaw-dialog-content .btn-close {
   filter: invert(1) grayscale(100%);
 }
+
+.yaaw-lang-switcher {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+}
+
+.yaaw-lang-btn {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.yaaw-lang-btn.active,
+.yaaw-lang-btn[aria-pressed='true'] {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

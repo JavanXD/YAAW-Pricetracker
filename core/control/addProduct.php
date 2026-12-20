@@ -3,6 +3,7 @@
 require_once '../mysql.php';
 require_once '../functions/cors.php';
 require_once '../functions/apiGuard.php';
+require_once '../functions/apiErrors.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
@@ -28,8 +29,7 @@ $ASIN = null;
 if ($productUrl && !$asinParam) {
     $validatedUrl = yaaw_validate_amazon_product_url(is_string($productUrl) ? $productUrl : '');
     if ($validatedUrl === null) {
-        echo json_encode(['error' => 'Ungültige Amazon-Produkt-URL oder ASIN. Bitte prüfe den Link.', 'code' => 'invalid_asin']);
-        exit;
+        yaaw_api_json_error('invalid_asin');
     }
     $rawAsin = getAmazonASIN($validatedUrl);
     $region = yaaw_normalize_shop_region(getAmazonRegion($validatedUrl));
@@ -38,19 +38,16 @@ if ($productUrl && !$asinParam) {
     $region = yaaw_normalize_shop_region('de');
     $ASIN = yaaw_normalize_asin(is_string($asinParam) ? $asinParam : null);
 } else {
-    echo json_encode(['error' => 'Fehlende Eingaben. Bitte Amazon-Produkt-URL und Wunschpreis angeben.', 'code' => 'invalid_input']);
-    exit;
+    yaaw_api_json_error('missing_inputs');
 }
 
 $emailRaw = yaaw_request_email();
 if ($emailRaw === null) {
-    echo json_encode(['error' => 'Fehlende oder ungültige E-Mail-Adresse.', 'code' => 'invalid_input']);
-    exit;
+    yaaw_api_json_error('invalid_email');
 }
 
 if ($ASIN === null) {
-    echo json_encode(['error' => 'Ungültige Amazon-Produkt-URL oder ASIN. Bitte prüfe den Link.', 'code' => 'invalid_asin']);
-    exit;
+    yaaw_api_json_error('invalid_asin');
 }
 
 $alarmRaw = $body['priceAlarm'] ?? $_REQUEST['priceAlarm'] ?? null;
@@ -58,15 +55,13 @@ if (array_key_exists('priceAlarm', $body) && $body['priceAlarm'] === null) {
     $alarmRaw = null;
 }
 if (yaaw_price_alarm_is_invalid($alarmRaw)) {
-    echo json_encode(['error' => 'Ungültiger Wunschpreis.', 'code' => 'invalid_input']);
-    exit;
+    yaaw_api_json_error('invalid_target_price');
 }
 $priceAlarm = yaaw_parse_price_alarm($alarmRaw) ?? 0.0;
 
 $stmt = $mysqli->prepare('SELECT UserID FROM Users WHERE Email = ? LIMIT 1');
 if ($stmt === false) {
-    echo json_encode(['error' => 'Service vorübergehend nicht verfügbar.', 'code' => 'database']);
-    exit;
+    yaaw_api_json_error('database');
 }
 $stmt->bind_param('s', $emailRaw);
 $stmt->execute();
@@ -77,8 +72,7 @@ $stmt->close();
 if ($row === null) {
     $insert = $mysqli->prepare('INSERT INTO Users (Email) VALUES (?)');
     if ($insert === false) {
-        echo json_encode(['error' => 'Service vorübergehend nicht verfügbar.', 'code' => 'database']);
-        exit;
+        yaaw_api_json_error('database');
     }
     $insert->bind_param('s', $emailRaw);
     $insert->execute();
@@ -96,8 +90,7 @@ $fetched = getAmazonPrice($region, $ASIN);
 $outcome = yaaw_track_product($mysqli, $UserID, $region, $ASIN, $priceAlarm, $fetched);
 
 if (!$outcome['ok']) {
-    echo json_encode(['error' => $outcome['error'], 'code' => $outcome['code']]);
-    exit;
+    yaaw_api_json_error($outcome['code']);
 }
 
 echo json_encode($outcome['product']);

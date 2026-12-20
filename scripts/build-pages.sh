@@ -8,6 +8,8 @@ PAGES_CONFIG="${ROOT}/assets/js/config.pages.js"
 rm -rf "${OUT}"
 mkdir -p "${OUT}"
 
+bash "${ROOT}/scripts/sync-locales.sh"
+
 for f in index.html list.html impressum.html download.html manifest.json; do
   cp "${ROOT}/${f}" "${OUT}/"
 done

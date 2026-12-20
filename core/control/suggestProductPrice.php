@@ -12,6 +12,7 @@ require_once '../functions/price/cache.php';
 require_once '../functions/autoloadBatch.php';
 require_once '../functions/requestEmail.php';
 require_once '../functions/apiGuard.php';
+require_once '../functions/apiErrors.php';
 
 if (yaaw_api_json_endpoint_bootstrap()) {
     return;
@@ -22,13 +23,21 @@ $body = yaaw_read_json_body();
 
 $productUrl = $body['product_url'] ?? null;
 if (!is_string($productUrl) || trim($productUrl) === '') {
-    echo json_encode(['ok' => false, 'code' => 'invalid_input', 'error' => 'Keine Produkt-URL.']);
+    echo json_encode([
+        'ok' => false,
+        'code' => 'missing_product_url',
+        'error' => yaaw_api_message('missing_product_url'),
+    ]);
     exit;
 }
 
 $validatedUrl = yaaw_validate_amazon_product_url($productUrl);
 if ($validatedUrl === null) {
-    echo json_encode(['ok' => false, 'code' => 'invalid_asin', 'error' => 'Keine ASIN in der URL erkannt.']);
+    echo json_encode([
+        'ok' => false,
+        'code' => 'no_asin_in_url',
+        'error' => yaaw_api_message('no_asin_in_url'),
+    ]);
     exit;
 }
 
@@ -37,7 +46,11 @@ $region = yaaw_normalize_shop_region(getAmazonRegion($validatedUrl));
 $asin = yaaw_normalize_asin(is_string($rawAsin) ? $rawAsin : null);
 
 if ($asin === null) {
-    echo json_encode(['ok' => false, 'code' => 'invalid_asin', 'error' => 'Keine ASIN in der URL erkannt.']);
+    echo json_encode([
+        'ok' => false,
+        'code' => 'no_asin_in_url',
+        'error' => yaaw_api_message('no_asin_in_url'),
+    ]);
     exit;
 }
 
@@ -48,7 +61,7 @@ if (!yaaw_product_fetch_succeeded($product)) {
     echo json_encode([
         'ok' => false,
         'code' => 'no_price',
-        'error' => 'Aktueller Preis noch nicht verfügbar. Du kannst das Produkt trotzdem speichern.',
+        'error' => yaaw_api_message('no_price'),
     ]);
     exit;
 }

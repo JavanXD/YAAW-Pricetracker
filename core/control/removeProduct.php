@@ -52,7 +52,7 @@ if ($emailRaw !== null && $trackId > 0) {
 }
 
 if ($wantsJson) {
-    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
+    yaaw_api_json_error('invalid_input');
 } else {
     header('Location: ' . WATCHER_URI . '/list.html');
 }

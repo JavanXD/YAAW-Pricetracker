@@ -8,9 +8,11 @@ import {
   favoriteTrack,
   fetchPriceHistory,
   fetchProductList,
+  formatApiError,
   muteTrack,
   removeProduct,
 } from './api';
+import { getLang, initI18n, onLangChange, setLang, t } from './i18n';
 import { clearStoredEmail, getStoredEmail, setStoredEmail } from './storage';
 import type { ApiError, YaawProduct } from './types';
 import { confirmDialog, promptDialog, showToast } from './ui';
@@ -33,18 +35,34 @@ function isValidEmail(value: string): boolean {
 }
 
 function shell(title: string, showLogout: boolean, bodyHtml: string): void {
+  const lang = getLang();
   root.innerHTML = `
     <header>
       <img src="./icons/logo.svg" alt="" width="32" height="32" />
       <h1>${title}</h1>
-      ${showLogout ? '<button type="button" class="link" id="logout-btn">Abmelden</button>' : ''}
+      <div class="yaaw-app-lang" role="group" aria-label="Language">
+        <button type="button" class="link yaaw-app-lang-btn ${lang === 'de' ? 'active' : ''}" data-lang="de">DE</button>
+        <button type="button" class="link yaaw-app-lang-btn ${lang === 'en' ? 'active' : ''}" data-lang="en">EN</button>
+      </div>
+      ${showLogout ? `<button type="button" class="link" id="logout-btn">${t('app.logout')}</button>` : ''}
     </header>
     <main>${bodyHtml}</main>
     <footer class="site">
-      <a href="https://www.yaaw.de/impressum.html" target="_blank" rel="noopener noreferrer">Impressum &amp; Datenschutz</a>
+      <a href="https://www.yaaw.de/impressum.html" target="_blank" rel="noopener noreferrer">${t('app.impressumLink')}</a>
     </footer>
     <div id="global-loader" class="loader" aria-hidden="true"><div class="spinner"></div></div>
   `;
+  root.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const next = btn.dataset.lang === 'en' ? 'en' : 'de';
+      await setLang(next);
+      if (email) {
+        await renderList();
+      } else {
+        renderLogin();
+      }
+    });
+  });
   if (showLogout) {
     document.querySelector<HTMLButtonElement>('#logout-btn')?.addEventListener('click', async () => {
       await clearStoredEmail();
@@ -57,13 +75,13 @@ function shell(title: string, showLogout: boolean, bodyHtml: string): void {
 function renderLogin(message?: string): void {
   shell('YAAW.de', false, `
     <div class="panel">
-      <h2>Price-Tracker für Amazon</h2>
-      <p class="lead">Trage deine E-Mail ein, um deine Produktliste zu öffnen. Die Adresse wird nur lokal auf dem Gerät gespeichert.</p>
+      <h2>${t('app.loginTitle')}</h2>
+      <p class="lead">${t('app.loginLead')}</p>
       ${message ? `<div class="alert error">${message}</div>` : ''}
       <form id="login-form">
-        <label for="email">E-Mail-Adresse</label>
-        <input id="email" name="email" type="email" autocomplete="email" required placeholder="deine@email.de" />
-        <button class="primary" type="submit">Anmelden</button>
+        <label for="email">${t('app.emailLabel')}</label>
+        <input id="email" name="email" type="email" autocomplete="email" required placeholder="${t('app.emailPlaceholder')}" />
+        <button class="primary" type="submit">${t('app.loginSubmit')}</button>
       </form>
     </div>
   `);
@@ -73,7 +91,7 @@ function renderLogin(message?: string): void {
     const input = document.querySelector<HTMLInputElement>('#email')!;
     const value = input.value.trim();
     if (!isValidEmail(value)) {
-      renderLogin('Bitte eine gültige E-Mail-Adresse eingeben.');
+      renderLogin(t('toast.invalidEmail'));
       return;
     }
     await setStoredEmail(value);
@@ -84,25 +102,25 @@ function renderLogin(message?: string): void {
 
 function productCard(p: YaawProduct): string {
   const favClass = p.IsFavorite === 1 ? 'active-fav' : '';
-  const muteLabel = p.IsMuted === 1 ? 'Stumm' : 'Aktiv';
+  const muteLabel = p.IsMuted === 1 ? t('app.muteActive') : t('app.muteInactive');
   const muteClass = p.IsMuted === 1 ? 'muted' : '';
   return `
     <details class="product-card" data-track="${p.TrackID}">
       <summary>
         <div class="toolbar" role="presentation">
-          <button type="button" data-action="remove" title="Beobachtung beenden">✕</button>
-          <button type="button" data-action="favorite" class="${favClass}" title="Favorit">♥</button>
-          <button type="button" data-action="mute" class="${muteClass}" title="Benachrichtigung">${muteLabel}</button>
+          <button type="button" data-action="remove" title="${t('app.removeTitle')}">✕</button>
+          <button type="button" data-action="favorite" class="${favClass}" title="${t('app.favoriteTitle')}">♥</button>
+          <button type="button" data-action="mute" class="${muteClass}" title="${t('app.notifyTitle')}">${muteLabel}</button>
         </div>
         <span>${escapeHtml(p.ProductTitle)}</span>
       </summary>
       <div class="product-body">
         <img src="${escapeAttr(p.ProductImage)}" alt="" loading="lazy" />
-        <p>Start: <strong>${escapeHtml(p.PriceStarted)} ${escapeHtml(p.ProductCode)}</strong><br />
-        Alarm: <strong>${escapeHtml(p.PriceAlarm)} ${escapeHtml(p.ProductCode)}</strong></p>
-        <p>Min ${escapeHtml(p.Min ?? '–')} · Max ${escapeHtml(p.Max ?? '–')} · Ø ${escapeHtml(p.AVG ?? '–')}</p>
-        <p><a href="${escapeAttr(decodeURIComponent(p.ProductUrl))}" target="_blank" rel="noopener noreferrer">Zum Angebot bei Amazon</a></p>
-        <button type="button" data-action="chart" data-product="${p.ProductID}">Preisverlauf anzeigen</button>
+        <p>${t('app.start')}: <strong>${escapeHtml(p.PriceStarted)} ${escapeHtml(p.ProductCode)}</strong><br />
+        ${t('app.alarm')}: <strong>${escapeHtml(p.PriceAlarm)} ${escapeHtml(p.ProductCode)}</strong></p>
+        <p>${t('app.minMaxAvg', { min: escapeHtml(p.Min ?? '–'), max: escapeHtml(p.Max ?? '–'), avg: escapeHtml(p.AVG ?? '–') })}</p>
+        <p><a href="${escapeAttr(decodeURIComponent(p.ProductUrl))}" target="_blank" rel="noopener noreferrer">${t('app.toAmazon')}</a></p>
+        <button type="button" data-action="chart" data-product="${p.ProductID}">${t('app.showChart')}</button>
         <div class="chart-host" id="chart-${p.TrackID}"></div>
       </div>
     </details>
@@ -123,26 +141,26 @@ async function renderList(): Promise<void> {
     return;
   }
 
-  shell('Produktliste', true, `
+  shell(t('app.listTitle'), true, `
     <div class="panel yaaw-account-panel-app">
       <p class="yaaw-account-email-app">${escapeHtml(email)}</p>
       <div class="yaaw-account-actions-app">
-        <button type="button" class="secondary" id="change-email-btn">E-Mail ändern</button>
+        <button type="button" class="secondary" id="change-email-btn">${t('app.changeEmail')}</button>
       </div>
     </div>
     <div class="panel">
-      <h2>Deine Überwachungen</h2>
-      <p class="lead"><a href="#add">Neues Produkt hinzufügen</a></p>
+      <h2>${t('app.yourTracks')}</h2>
+      <p class="lead"><a href="#add">${t('app.addNew')}</a></p>
       <div id="product-list"></div>
     </div>
     <div class="panel" id="add">
-      <h2>Produkt hinzufügen</h2>
+      <h2>${t('app.addSection')}</h2>
       <form id="add-form">
-        <label for="product_url">Amazon.de Produkt-URL</label>
-        <input id="product_url" name="product_url" type="text" required placeholder="https://www.amazon.de/dp/..." />
-        <label for="price">Benachrichtigung ab Wunschpreis</label>
-        <input id="price" name="price" type="text" required placeholder="0.00" inputmode="decimal" />
-        <button class="primary" type="submit">Speichern</button>
+        <label for="product_url">${t('app.amazonUrlLabel')}</label>
+        <input id="product_url" name="product_url" type="text" required placeholder="${t('app.amazonUrlPlaceholder')}" />
+        <label for="price">${t('app.targetPriceLabel')}</label>
+        <input id="price" name="price" type="text" required placeholder="${t('app.targetPricePlaceholder')}" inputmode="decimal" />
+        <button class="primary" type="submit">${t('app.save')}</button>
       </form>
     </div>
   `);
@@ -159,19 +177,19 @@ async function renderList(): Promise<void> {
   document.querySelector<HTMLButtonElement>('#change-email-btn')?.addEventListener('click', async () => {
     if (!email) return;
     const next = await promptDialog({
-      title: 'E-Mail ändern',
-      label: 'Neue E-Mail-Adresse für YAAW',
+      title: t('dialog.changeEmailTitle'),
+      label: t('dialog.changeEmailLabel'),
       defaultValue: email,
       inputType: 'email',
     });
     if (!next) return;
     if (!isValidEmail(next)) {
-      showToast('Bitte eine gültige E-Mail-Adresse eingeben.', 'error');
+      showToast(t('toast.invalidEmail'), 'error');
       return;
     }
     await setStoredEmail(next);
     email = next;
-    showToast('E-Mail-Adresse wurde aktualisiert.', 'info');
+    showToast(t('toast.emailUpdated'), 'info');
     await renderList();
   });
 
@@ -182,20 +200,20 @@ async function renderList(): Promise<void> {
     const product_url = (form.product_url as HTMLInputElement).value.trim();
     const priceAlarm = (form.price as HTMLInputElement).value.replace(',', '.').replace(/[^0-9.]+/g, '');
     if (!product_url || !priceAlarm) {
-      showToast('Produkt-URL und Wunschpreis eingeben.', 'error');
+      showToast(t('app.enterUrlAndPrice'), 'error');
       return;
     }
     setLoading(true);
     try {
       const res = await addProduct(email, product_url, priceAlarm);
       if (res && typeof res === 'object' && 'error' in res) {
-        showToast((res as ApiError).error, 'error');
+        showToast(formatApiError(res as ApiError) || t('app.saveError'), 'error');
       } else {
         form.reset();
         await loadProducts();
       }
     } catch {
-      showToast('Fehler beim Speichern.', 'error');
+      showToast(t('app.saveError'), 'error');
     } finally {
       setLoading(false);
     }
@@ -212,7 +230,7 @@ async function renderList(): Promise<void> {
     setLoading(true);
     try {
       if (action === 'remove') {
-        if (await confirmDialog('Überwachung wirklich beenden?', { title: 'Beobachtung beenden', danger: true })) {
+        if (await confirmDialog(t('app.confirmRemove'), { title: t('app.removeTitle'), danger: true })) {
           await removeProduct(email, trackId);
           await loadProducts();
         }
@@ -227,7 +245,7 @@ async function renderList(): Promise<void> {
         await showChart(productId, trackId);
       }
     } catch {
-      showToast('Aktion fehlgeschlagen.', 'error');
+      showToast(t('app.actionFailed'), 'error');
     } finally {
       setLoading(false);
     }
@@ -246,7 +264,7 @@ async function loadProducts(): Promise<void> {
     if (res && typeof res === 'object' && 'error' in res) {
       const payload = res as ApiError;
       if (payload.code === 'empty') {
-        listEl.innerHTML = '<div class="alert">Du hast noch kein Produkt hinzugefügt.</div>';
+        listEl.innerHTML = `<div class="alert">${t('app.emptyList')}</div>`;
       } else {
         const err = payload.error;
         listEl.innerHTML = `<div class="alert error">${escapeHtml(err)}</div>`;
@@ -256,7 +274,7 @@ async function loadProducts(): Promise<void> {
     const products = res as YaawProduct[];
     listEl.innerHTML = products.map(productCard).join('');
   } catch {
-    listEl.innerHTML = '<div class="alert error">Liste konnte nicht geladen werden.</div>';
+    listEl.innerHTML = `<div class="alert error">${t('app.listLoadFailed')}</div>`;
   } finally {
     setLoading(false);
   }
@@ -264,7 +282,7 @@ async function loadProducts(): Promise<void> {
 
 function drawInlineSvgChart(host: HTMLElement, points: { t: number; p: number }[]): void {
   if (!points.length) {
-    host.textContent = 'Keine Preisdaten.';
+    host.textContent = t('app.noChartData');
     return;
   }
   const width = 320;
@@ -284,7 +302,7 @@ function drawInlineSvgChart(host: HTMLElement, points: { t: number; p: number }[
   host.textContent = '';
   host.insertAdjacentHTML(
     'beforeend',
-    `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="Preisverlauf"><path d="${path}" fill="none" stroke="#ff9f0e" stroke-width="2"/></svg>`,
+    `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" role="img" aria-label="${t('app.chartAria')}"><path d="${path}" fill="none" stroke="#ff9f0e" stroke-width="2"/></svg>`,
   );
 }
 
@@ -307,6 +325,9 @@ function handleShareText(text: string): void {
 }
 
 async function boot(): Promise<void> {
+  await initI18n();
+  onLangChange(() => {
+  });
   email = await getStoredEmail();
   if (email && !isValidEmail(email)) {
     await clearStoredEmail();

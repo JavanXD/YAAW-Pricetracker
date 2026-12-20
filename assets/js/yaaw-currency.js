@@ -40,7 +40,11 @@
             return '—';
         }
         try {
-            return new Intl.NumberFormat('de-DE', {
+            var locale =
+                global.yaawI18n && typeof global.yaawI18n.intlLocale === 'function'
+                    ? global.yaawI18n.intlLocale()
+                    : 'de-DE';
+            return new Intl.NumberFormat(locale, {
                 style: 'currency',
                 currency: currency,
                 maximumFractionDigits: currency === 'JPY' ? 0 : 2,

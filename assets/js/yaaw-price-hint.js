@@ -2,6 +2,12 @@
  * Debounced price quote + optional alarm slider (German UI).
  */
 (function (global) {
+    function hintText(key) {
+        return global.yaawI18n && global.yaawI18n.t
+            ? global.yaawI18n.t('priceHint.' + key)
+            : key;
+    }
+
     var debounceTimer = null;
     var lastQuotedUrl = '';
     var currentPrice = 0;
@@ -83,9 +89,7 @@
             setHintVisible(true);
             if (status) {
                 status.textContent =
-                    data.code === 'no_price'
-                        ? 'Preis noch unbekannt — Speichern ist ohne Wunschpreis möglich.'
-                        : 'Preis konnte nicht geladen werden.';
+                    data.code === 'no_price' ? hintText('noPrice') : hintText('loadFailed');
             }
             if (currentEl) {
                 currentEl.textContent = '—';
@@ -100,9 +104,7 @@
                 : data.currency || 'EUR';
         setHintVisible(true);
         if (status) {
-            status.textContent = data.cached
-                ? 'Zuletzt bekannter Preis (aus Zwischenspeicher).'
-                : 'Aktueller Preis wurde abgerufen.';
+            status.textContent = data.cached ? hintText('cached') : hintText('fetched');
         }
         if (currentEl) {
             currentEl.textContent = formatMoney(currentPrice, currentCurrency);

@@ -10,9 +10,10 @@ $database = yaaw_secret('DB_DATABASE', true);
 if ($user === null || $password === null || $database === null) {
     error_log('YAAW mysql: database credentials are not configured');
     if (PHP_SAPI !== 'cli') {
+        require_once __DIR__ . '/functions/apiErrors.php';
         header('Content-Type: application/json; charset=utf-8');
         http_response_code(503);
-        echo json_encode(['error' => 'Service vorübergehend nicht verfügbar.']);
+        echo json_encode(['error' => yaaw_api_message('database'), 'code' => 'database']);
     }
     exit(1);
 }
@@ -22,9 +23,10 @@ $mysqli = mysqli_connect($host, $user, $password, $database, 3306);
 if (mysqli_connect_errno()) {
     error_log('YAAW mysql: connection failed: ' . mysqli_connect_error());
     if (PHP_SAPI !== 'cli') {
+        require_once __DIR__ . '/functions/apiErrors.php';
         header('Content-Type: application/json; charset=utf-8');
         http_response_code(503);
-        echo json_encode(['error' => 'Service vorübergehend nicht verfügbar.']);
+        echo json_encode(['error' => yaaw_api_message('database'), 'code' => 'database']);
     }
     exit(1);
 }

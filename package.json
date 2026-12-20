@@ -4,6 +4,7 @@
   "description": "Tracks front-end dependency versions for Dependabot; runtime assets are vendored under assets/.",
   "scripts": {
     "vendor:frontend": "bash scripts/vendor-frontend.sh",
+    "test:i18n": "node tests/i18n/parity.mjs",
     "test:e2e": "playwright test",
     "test:e2e:pages": "playwright test -c playwright.pages.config.ts",
     "build:pages": "bash scripts/build-pages.sh"

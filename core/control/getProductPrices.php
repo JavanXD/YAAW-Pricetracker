@@ -16,7 +16,7 @@ $productId = isset($body['ProductID']) ? (int) $body['ProductID'] : (isset($_REQ
 $emailRaw = yaaw_request_email();
 
 if ($emailRaw === null || $productId <= 0) {
-    yaaw_api_json_error('invalid_input', YAAW_API_MSG_INVALID);
+    yaaw_api_json_error('invalid_input');
 }
 
 $own = $mysqli->prepare(
@@ -26,14 +26,14 @@ $own = $mysqli->prepare(
      LIMIT 1'
 );
 if ($own === false) {
-    yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
+    yaaw_api_json_error('database');
 }
 $own->bind_param('si', $emailRaw, $productId);
 $own->execute();
 $owned = $own->get_result();
 $own->close();
 if ($owned === false || $owned->num_rows < 1) {
-    yaaw_api_json_error('forbidden', YAAW_API_MSG_FORBIDDEN);
+    yaaw_api_json_error('forbidden');
 }
 
 $stmt = $mysqli->prepare(
@@ -45,7 +45,7 @@ $stmt = $mysqli->prepare(
      LIMIT 5000'
 );
 if ($stmt === false) {
-    yaaw_api_json_error('database', YAAW_API_MSG_DATABASE);
+    yaaw_api_json_error('database');
 }
 $stmt->bind_param('i', $productId);
 $stmt->execute();

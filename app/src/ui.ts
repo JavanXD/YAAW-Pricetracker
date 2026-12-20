@@ -1,3 +1,5 @@
+import { t } from './i18n';
+
 export function showToast(message: string, variant: 'info' | 'error' = 'info'): void {
   const el = document.createElement('div');
   const kind = variant === 'error' ? 'error' : 'info';
@@ -22,8 +24,8 @@ function ensureDialog(): HTMLDivElement {
       <p id="yaaw-app-dialog-body"></p>
       <input type="text" id="yaaw-app-dialog-input" class="hidden" />
       <div class="yaaw-app-dialog-actions">
-        <button type="button" class="secondary" id="yaaw-app-dialog-cancel">Abbrechen</button>
-        <button type="button" class="primary" id="yaaw-app-dialog-ok">OK</button>
+        <button type="button" class="secondary" id="yaaw-app-dialog-cancel">${t('dialog.cancel')}</button>
+        <button type="button" class="primary" id="yaaw-app-dialog-ok">${t('dialog.ok')}</button>
       </div>`;
     document.body.appendChild(root);
   }
@@ -48,7 +50,7 @@ export function promptDialog(options: {
   input.value = options.defaultValue ?? '';
   input.classList.remove('hidden');
   ok.className = 'primary';
-  ok.textContent = 'Speichern';
+  ok.textContent = t('dialog.save');
   root.classList.add('open');
   input.focus();
   input.select();
@@ -74,11 +76,11 @@ export function confirmDialog(message: string, options?: { title?: string; dange
   const input = root.querySelector<HTMLInputElement>('#yaaw-app-dialog-input')!;
   const ok = root.querySelector<HTMLButtonElement>('#yaaw-app-dialog-ok')!;
   const cancel = root.querySelector<HTMLButtonElement>('#yaaw-app-dialog-cancel')!;
-  title.textContent = options?.title ?? 'Bestätigen';
+  title.textContent = options?.title ?? t('dialog.confirm');
   body.textContent = message;
   input.classList.add('hidden');
   ok.className = options?.danger ? 'danger' : 'primary';
-  ok.textContent = 'Bestätigen';
+  ok.textContent = t('dialog.confirm');
   root.classList.add('open');
   return new Promise((resolve) => {
     const done = (value: boolean) => {

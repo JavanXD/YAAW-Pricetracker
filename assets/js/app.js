@@ -14,6 +14,23 @@ function yaawControlPath() {
 
 var path = yaawControlPath();
 
+function yaawT(key, params) {
+    if (window.yaawI18n && typeof window.yaawI18n.t === 'function') {
+        return window.yaawI18n.t(key, params);
+    }
+    return key;
+}
+
+function yaawApiErrorFromResponse(response) {
+    if (response && response.code && window.yaawI18n && window.yaawI18n.apiCode) {
+        var localized = window.yaawI18n.apiCode(response.code);
+        if (localized && localized !== response.code) {
+            return localized;
+        }
+    }
+    return response && response.error ? String(response.error) : '';
+}
+
 function yaaw_price_alarm_is_invalid_client(value) {
     if (value === '' || value == null) {
         return false;
@@ -125,11 +142,16 @@ function yaawApiPost(endpoint, payload) {
     if (typeof email !== 'undefined' && email) {
         body.email = email;
     }
+    var headers = {};
+    if (window.yaawI18n && typeof window.yaawI18n.getLang === 'function') {
+        headers['Accept-Language'] = window.yaawI18n.getLang();
+    }
     return $.ajax({
         url: path + endpoint,
         method: 'POST',
         contentType: 'application/json; charset=utf-8',
         dataType: 'json',
+        headers: headers,
         data: JSON.stringify(body)
     });
 }
@@ -155,8 +177,8 @@ function refreshAccountUi() {
 
 function yaawChangeEmail() {
     yaawUi.prompt({
-        title: 'E-Mail ändern',
-        label: 'Neue E-Mail-Adresse für YAAW',
+        title: yaawT('dialog.changeEmailTitle'),
+        label: yaawT('dialog.changeEmailLabel'),
         defaultValue: email,
         inputType: 'email'
     }).then(function (next) {
@@ -164,23 +186,23 @@ function yaawChangeEmail() {
             return;
         }
         if (!isValidEmailAddress(next)) {
-            yaawUi.toastError('Bitte eine gültige E-Mail-Adresse eingeben.');
+            yaawUi.toastError(yaawT('toast.invalidEmail'));
             return;
         }
         yaawSession.setEmail(next);
         email = next;
         refreshAccountUi();
         loadProductList();
-        yaawUi.toastSuccess('E-Mail-Adresse wurde aktualisiert.');
+        yaawUi.toastSuccess(yaawT('toast.emailUpdated'));
     });
 }
 
 function yaawForgetMe() {
     yaawUi.confirm({
-        title: 'Lokale Daten löschen',
-        message: 'Alle lokalen Einstellungen auf diesem Gerät löschen und zur Startseite?',
-        confirmLabel: 'Alles löschen',
-        cancelLabel: 'Abbrechen',
+        title: yaawT('dialog.forgetTitle'),
+        message: yaawT('dialog.forgetMessage'),
+        confirmLabel: yaawT('dialog.forgetConfirm'),
+        cancelLabel: yaawT('dialog.cancel'),
         danger: true
     }).then(function (ok) {
         if (!ok) {
@@ -217,12 +239,12 @@ function addProduct(form, event) {
 
     if (productLink === '') {
         $('input[name=product_url]').addClass('is-invalid');
-        yaawUi.toastError('Bitte eine Amazon-Produkt-URL eingeben.');
+        yaawUi.toastError(yaawT('toast.enterProductUrl'));
         return false;
     }
     if (yaaw_price_alarm_is_invalid_client(priceAlarm)) {
         $('input[name=price]').addClass('is-invalid');
-        yaawUi.toastError('Ungültiger Wunschpreis.');
+        yaawUi.toastError(yaawT('toast.invalidTargetPrice'));
         return false;
     }
     var payload = { product_url: productLink };
@@ -236,7 +258,9 @@ function addProduct(form, event) {
     yaawApiPost('addProduct.php', payload)
         .done(function (response) {
             if (response && typeof response.error !== 'undefined') {
-                yaawUi.toastError(response.error);
+                yaawUi.toastError(
+                    yaawApiErrorFromResponse(response) || yaawT('toast.saveFailed')
+                );
                 return;
             }
             loadProductList();
@@ -249,17 +273,17 @@ function addProduct(form, event) {
             if (response && response.info) {
                 yaawUi.toastInfo(response.info);
             } else {
-                yaawUi.toastSuccess('Produkt wurde gespeichert.');
+                yaawUi.toastSuccess(yaawT('toast.productSaved'));
             }
         })
         .fail(function (xhr) {
-            var msg = 'Speichern fehlgeschlagen. Bitte später erneut versuchen.';
+            var msg = yaawT('toast.saveFailed');
             try {
                 var parsed = JSON.parse(xhr.responseText);
-                if (parsed && parsed.error) {
-                    msg = parsed.error;
+                if (parsed && (parsed.error || parsed.code)) {
+                    msg = yaawApiErrorFromResponse(parsed) || msg;
                 } else if (xhr.status === 0) {
-                    msg = 'Verbindung zum Server fehlgeschlagen. Bitte Internetverbindung prüfen.';
+                    msg = yaawT('toast.connectionFailed');
                 }
             } catch (e) {
                 // keep default
@@ -278,10 +302,10 @@ function addProduct(form, event) {
 
 function removeProduct(TrackID) {
     yaawUi.confirm({
-        title: 'Beobachtung beenden',
-        message: 'Möchtest du die Überwachung wirklich beenden und das Produkt aus der Liste entfernen?',
-        confirmLabel: 'Entfernen',
-        cancelLabel: 'Abbrechen',
+        title: yaawT('dialog.removeTitle'),
+        message: yaawT('dialog.removeMessage'),
+        confirmLabel: yaawT('dialog.removeConfirm'),
+        cancelLabel: yaawT('dialog.cancel'),
         danger: true
     }).then(function (ok) {
         if (!ok) {
@@ -290,10 +314,10 @@ function removeProduct(TrackID) {
         yaawApiPost('removeProduct.php', { TrackID: TrackID })
             .done(function () {
                 loadProductList();
-                yaawUi.toastSuccess('Produkt wurde entfernt.');
+                yaawUi.toastSuccess(yaawT('toast.productRemoved'));
             })
             .fail(function () {
-                yaawUi.toastError('Entfernen fehlgeschlagen. Bitte später erneut versuchen.');
+                yaawUi.toastError(yaawT('toast.removeFailed'));
             });
     });
 }
@@ -322,7 +346,11 @@ function yaawSortProducts(items) {
     var list = items.slice();
     list.sort(function (a, b) {
         if (yaawListSort === 'name') {
-            return String(a.ProductTitle || '').localeCompare(String(b.ProductTitle || ''), 'de');
+            var collate =
+                window.yaawI18n && window.yaawI18n.intlLocale
+                    ? window.yaawI18n.intlLocale()
+                    : 'de';
+            return String(a.ProductTitle || '').localeCompare(String(b.ProductTitle || ''), collate);
         }
         if (yaawListSort === 'price') {
             var pa = parseFloat(String(a.LatestPrice || '999999').replace(',', '.'));
@@ -383,7 +411,7 @@ function renderProductListFromCache() {
 
 function savePriceAlarm(trackId, rawValue) {
     if (yaaw_price_alarm_is_invalid_client(rawValue)) {
-        yaawUi.toastError('Ungültiger Wunschpreis.');
+        yaawUi.toastError(yaawT('toast.invalidTargetPrice'));
         return;
     }
     var payload = { TrackID: trackId };
@@ -397,7 +425,7 @@ function savePriceAlarm(trackId, rawValue) {
             loadProductList();
         })
         .fail(function () {
-            yaawUi.toastError('Wunschpreis konnte nicht gespeichert werden.');
+            yaawUi.toastError(yaawT('toast.alarmSaveFailed'));
         });
 }
 
@@ -472,21 +500,21 @@ function addProductToLayout(product) {
     actions.className = 'yaaw-product-actions';
     yaawAppendIconButton(actions, {
         className: 'btn btn-sm btn-outline-secondary yaaw-icon-btn fa fa-remove',
-        title: 'Beobachtung beenden',
+        title: yaawT('product.stopWatching'),
         trackId: trackId,
         action: 'remove'
     });
     var favClass = product.IsFavorite == 1 ? 'btn btn-sm btn-outline-secondary yaaw-icon-btn text-danger fa fa-heart' : 'btn btn-sm btn-outline-secondary yaaw-icon-btn fa fa-heart';
     yaawAppendIconButton(actions, {
         className: favClass,
-        title: 'Favorit markieren',
+        title: yaawT('product.favorite'),
         trackId: trackId,
         action: 'favorite'
     });
     var muteClass = product.IsMuted == 1 ? 'btn btn-sm btn-outline-secondary yaaw-icon-btn fa-bell-slash fa' : 'btn btn-sm btn-outline-secondary yaaw-icon-btn fa-bell text-success fa';
     yaawAppendIconButton(actions, {
         className: muteClass,
-        title: 'E-Mail Benachrichtigung umschalten',
+        title: yaawT('product.toggleNotify'),
         trackId: trackId,
         action: 'mute'
     });
@@ -516,12 +544,12 @@ function addProductToLayout(product) {
     alarmRow.className = 'yaaw-alarm-inline';
     var alarmLabel = document.createElement('span');
     alarmLabel.className = 'small text-muted';
-    alarmLabel.textContent = 'Wunschpreis';
+    alarmLabel.textContent = yaawT('product.targetPrice');
     var alarmInput = document.createElement('input');
     alarmInput.type = 'text';
     alarmInput.className = 'form-control form-control-sm';
     alarmInput.setAttribute('data-yaaw-alarm-input', String(trackId));
-    alarmInput.setAttribute('aria-label', 'Wunschpreis für ' + titleText);
+    alarmInput.setAttribute('aria-label', yaawT('product.targetPriceFor', { title: titleText }));
     alarmInput.value =
         product.PriceAlarm && parseFloat(String(product.PriceAlarm)) > 0
             ? String(product.PriceAlarm)
@@ -529,7 +557,7 @@ function addProductToLayout(product) {
     var alarmSave = document.createElement('button');
     alarmSave.type = 'button';
     alarmSave.className = 'btn btn-sm btn-outline-secondary';
-    alarmSave.textContent = 'Speichern';
+    alarmSave.textContent = yaawT('product.save');
     alarmSave.setAttribute('data-yaaw-action', 'save-alarm');
     alarmSave.setAttribute('data-track-id', String(trackId));
     alarmRow.appendChild(alarmLabel);
@@ -538,9 +566,13 @@ function addProductToLayout(product) {
     var startNote = document.createElement('span');
     startNote.className = 'small text-muted yaaw-start-price';
     if (!Number.isNaN(startedVal) && startedVal > 0) {
-        startNote.textContent = 'Start ' + yaawFormatMoney(startedVal, code);
+        startNote.textContent = yaawT('product.startPrice', {
+            price: yaawFormatMoney(startedVal, code),
+        });
     } else if (product.PriceStarted) {
-        startNote.textContent = 'Start ' + yaawFormatMoney(product.PriceStarted, code);
+        startNote.textContent = yaawT('product.startPrice', {
+            price: yaawFormatMoney(product.PriceStarted, code),
+        });
     }
     alarmRow.appendChild(startNote);
 
@@ -598,7 +630,7 @@ function addProductToLayout(product) {
         cartIcon.className = 'fa fa-shopping-cart';
         cartIcon.setAttribute('aria-hidden', 'true');
         offer.appendChild(cartIcon);
-        offer.appendChild(document.createTextNode(' Zum Angebot'));
+        offer.appendChild(document.createTextNode(' ' + yaawT('product.toOffer')));
         btnRow.appendChild(offer);
     }
     var chartBtn = document.createElement('button');
@@ -611,7 +643,7 @@ function addProductToLayout(product) {
     chartIcon.className = 'fa fa-line-chart';
     chartIcon.setAttribute('aria-hidden', 'true');
     chartBtn.appendChild(chartIcon);
-    chartBtn.appendChild(document.createTextNode(' Verlauf'));
+    chartBtn.appendChild(document.createTextNode(' ' + yaawT('product.history')));
     btnRow.appendChild(chartBtn);
 
     var chartDiv = document.createElement('div');
@@ -647,7 +679,7 @@ function loadProductList() {
             renderProductListFromCache();
         })
         .fail(function () {
-            yaawUi.toastError('Produktliste konnte nicht geladen werden.');
+            yaawUi.toastError(yaawT('toast.listLoadFailed'));
         });
 }
 
@@ -657,7 +689,7 @@ function favoriteTrack(TrackID) {
             loadProductList();
         })
         .fail(function () {
-            yaawUi.toastError('Favorit konnte nicht gespeichert werden.');
+            yaawUi.toastError(yaawT('toast.favoriteFailed'));
         });
 }
 
@@ -667,7 +699,7 @@ function muteTrack(TrackID) {
             loadProductList();
         })
         .fail(function () {
-            yaawUi.toastError('Benachrichtigung konnte nicht geändert werden.');
+            yaawUi.toastError(yaawT('toast.muteFailed'));
         });
 }
 
@@ -693,11 +725,11 @@ function loadChart(ProductID, TrackID) {
     if (!host || !window.yaawChart) {
         return;
     }
-    host.textContent = 'Lade Verlauf …';
+    host.textContent = yaawT('chart.loading');
     yaawApiPost('getProductPrices.php', { ProductID: ProductID })
         .done(function (data) {
             if (data && data.error) {
-                host.textContent = 'Preisverlauf nicht verfügbar.';
+                host.textContent = yaawT('chart.unavailable');
                 return;
             }
             var card = document.getElementById('card_' + TrackID);
@@ -711,7 +743,7 @@ function loadChart(ProductID, TrackID) {
             });
         })
         .fail(function () {
-            host.textContent = 'Preisverlauf konnte nicht geladen werden.';
+            host.textContent = yaawT('chart.loadFailed');
         });
 }
 
@@ -791,6 +823,12 @@ $(function () {
     });
 
     var addForm = document.querySelector('.yaaw-add-form');
+    if (window.yaawI18n && typeof window.yaawI18n.onChange === 'function') {
+        window.yaawI18n.onChange(function () {
+            renderProductListFromCache();
+        });
+    }
+
     if (addForm) {
         addForm.addEventListener('submit', function (event) {
             var urlInput = addForm.querySelector('[name=product_url]');
