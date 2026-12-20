@@ -35,7 +35,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
         self::assertArrayHasKey('body', $res);
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
-        self::assertSame('invalid_input', $json['code']);
+        self::assertSame('invalid_email', $json['code']);
     }
 
     public function test_invalid_email_rejected(): void
@@ -147,7 +147,7 @@ final class AddProductEndpointTest extends DatabaseTestCase
         ]);
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
-        self::assertSame('invalid_input', $json['code']);
+        self::assertSame('invalid_target_price', $json['code']);
     }
 
     public function test_options_preflight_allows_github_pages(): void

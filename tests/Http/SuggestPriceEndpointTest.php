@@ -54,6 +54,6 @@ final class SuggestPriceEndpointTest extends DatabaseTestCase
         $json = json_decode($res['body'], true);
         self::assertIsArray($json);
         self::assertFalse($json['ok']);
-        self::assertSame('invalid_input', $json['code']);
+        self::assertSame('missing_product_url', $json['code']);
     }
 }
