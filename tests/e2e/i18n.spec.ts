@@ -44,6 +44,7 @@ test('switches to English and persists across reload', async ({ page }) => {
   await page.goto('/list.html', { waitUntil: 'networkidle' });
   await page.locator('[data-yaaw-lang="en"]').click();
   await expect(page.locator('h1.yaaw-page-title')).toHaveText('Product list');
+  await expect(page.locator('.yaaw-page-lead-short')).toHaveText('Track prices, add a product.');
   await page.reload({ waitUntil: 'networkidle' });
   await expect(page.locator('h1.yaaw-page-title')).toHaveText('Product list');
   const stored = await page.evaluate(() => localStorage.getItem('yaaw_lang'));
