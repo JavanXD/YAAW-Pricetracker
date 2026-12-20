@@ -10,7 +10,12 @@ const YAAW_API_MSG_DATABASE = 'Service vorübergehend nicht verfügbar.';
 
 function yaaw_locales_dir(): string
 {
-    return dirname(__DIR__, 2) . '/locales';
+    $root = dirname(__DIR__, 2);
+    if (is_dir($root . '/locales')) {
+        return $root . '/locales';
+    }
+
+    return $root . '/assets/locales';
 }
 
 function yaaw_resolve_request_lang(): string
