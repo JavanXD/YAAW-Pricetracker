@@ -61,7 +61,7 @@
     "sortDrop": "Largest price drop",
     "sortPrice": "Lowest price",
     "sortName": "Name A–Z",
-    "emptyProductsCta": "Add your first product",
+    "emptyProducts": "You have not added any products yet.",
     "productsHeading": "Your products",
     "accordionAria": "Product list",
     "addHeading": "Add product",
