@@ -75,11 +75,33 @@ test.describe('CSS popups (toast + confirm)', () => {
     await page.locator('[data-yaaw-action="remove"]').first().click();
     const modal = page.locator('#yaawConfirmModal.show');
     await expect(modal).toBeVisible();
+    await page.locator('#yaawConfirmModal').evaluate((el) => {
+      return new Promise<void>((resolve) => {
+        if (getComputedStyle(el).opacity === '1') {
+          resolve();
+          return;
+        }
+        el.addEventListener('shown.bs.modal', () => resolve(), { once: true });
+        setTimeout(resolve, 200);
+      });
+    });
+    const layers = await page.evaluate(() => {
+      const modalEl = document.querySelector('#yaawConfirmModal');
+      const backdrop = document.querySelector('.modal-backdrop');
+      const content = document.querySelector('#yaawConfirmModal .yaaw-dialog-content');
+      return {
+        modalOpacity: modalEl ? getComputedStyle(modalEl).opacity : '',
+        modalZ: modalEl ? getComputedStyle(modalEl).zIndex : '',
+        backdropZ: backdrop ? getComputedStyle(backdrop).zIndex : '',
+        contentBg: content ? getComputedStyle(content).backgroundColor : '',
+        contentOpacity: content ? getComputedStyle(content).opacity : '',
+      };
+    });
+    expect(parseFloat(layers.modalOpacity)).toBeGreaterThan(0.99);
+    expect(parseInt(layers.modalZ, 10)).toBeGreaterThan(parseInt(layers.backdropZ, 10));
+    expect(layers.contentBg).toMatch(/rgb\(28, 33, 40\)/);
+    expect(parseFloat(layers.contentOpacity)).toBeGreaterThan(0.99);
     await expect(page.locator('#yaawConfirmBody')).toContainText('wirklich beenden');
-    const dialogBg = await page
-      .locator('#yaawConfirmModal .yaaw-dialog-content')
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(dialogBg).toMatch(/rgb\(28, 33, 40\)|#1c2128/i);
     await page.screenshot({ path: `${ARTIFACT}/mobile-dark-confirm-modal.png`, fullPage: false });
     await page.locator('#yaawConfirmCancel').click();
     await expect(page.locator('#yaawConfirmModal')).not.toBeVisible();

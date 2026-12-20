@@ -650,14 +650,23 @@ button.nav-link[data-yaaw-theme-toggle] {
 }
 
 .yaaw-modal.modal {
-  z-index: 1060;
-}
-
-.yaaw-modal.show .modal-dialog {
+  --bs-modal-zindex: 1070;
+  z-index: 1070;
   opacity: 1;
 }
 
+.yaaw-modal.modal .modal-dialog {
+  opacity: 1;
+  transform: none;
+}
+
+.modal-backdrop.show {
+  --bs-backdrop-zindex: 1060;
+  z-index: 1060;
+}
+
 .yaaw-dialog-content {
+  --bs-modal-bg: #ffffff;
   background-color: #ffffff;
   color: #1d1e1f;
   opacity: 1;
@@ -673,9 +682,15 @@ button.nav-link[data-yaaw-theme-toggle] {
 }
 
 [data-bs-theme='dark'] .yaaw-dialog-content {
+  --bs-modal-bg: #1c2128;
   background-color: #1c2128;
-  color: #f1f3f5;
+  color: #e6edf3;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+[data-bs-theme='dark'] .yaaw-dialog-content .modal-title,
+[data-bs-theme='dark'] .yaaw-dialog-content .modal-body {
+  color: #e6edf3;
 }
 
 [data-bs-theme='dark'] .yaaw-dialog-content .btn-close {

@@ -67,7 +67,7 @@
     }
 
     var DIALOG_MARKUP =
-        '<div class="modal fade yaaw-modal" id="yaawConfirmModal" tabindex="-1" aria-hidden="true">' +
+        '<div class="modal yaaw-modal" id="yaawConfirmModal" tabindex="-1" aria-hidden="true">' +
         '  <div class="modal-dialog modal-dialog-centered">' +
         '    <div class="modal-content yaaw-dialog-content">' +
         '      <div class="modal-header border-0 pb-0">' +
@@ -82,7 +82,7 @@
         '    </div>' +
         '  </div>' +
         '</div>' +
-        '<div class="modal fade yaaw-modal" id="yaawPromptModal" tabindex="-1" aria-hidden="true">' +
+        '<div class="modal yaaw-modal" id="yaawPromptModal" tabindex="-1" aria-hidden="true">' +
         '  <div class="modal-dialog modal-dialog-centered">' +
         '    <div class="modal-content yaaw-dialog-content">' +
         '      <div class="modal-header border-0 pb-0">' +
@@ -114,7 +114,7 @@
 
     function showModal(modalEl) {
         if (global.bootstrap && global.bootstrap.Modal) {
-            var m = global.bootstrap.Modal.getOrCreateInstance(modalEl);
+            var m = global.bootstrap.Modal.getOrCreateInstance(modalEl, { animation: false });
             m.show();
             return m;
         }
