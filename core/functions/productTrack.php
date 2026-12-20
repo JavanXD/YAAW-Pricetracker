@@ -143,7 +143,8 @@ function yaaw_track_product(
     $response = $product;
     $response['price_pending'] = $pricePending;
     if ($pricePending) {
-        $response['info'] = 'Produkt gespeichert. Der aktuelle Preis wird beim nächsten Abgleich ermittelt (Cronjob). Prüfe APIFY_TOKEN in core/secrets.php, falls das länger dauert.';
+        $response['info'] =
+            'Produkt gespeichert. Der aktuelle Preis wird in Kürze automatisch ermittelt.';
     }
 
     return [

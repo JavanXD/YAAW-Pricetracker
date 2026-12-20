@@ -597,3 +597,27 @@ button.nav-link[data-yaaw-theme-toggle] {
   background: transparent;
   cursor: pointer;
 }
+
+.yaaw-toast-stack {
+  z-index: 2100;
+  max-width: min(100vw - 1.5rem, 28rem);
+}
+
+.yaaw-toast {
+  background: var(--yaaw-surface-raised);
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color);
+}
+
+.yaaw-toast-danger {
+  border-left: 4px solid var(--bs-danger);
+}
+
+.yaaw-toast-success {
+  border-left: 4px solid var(--bs-success);
+}
+
+.yaaw-dialog-content {
+  background: var(--yaaw-surface-raised);
+  color: var(--bs-body-color);
+}

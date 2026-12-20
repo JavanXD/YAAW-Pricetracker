@@ -101,7 +101,7 @@
         setHintVisible(true);
         if (status) {
             status.textContent = data.cached
-                ? 'Preis aus Cache (spart Apify-Aufrufe).'
+                ? 'Zuletzt bekannter Preis (aus Zwischenspeicher).'
                 : 'Aktueller Preis wurde abgerufen.';
         }
         if (currentEl) {

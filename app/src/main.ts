@@ -13,6 +13,7 @@ import {
 } from './api';
 import { clearStoredEmail, getStoredEmail, setStoredEmail } from './storage';
 import type { ApiError, YaawProduct } from './types';
+import { confirmDialog, showToast } from './ui';
 
 registerSW({ immediate: true });
 
@@ -156,20 +157,20 @@ async function renderList(): Promise<void> {
     const product_url = (form.product_url as HTMLInputElement).value.trim();
     const priceAlarm = (form.price as HTMLInputElement).value.replace(',', '.').replace(/[^0-9.]+/g, '');
     if (!product_url || !priceAlarm) {
-      alert('Produkt-URL und Wunsch-Preis eingeben.');
+      showToast('Produkt-URL und Wunschpreis eingeben.', 'error');
       return;
     }
     setLoading(true);
     try {
       const res = await addProduct(email, product_url, priceAlarm);
       if (res && typeof res === 'object' && 'error' in res) {
-        alert((res as ApiError).error);
+        showToast((res as ApiError).error, 'error');
       } else {
         form.reset();
         await loadProducts();
       }
     } catch {
-      alert('Fehler beim Speichern.');
+      showToast('Fehler beim Speichern.', 'error');
     } finally {
       setLoading(false);
     }
@@ -186,7 +187,7 @@ async function renderList(): Promise<void> {
     setLoading(true);
     try {
       if (action === 'remove') {
-        if (window.confirm('Überwachung wirklich beenden?')) {
+        if (await confirmDialog('Überwachung wirklich beenden?', { title: 'Beobachtung beenden', danger: true })) {
           await removeProduct(email, trackId);
           await loadProducts();
         }
@@ -201,7 +202,7 @@ async function renderList(): Promise<void> {
         await showChart(productId, trackId);
       }
     } catch {
-      alert('Aktion fehlgeschlagen.');
+      showToast('Aktion fehlgeschlagen.', 'error');
     } finally {
       setLoading(false);
     }

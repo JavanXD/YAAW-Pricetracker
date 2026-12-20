@@ -154,26 +154,41 @@ function refreshAccountUi() {
 }
 
 function yaawChangeEmail() {
-    var next = window.prompt('Neue E-Mail-Adresse für YAAW:', email);
-    if (!next) {
-        return;
-    }
-    if (!isValidEmailAddress(next)) {
-        alert('Bitte eine gültige E-Mail-Adresse eingeben.');
-        return;
-    }
-    yaawSession.setEmail(next);
-    email = next;
-    refreshAccountUi();
-    loadProductList();
+    yaawUi.prompt({
+        title: 'E-Mail ändern',
+        label: 'Neue E-Mail-Adresse für YAAW',
+        defaultValue: email,
+        inputType: 'email'
+    }).then(function (next) {
+        if (!next) {
+            return;
+        }
+        if (!isValidEmailAddress(next)) {
+            yaawUi.toastError('Bitte eine gültige E-Mail-Adresse eingeben.');
+            return;
+        }
+        yaawSession.setEmail(next);
+        email = next;
+        refreshAccountUi();
+        loadProductList();
+        yaawUi.toastSuccess('E-Mail-Adresse wurde aktualisiert.');
+    });
 }
 
 function yaawForgetMe() {
-    if (!window.confirm('Alle lokalen Einstellungen auf diesem Gerät löschen und zur Startseite?')) {
-        return;
-    }
-    yaawSession.clearSession();
-    window.location.href = 'index.html';
+    yaawUi.confirm({
+        title: 'Lokale Daten löschen',
+        message: 'Alle lokalen Einstellungen auf diesem Gerät löschen und zur Startseite?',
+        confirmLabel: 'Alles löschen',
+        cancelLabel: 'Abbrechen',
+        danger: true
+    }).then(function (ok) {
+        if (!ok) {
+            return;
+        }
+        yaawSession.clearSession();
+        window.location.href = 'index.html';
+    });
 }
 
 if (urlIntent) {
@@ -185,75 +200,102 @@ if (urlIntent) {
     $('html, body').animate({ scrollTop: $(document).height() }, 'slow');
 }
 
+var yaawAddProductInFlight = false;
+
 function addProduct(form, event) {
     event.preventDefault();
+    if (yaawAddProductInFlight) {
+        return false;
+    }
 
     var productLink = form.product_url.value;
     var priceAlarm = form.price.value;
+    var submitBtn = form.querySelector('button[type="submit"]');
 
     $('input[name=product_url]').removeClass('is-invalid');
     $('input[name=price]').removeClass('is-invalid');
 
     if (productLink === '') {
         $('input[name=product_url]').addClass('is-invalid');
-        alert('Produkt-URL eingeben.');
-    } else {
-        if (yaaw_price_alarm_is_invalid_client(priceAlarm)) {
-            $('input[name=price]').addClass('is-invalid');
-            alert('Ungültiger Wunschpreis.');
-            return false;
-        }
-        var payload = { product_url: productLink };
-        if (priceAlarm !== '') {
-            payload.priceAlarm = priceAlarm;
-        }
-        yaawApiPost('addProduct.php', payload)
-            .done(function (response) {
-                if (response && typeof response.error !== 'undefined') {
-                    alert(response.error);
-                    return;
-                }
-                loadProductList();
-                if (window.yaawPriceHint && typeof window.yaawPriceHint.reset === 'function') {
-                    window.yaawPriceHint.reset();
-                } else {
-                    form.product_url.value = '';
-                    form.price.value = '';
-                }
-                if (response && response.info) {
-                    alert(response.info);
-                }
-            })
-            .fail(function (xhr) {
-                var msg = 'Speichern fehlgeschlagen. Bitte Eingaben prüfen.';
-                try {
-                    var parsed = JSON.parse(xhr.responseText);
-                    if (parsed && parsed.error) {
-                        msg = parsed.error;
-                    } else if (xhr.status === 0) {
-                        msg = 'Preisquelle oder Server nicht erreichbar. Ist APIFY_TOKEN in core/secrets.php gesetzt?';
-                    }
-                } catch (e) {
-                    // keep default
-                }
-                alert(msg);
-            });
+        yaawUi.toastError('Bitte eine Amazon-Produkt-URL eingeben.');
+        return false;
     }
+    if (yaaw_price_alarm_is_invalid_client(priceAlarm)) {
+        $('input[name=price]').addClass('is-invalid');
+        yaawUi.toastError('Ungültiger Wunschpreis.');
+        return false;
+    }
+    var payload = { product_url: productLink };
+    if (priceAlarm !== '') {
+        payload.priceAlarm = priceAlarm;
+    }
+    yaawAddProductInFlight = true;
+    if (submitBtn) {
+        submitBtn.disabled = true;
+    }
+    yaawApiPost('addProduct.php', payload)
+        .done(function (response) {
+            if (response && typeof response.error !== 'undefined') {
+                yaawUi.toastError(response.error);
+                return;
+            }
+            loadProductList();
+            if (window.yaawPriceHint && typeof window.yaawPriceHint.reset === 'function') {
+                window.yaawPriceHint.reset();
+            } else {
+                form.product_url.value = '';
+                form.price.value = '';
+            }
+            if (response && response.info) {
+                yaawUi.toastInfo(response.info);
+            } else {
+                yaawUi.toastSuccess('Produkt wurde gespeichert.');
+            }
+        })
+        .fail(function (xhr) {
+            var msg = 'Speichern fehlgeschlagen. Bitte später erneut versuchen.';
+            try {
+                var parsed = JSON.parse(xhr.responseText);
+                if (parsed && parsed.error) {
+                    msg = parsed.error;
+                } else if (xhr.status === 0) {
+                    msg = 'Verbindung zum Server fehlgeschlagen. Bitte Internetverbindung prüfen.';
+                }
+            } catch (e) {
+                // keep default
+            }
+            yaawUi.toastError(msg);
+        })
+        .always(function () {
+            yaawAddProductInFlight = false;
+            if (submitBtn) {
+                submitBtn.disabled = false;
+            }
+        });
 
     return false;
 }
 
 function removeProduct(TrackID) {
-    if (!window.confirm('Möchtest du die Überwachung wirklich beenden und das Produkt aus der Liste entfernen?')) {
-        return;
-    }
-    yaawApiPost('removeProduct.php', { TrackID: TrackID })
-        .done(function () {
-            loadProductList();
-        })
-        .fail(function () {
-            console.error('error: removeProduct');
-        });
+    yaawUi.confirm({
+        title: 'Beobachtung beenden',
+        message: 'Möchtest du die Überwachung wirklich beenden und das Produkt aus der Liste entfernen?',
+        confirmLabel: 'Entfernen',
+        cancelLabel: 'Abbrechen',
+        danger: true
+    }).then(function (ok) {
+        if (!ok) {
+            return;
+        }
+        yaawApiPost('removeProduct.php', { TrackID: TrackID })
+            .done(function () {
+                loadProductList();
+                yaawUi.toastSuccess('Produkt wurde entfernt.');
+            })
+            .fail(function () {
+                yaawUi.toastError('Entfernen fehlgeschlagen. Bitte später erneut versuchen.');
+            });
+    });
 }
 
 function yaawSetEmptyProductsVisible(show) {
@@ -341,7 +383,7 @@ function renderProductListFromCache() {
 
 function savePriceAlarm(trackId, rawValue) {
     if (yaaw_price_alarm_is_invalid_client(rawValue)) {
-        alert('Ungültiger Wunschpreis.');
+        yaawUi.toastError('Ungültiger Wunschpreis.');
         return;
     }
     var payload = { TrackID: trackId };
@@ -355,7 +397,7 @@ function savePriceAlarm(trackId, rawValue) {
             loadProductList();
         })
         .fail(function () {
-            alert('Wunschpreis konnte nicht gespeichert werden.');
+            yaawUi.toastError('Wunschpreis konnte nicht gespeichert werden.');
         });
 }
 
@@ -605,7 +647,7 @@ function loadProductList() {
             renderProductListFromCache();
         })
         .fail(function () {
-            console.error('error: loadProductList');
+            yaawUi.toastError('Produktliste konnte nicht geladen werden.');
         });
 }
 
@@ -615,7 +657,7 @@ function favoriteTrack(TrackID) {
             loadProductList();
         })
         .fail(function () {
-            console.error('error: favoriteTrack');
+            yaawUi.toastError('Favorit konnte nicht gespeichert werden.');
         });
 }
 
@@ -625,7 +667,7 @@ function muteTrack(TrackID) {
             loadProductList();
         })
         .fail(function () {
-            console.error('error: muteTrack');
+            yaawUi.toastError('Benachrichtigung konnte nicht geändert werden.');
         });
 }
 
