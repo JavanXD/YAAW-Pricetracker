@@ -27,7 +27,10 @@ test('accepts amazon.com URL in add form and shows USD hint', async ({ page }) =
     return route.continue();
   });
 
-  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.addInitScript((email) => {
+    localStorage.setItem('yaaw_user_email', email);
+    localStorage.setItem('yaaw_lang', 'de');
+  }, TEST_EMAIL);
   await page.goto('/list.html');
   await page.fill('#product_url', url);
   await expect(page.locator('#yaaw-price-hint')).toBeVisible({ timeout: 8000 });

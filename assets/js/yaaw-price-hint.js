@@ -1,5 +1,5 @@
 /**
- * Debounced price quote + optional alarm slider (German UI).
+ * Debounced price quote + discount chips for target price.
  */
 (function (global) {
     function hintText(key) {
@@ -12,6 +12,7 @@
     var lastQuotedUrl = '';
     var currentPrice = 0;
     var currentCurrency = 'EUR';
+    var selectedDiscountPct = 10;
 
     function formatMoney(value, code) {
         if (global.yaawMoney && typeof global.yaawMoney.format === 'function') {
@@ -27,7 +28,15 @@
         return code;
     }
 
+    function normalizeUrlField() {
+        var input = document.getElementById('product_url');
+        if (input && global.yaawAmazonUrl && typeof global.yaawAmazonUrl.applyToInput === 'function') {
+            global.yaawAmazonUrl.applyToInput(input);
+        }
+    }
+
     function productUrlValue() {
+        normalizeUrlField();
         var input = document.getElementById('product_url');
         return input ? input.value.trim() : '';
     }
@@ -51,29 +60,38 @@
         }
     }
 
-    function updateSliderUi() {
-        var slider = document.getElementById('yaaw-alarm-slider');
-        var pctEl = document.getElementById('yaaw-alarm-pct');
-        var previewEl = document.getElementById('yaaw-alarm-preview');
-        var priceInput = document.getElementById('yaaw-alarm-price');
-        if (!slider || currentPrice <= 0) {
-            return;
+    function alarmFromDiscount(pct) {
+        if (currentPrice <= 0) {
+            return 0;
         }
-        var pct = parseInt(slider.value, 10);
-        slider.setAttribute('aria-valuenow', String(pct));
-        var alarm = Math.round(currentPrice * (pct / 100) * 100) / 100;
+        var factor = 1 - pct / 100;
+        var alarm = Math.round(currentPrice * factor * 100) / 100;
         if (currentCurrency === 'JPY') {
             alarm = Math.round(alarm);
         }
-        if (pctEl) {
-            pctEl.textContent = String(pct);
+        return alarm;
+    }
+
+    function setActiveChip(pct) {
+        selectedDiscountPct = pct;
+        document.querySelectorAll('.yaaw-discount-chip').forEach(function (btn) {
+            var chipPct = parseInt(btn.getAttribute('data-discount-pct'), 10);
+            btn.classList.toggle('active', chipPct === pct);
+            btn.setAttribute('aria-pressed', chipPct === pct ? 'true' : 'false');
+        });
+    }
+
+    function updateTargetPriceFromChip() {
+        var priceInput = document.getElementById('yaaw-alarm-price');
+        if (!priceInput || currentPrice <= 0) {
+            return;
         }
-        if (previewEl) {
-            previewEl.textContent = formatMoney(alarm, currentCurrency);
+        if (document.activeElement === priceInput) {
+            return;
         }
-        if (priceInput && document.activeElement !== priceInput) {
-            priceInput.value = currentCurrency === 'JPY' ? String(alarm) : alarm.toFixed(2);
-        }
+        var alarm = alarmFromDiscount(selectedDiscountPct);
+        priceInput.value =
+            currentCurrency === 'JPY' ? String(alarm) : alarm.toFixed(2);
     }
 
     function applyQuote(data) {
@@ -115,11 +133,8 @@
         if (groupCurrency) {
             groupCurrency.textContent = currencyGroupLabel(currentCurrency);
         }
-        var slider = document.getElementById('yaaw-alarm-slider');
-        if (slider) {
-            slider.value = '90';
-        }
-        updateSliderUi();
+        setActiveChip(10);
+        updateTargetPriceFromChip();
     }
 
     function requestQuote(url) {
@@ -136,6 +151,7 @@
     }
 
     function onUrlInput() {
+        normalizeUrlField();
         var url = productUrlValue();
         if (url === '') {
             syncHintWithUrlField();
@@ -157,16 +173,24 @@
 
     function bind() {
         var urlInput = document.getElementById('product_url');
-        var slider = document.getElementById('yaaw-alarm-slider');
         var priceInput = document.getElementById('yaaw-alarm-price');
         if (urlInput) {
             urlInput.addEventListener('input', onUrlInput);
             urlInput.addEventListener('change', onUrlInput);
+            urlInput.addEventListener('paste', function () {
+                setTimeout(onUrlInput, 0);
+            });
         }
-        if (slider) {
-            slider.addEventListener('input', updateSliderUi);
-            slider.addEventListener('change', updateSliderUi);
-        }
+        document.querySelectorAll('.yaaw-discount-chip').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var pct = parseInt(btn.getAttribute('data-discount-pct'), 10);
+                if (Number.isNaN(pct)) {
+                    return;
+                }
+                setActiveChip(pct);
+                updateTargetPriceFromChip();
+            });
+        });
         if (priceInput) {
             ['input', 'change', 'paste', 'keyup'].forEach(function (evt) {
                 priceInput.addEventListener(evt, function () {
@@ -175,6 +199,9 @@
             });
         }
         syncHintWithUrlField();
+        if (global.yaawAmazonUrl && typeof global.yaawAmazonUrl.bindPasteButtons === 'function') {
+            global.yaawAmazonUrl.bindPasteButtons();
+        }
     }
 
     global.yaawPriceHint = {
@@ -182,6 +209,7 @@
             currentPrice = 0;
             currentCurrency = 'EUR';
             lastQuotedUrl = '';
+            selectedDiscountPct = 10;
             setHintVisible(false);
             var urlInput = document.getElementById('product_url');
             var priceInput = document.getElementById('yaaw-alarm-price');
@@ -191,6 +219,7 @@
             if (priceInput) {
                 priceInput.value = '';
             }
+            setActiveChip(10);
         },
     };
 

@@ -84,8 +84,17 @@
                 <div class="row yaaw-panel-body g-2 g-md-3">
                     <div class="col-12">
                         <h1 class="yaaw-page-title" data-i18n="index.pageTitle">Amazon Preis-Tracker</h1>
-                        <p class="yaaw-page-lead-short d-md-none" data-i18n="index.leadShort">E-Mail für deine Produktliste — eintragen und loslegen.</p>
-                        <p class="yaaw-page-lead d-none d-md-block" data-i18n="index.lead">YAAW ist ein Preisbeobachter für Amazon, der dich über positive Preisveränderungen deiner Wunschprodukte informiert.</p>
+                        <section class="yaaw-quick-add mb-3" aria-labelledby="quick-add-heading">
+                            <h2 id="quick-add-heading" class="h6 text-muted mb-2" data-i18n="index.quickAddHeading">Produkt hinzufügen</h2>
+                            <p class="small text-muted mb-2" data-i18n="index.quickAddLead">Amazon-Link oder Teilen-Text einfügen — E-Mail erst beim Speichern.</p>
+                            <div class="input-group yaaw-url-group">
+                                <label class="visually-hidden" for="index_product_url" data-i18n="list.productUrlLabel">Amazon-Produkt-URL</label>
+                                <input id="index_product_url" name="product_url" type="text" inputmode="url" autocomplete="off" class="form-control" data-i18n-placeholder="list.productUrlPlaceholder" />
+                                <button type="button" class="btn btn-outline-secondary yaaw-paste-url d-none" data-yaaw-paste-url data-yaaw-paste-for="index_product_url" data-i18n="list.pasteUrl" data-i18n-aria-label="list.pasteUrlAria">Einfügen</button>
+                                <button type="button" class="btn yaaw-btn-primary" id="index-go-add" data-i18n="index.quickAddContinue">Weiter</button>
+                            </div>
+                        </section>
+                        <p class="small text-muted mb-2" data-i18n="index.loginDivider">Oder bestehende Liste mit E-Mail öffnen:</p>
                         <form action="list.html" method="post" autocomplete="on" class="yaaw-login-form mb-3" aria-labelledby="login-heading">
                             <h2 id="login-heading" class="visually-hidden" data-i18n="index.loginHeading">Anmeldung</h2>
                             <div class="form-floating yaaw-login-field">
@@ -95,20 +104,9 @@
                             <button type="submit" class="btn yaaw-btn-primary yaaw-login-submit" data-i18n="index.loginSubmit">Anmelden</button>
                             <p id="email-help" class="form-text small text-muted mb-0 yaaw-login-help" data-i18n="index.emailHelp">Wird nur lokal auf diesem Gerät gespeichert.</p>
                         </form>
-                        <section class="yaaw-share-buttons d-none d-sm-block text-center" aria-labelledby="share-heading">
-                            <h2 id="share-heading" class="h6 small text-muted mb-2" data-i18n="index.shareHeading">Teile YAAW.de</h2>
-                            <div class="d-flex flex-wrap justify-content-center gap-2">
-                            <a href="WhatsApp://send?text=https://www.yaaw.de - Benachrichtigt dich über Preisveränderungen bei deinen Wunschprodukten. Garantierte Geldersparnis!" class="btn btn-success" aria-label="Auf WhatsApp teilen" data-i18n-aria-label="index.shareWhatsapp">
-                                <i class="fa fa-whatsapp text-white" aria-hidden="true"></i>
-                            </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u=https://www.yaaw.de" class="btn btn-primary" aria-label="Auf Facebook teilen" data-yaaw-share-popup="1" data-i18n-aria-label="index.shareFacebook">
-                                <i class="fa fa-facebook-f text-white" aria-hidden="true"></i>
-                            </a>
-                            <a href="https://twitter.com/intent/tweet?url=https://www.yaaw.de" class="btn btn-info" aria-label="Auf X teilen" data-yaaw-share-popup="1" data-i18n-aria-label="index.shareTwitter">
-                                <i class="fa fa-twitter text-white" aria-hidden="true"></i>
-                            </a>
-                            </div>
-                        </section>
+                        <div class="text-center mb-3 d-none" id="yaaw-native-share-wrap">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="yaaw-native-share" data-i18n="index.shareNative" data-i18n-aria-label="index.shareNativeAria">Teilen</button>
+                        </div>
                         <hr class="my-3 my-md-4 soften">
                         <section class="yaaw-app-section" aria-labelledby="app-heading">
                         <h2 id="app-heading" class="h6 text-muted mb-2" data-i18n="index.appHeading">App</h2>
@@ -143,6 +141,7 @@
     </footer>
         <script type="text/javascript" src="assets/js/config.js"></script>
         <script type="text/javascript" src="assets/js/yaaw-session.js"></script>
+        <script type="text/javascript" src="assets/js/yaaw-amazon-url.js"></script>
         <script type="text/javascript" src="assets/js/index-page.js"></script>
     </body>
 </html>

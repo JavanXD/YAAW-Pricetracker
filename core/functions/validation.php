@@ -153,9 +153,25 @@ function yaaw_host_matches_amazon(string $host): bool
  *
  * @return string|null Canonical https URL or null when rejected
  */
+/**
+ * Pull the first https URL from mobile share text, or return trimmed input.
+ */
+function yaaw_normalize_user_product_url(string $raw): string
+{
+    $raw = trim($raw);
+    if ($raw === '') {
+        return '';
+    }
+    if (preg_match('#https?://[^\s<>"\']+#i', $raw, $matches) === 1) {
+        return rtrim($matches[0], '.,;:!?)}\]\'"');
+    }
+
+    return $raw;
+}
+
 function yaaw_validate_amazon_product_url(string $url): ?string
 {
-    $url = trim($url);
+    $url = yaaw_normalize_user_product_url($url);
     if ($url === '' || strlen($url) > 2048) {
         return null;
     }

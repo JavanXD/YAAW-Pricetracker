@@ -37,12 +37,28 @@ export async function fetchProductList(email: string): Promise<YaawProduct[] | A
   return postJson<YaawProduct[] | ApiError>('getProductList.php', { email });
 }
 
+export async function suggestProductPrice(
+  product_url: string,
+): Promise<{
+  ok: boolean;
+  current_price?: string;
+  currency?: string;
+  cached?: boolean;
+  code?: string;
+}> {
+  return postJson('suggestProductPrice.php', { product_url });
+}
+
 export async function addProduct(
   email: string,
   product_url: string,
-  priceAlarm: string,
+  priceAlarm?: string,
 ): Promise<Record<string, unknown> | ApiError> {
-  return postJson('addProduct.php', { email, product_url, priceAlarm });
+  const payload: Record<string, unknown> = { email, product_url };
+  if (priceAlarm && priceAlarm.trim() !== '') {
+    payload.priceAlarm = priceAlarm;
+  }
+  return postJson('addProduct.php', payload);
 }
 
 export async function removeProduct(email: string, TrackID: number): Promise<void> {
@@ -72,14 +88,4 @@ export async function fetchPriceHistory(
   return postJson('getProductPrices.php', { email, ProductID });
 }
 
-export function extractAmazonUrl(sharedText: string): string | null {
-  const match = sharedText.match(/https?:\/\/[^\s]+amazon\.[^\s]+/i);
-  if (match) {
-    return match[0];
-  }
-  const httpTail = sharedText.split('http').slice(1)[0];
-  if (httpTail) {
-    return `http${httpTail.split(/\s/)[0]}`;
-  }
-  return null;
-}
+export { extractAmazonUrl, applyAmazonUrlToInput } from './extractAmazonUrl';

@@ -25,6 +25,7 @@ const isBenignConsoleError = (text: string): boolean =>
   );
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('yaaw_lang', 'de'));
   page.on('console', (msg) => {
     if (msg.type() === 'error' && !isBenignConsoleError(msg.text())) {
       throw new Error(`Console error: ${msg.text()}`);

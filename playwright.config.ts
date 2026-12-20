@@ -8,6 +8,7 @@ export default defineConfig({
     '**/layout-screenshots.spec.ts',
     '**/mobile-first-screenshots.spec.ts',
     '**/ux-screenshots-v2.spec.ts',
+    '**/ux-verification-screenshots.spec.ts',
   ],
   timeout: 60_000,
   use: {

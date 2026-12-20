@@ -27,7 +27,8 @@ $region = 'de';
 $ASIN = null;
 
 if ($productUrl && !$asinParam) {
-    $validatedUrl = yaaw_validate_amazon_product_url(is_string($productUrl) ? $productUrl : '');
+    $productUrl = is_string($productUrl) ? yaaw_normalize_user_product_url($productUrl) : '';
+    $validatedUrl = yaaw_validate_amazon_product_url($productUrl);
     if ($validatedUrl === null) {
         yaaw_api_json_error('invalid_asin');
     }

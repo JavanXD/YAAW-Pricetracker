@@ -35,6 +35,7 @@ test.describe('CSS popups (toast + confirm)', () => {
   test('mobile light: error toast on empty submit', async ({ page }) => {
     await page.addInitScript((email) => {
       localStorage.setItem('yaaw_user_email', email);
+      localStorage.setItem('yaaw_lang', 'de');
       localStorage.setItem('yaaw_theme', 'light');
     }, TEST_EMAIL);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -52,6 +53,7 @@ test.describe('CSS popups (toast + confirm)', () => {
   test('mobile dark: error toast on empty submit', async ({ page }) => {
     await page.addInitScript((email) => {
       localStorage.setItem('yaaw_user_email', email);
+      localStorage.setItem('yaaw_lang', 'de');
       localStorage.setItem('yaaw_theme', 'dark');
     }, TEST_EMAIL);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -67,6 +69,7 @@ test.describe('CSS popups (toast + confirm)', () => {
   test('mobile dark: confirm modal for remove', async ({ page }) => {
     await page.addInitScript((email) => {
       localStorage.setItem('yaaw_user_email', email);
+      localStorage.setItem('yaaw_lang', 'de');
       localStorage.setItem('yaaw_theme', 'dark');
     }, TEST_EMAIL);
     await page.setViewportSize({ width: 390, height: 844 });

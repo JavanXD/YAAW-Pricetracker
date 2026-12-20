@@ -48,7 +48,10 @@ test('list UI and API mocks contain no internal provider names', async ({ page }
     return route.continue();
   });
 
-  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.addInitScript((email) => {
+    localStorage.setItem('yaaw_user_email', email);
+    localStorage.setItem('yaaw_lang', 'de');
+  }, TEST_EMAIL);
   await page.goto('/list.html');
   const bodyText = (await page.locator('body').innerText()).toLowerCase();
   expect(bodyText).not.toContain('apify');

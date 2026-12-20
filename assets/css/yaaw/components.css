@@ -345,6 +345,16 @@
   color: var(--bs-body-color);
 }
 
+.yaaw-discount-chips .yaaw-discount-chip.active {
+  background: var(--yaaw-brand);
+  border-color: var(--yaaw-brand);
+  color: #1d1e1f;
+}
+
+.yaaw-paste-url {
+  min-width: var(--yaaw-tap-min);
+}
+
 .yaaw-share-buttons .btn {
   min-width: var(--yaaw-tap-min);
   min-height: var(--yaaw-tap-min);

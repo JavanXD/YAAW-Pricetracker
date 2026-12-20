@@ -27,7 +27,7 @@ test('price hint stays hidden until URL is entered', async ({ page }) => {
   await expect(page.locator('#yaaw-price-hint')).toHaveClass(/d-none/);
 });
 
-test('paste URL shows slider and saves without manual alarm price', async ({ page }) => {
+test('paste URL shows chips and saves without manual alarm price', async ({ page }) => {
   const list: unknown[] = [];
   await page.route('**/core/control/**', async (route) => {
     const url = route.request().url();
@@ -82,12 +82,13 @@ test('paste URL shows slider and saves without manual alarm price', async ({ pag
   await page.fill('#product_url', SAMPLE_URL);
   await expect(page.locator('#yaaw-price-hint')).toBeVisible({ timeout: 8000 });
   await expect(page.locator('#yaaw-current-price')).toContainText('100');
+  await expect(page.locator('.yaaw-discount-chip.active')).toHaveAttribute('data-discount-pct', '10');
   await page.locator('#yaaw-alarm-price').fill('');
   await page.locator('form button[type="submit"]').click();
   await expect(page.locator('#accordion')).toContainText('Hinweis-Produkt', { timeout: 10_000 });
 });
 
-test('slider adjusts preview and keyboard updates range', async ({ page }) => {
+test('discount chips adjust target price', async ({ page }) => {
   await page.route('**/core/control/getProductList.php', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
@@ -107,13 +108,9 @@ test('slider adjusts preview and keyboard updates range', async ({ page }) => {
   await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
   await page.goto('/list.html');
   await page.fill('#product_url', SAMPLE_URL);
-  await expect(page.locator('#yaaw-alarm-slider')).toBeVisible({ timeout: 8000 });
-  const slider = page.locator('#yaaw-alarm-slider');
-  await slider.focus();
-  await expect(slider).toBeFocused();
-  await slider.fill('50');
-  await expect(page.locator('#yaaw-alarm-pct')).toHaveText('50');
-  await expect(page.locator('#yaaw-alarm-preview')).toContainText('25');
+  await expect(page.locator('.yaaw-discount-chip')).toHaveCount(3, { timeout: 8000 });
+  await page.locator('.yaaw-discount-chip[data-discount-pct="20"]').click();
+  await expect(page.locator('#yaaw-alarm-price')).toHaveValue('40.00');
 });
 
 test('save works when price lookup fails', async ({ page }) => {
@@ -138,7 +135,10 @@ test('save works when price lookup fails', async ({ page }) => {
       body: JSON.stringify({ title: 'Ohne Preis', price_pending: true }),
     });
   });
-  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.addInitScript((email) => {
+    localStorage.setItem('yaaw_user_email', email);
+    localStorage.setItem('yaaw_lang', 'de');
+  }, TEST_EMAIL);
   await page.goto('/list.html');
   await page.fill('#product_url', SAMPLE_URL);
   await expect(page.locator('#yaaw-price-hint-status')).toContainText('ohne Wunschpreis', { timeout: 8000 });

@@ -25,6 +25,7 @@ test('index.html login flow stores email and opens list', async ({ page }) => {
       body: JSON.stringify([]),
     });
   });
+  await page.addInitScript(() => localStorage.setItem('yaaw_lang', 'de'));
   await page.goto('/index.html');
   await expect(page.locator('h1')).toContainText('Preis-Tracker');
   await page.fill('#email', TEST_EMAIL);

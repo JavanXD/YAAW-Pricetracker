@@ -63,7 +63,10 @@ test('list page loads self-hosted chart module only', async ({ page }) => {
     return route.continue();
   });
 
-  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.addInitScript((email) => {
+    localStorage.setItem('yaaw_user_email', email);
+    localStorage.setItem('yaaw_lang', 'de');
+  }, TEST_EMAIL);
   await page.goto('/list.html');
 
   await expect(page.locator('#accordion .yaaw-product-card')).toContainText('EUR Zweipunkt');
@@ -97,7 +100,10 @@ test('detail chart renders SVG with range controls', async ({ page }) => {
     });
   });
 
-  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.addInitScript((email) => {
+    localStorage.setItem('yaaw_user_email', email);
+    localStorage.setItem('yaaw_lang', 'de');
+  }, TEST_EMAIL);
   await page.goto('/list.html');
   await expect(page.locator('#accordion .yaaw-product-card')).toBeVisible();
   await page.locator('a[href="#collapse_12"]').click();
@@ -112,7 +118,10 @@ test('dark mode toggle sets data-bs-theme', async ({ page }) => {
   await page.route('**/core/control/getProductList.php', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
-  await page.addInitScript((email) => localStorage.setItem('yaaw_user_email', email), TEST_EMAIL);
+  await page.addInitScript((email) => {
+    localStorage.setItem('yaaw_user_email', email);
+    localStorage.setItem('yaaw_lang', 'de');
+  }, TEST_EMAIL);
   await page.goto('/list.html');
   await page.locator('[data-yaaw-theme-toggle]').first().click();
   await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
@@ -170,6 +179,7 @@ test('visual: sparse EUR + rich USD charts (light, dark, mobile)', async ({ page
 
   await page.addInitScript((email) => {
     localStorage.setItem('yaaw_user_email', email);
+    localStorage.setItem('yaaw_lang', 'de');
     localStorage.setItem('yaaw_theme', 'light');
   }, TEST_EMAIL);
 

@@ -29,6 +29,7 @@ final class ClientFacingLeakTest extends TestCase
             [
                 'assets/js/app.js',
                 'assets/js/yaaw-price-hint.js',
+                'assets/js/yaaw-amazon-url.js',
                 'assets/js/yaaw-ui.js',
                 'list.html',
                 'index.html',

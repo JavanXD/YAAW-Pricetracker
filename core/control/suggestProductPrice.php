@@ -31,6 +31,7 @@ if (!is_string($productUrl) || trim($productUrl) === '') {
     exit;
 }
 
+$productUrl = yaaw_normalize_user_product_url($productUrl);
 $validatedUrl = yaaw_validate_amazon_product_url($productUrl);
 if ($validatedUrl === null) {
     echo json_encode([

@@ -4,6 +4,7 @@
 var yaawSession = (function () {
     var EMAIL_KEY = 'yaaw_user_email';
     var PREFS_KEY = 'yaaw_user_prefs';
+    var PENDING_URL_KEY = 'yaaw_pending_product_url';
 
     function getEmail() {
         try {
@@ -85,7 +86,27 @@ var yaawSession = (function () {
             history.replaceState(null, document.title, url.pathname + (url.search || '') + (remaining ? '#' + remaining : ''));
         }
 
+        if (productUrl === '') {
+            try {
+                var storedPending = sessionStorage.getItem(PENDING_URL_KEY);
+                if (storedPending) {
+                    productUrl = storedPending;
+                    sessionStorage.removeItem(PENDING_URL_KEY);
+                }
+            } catch (e) {}
+        }
+
         return {email: getEmail(), productUrl: productUrl, pending: pending};
+    }
+
+    function setPendingProductUrl(url) {
+        try {
+            if (url) {
+                sessionStorage.setItem(PENDING_URL_KEY, url);
+            } else {
+                sessionStorage.removeItem(PENDING_URL_KEY);
+            }
+        } catch (e) {}
     }
 
     return {
@@ -94,6 +115,7 @@ var yaawSession = (function () {
         clearSession: clearSession,
         getPrefs: getPrefs,
         setPrefs: setPrefs,
-        bootstrapFromUrl: bootstrapFromUrl
+        bootstrapFromUrl: bootstrapFromUrl,
+        setPendingProductUrl: setPendingProductUrl
     };
 })();
