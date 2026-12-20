@@ -11,7 +11,7 @@
         }
         toastStack = document.createElement('div');
         toastStack.className =
-            'toast-container position-fixed bottom-0 start-50 translate-middle-x p-3 yaaw-toast-stack';
+            'toast-container position-fixed top-0 start-50 translate-middle-x p-3 yaaw-toast-stack';
         toastStack.setAttribute('aria-live', 'polite');
         toastStack.setAttribute('aria-atomic', 'true');
         document.body.appendChild(toastStack);
@@ -50,7 +50,10 @@
         stack.appendChild(el);
 
         if (global.bootstrap && global.bootstrap.Toast) {
-            var instance = global.bootstrap.Toast.getOrCreateInstance(el, { delay: 6500 });
+            var instance = global.bootstrap.Toast.getOrCreateInstance(el, {
+                delay: 6500,
+                animation: true,
+            });
             el.addEventListener('hidden.bs.toast', function () {
                 el.remove();
             });
@@ -63,47 +66,49 @@
         }
     }
 
+    var DIALOG_MARKUP =
+        '<div class="modal fade yaaw-modal" id="yaawConfirmModal" tabindex="-1" aria-hidden="true">' +
+        '  <div class="modal-dialog modal-dialog-centered">' +
+        '    <div class="modal-content yaaw-dialog-content">' +
+        '      <div class="modal-header border-0 pb-0">' +
+        '        <h2 class="modal-title h5" id="yaawConfirmTitle">Bestätigen</h2>' +
+        '        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>' +
+        '      </div>' +
+        '      <div class="modal-body pt-2" id="yaawConfirmBody"></div>' +
+        '      <div class="modal-footer border-0 pt-0">' +
+        '        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="yaawConfirmCancel">Abbrechen</button>' +
+        '        <button type="button" class="btn yaaw-btn-primary" id="yaawConfirmOk">OK</button>' +
+        '      </div>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>' +
+        '<div class="modal fade yaaw-modal" id="yaawPromptModal" tabindex="-1" aria-hidden="true">' +
+        '  <div class="modal-dialog modal-dialog-centered">' +
+        '    <div class="modal-content yaaw-dialog-content">' +
+        '      <div class="modal-header border-0 pb-0">' +
+        '        <h2 class="modal-title h5" id="yaawPromptTitle">Eingabe</h2>' +
+        '        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>' +
+        '      </div>' +
+        '      <div class="modal-body pt-2">' +
+        '        <label class="form-label" for="yaawPromptInput" id="yaawPromptLabel"></label>' +
+        '        <input type="text" class="form-control" id="yaawPromptInput" autocomplete="off" />' +
+        '      </div>' +
+        '      <div class="modal-footer border-0 pt-0">' +
+        '        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Abbrechen</button>' +
+        '        <button type="button" class="btn yaaw-btn-primary" id="yaawPromptOk">Speichern</button>' +
+        '      </div>' +
+        '    </div>' +
+        '  </div>' +
+        '</div>';
+
     function ensureDialogRoot() {
         if (dialogRoot) {
             return dialogRoot;
         }
-        dialogRoot = document.createElement('div');
-        dialogRoot.id = 'yaaw-dialog-root';
-        dialogRoot.innerHTML =
-            '<div class="modal fade" id="yaawConfirmModal" tabindex="-1" aria-hidden="true">' +
-            '  <div class="modal-dialog modal-dialog-centered">' +
-            '    <div class="modal-content yaaw-dialog-content">' +
-            '      <div class="modal-header border-0 pb-0">' +
-            '        <h2 class="modal-title h5" id="yaawConfirmTitle">Bestätigen</h2>' +
-            '        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>' +
-            '      </div>' +
-            '      <div class="modal-body pt-2" id="yaawConfirmBody"></div>' +
-            '      <div class="modal-footer border-0 pt-0">' +
-            '        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="yaawConfirmCancel">Abbrechen</button>' +
-            '        <button type="button" class="btn yaaw-btn-primary" id="yaawConfirmOk">OK</button>' +
-            '      </div>' +
-            '    </div>' +
-            '  </div>' +
-            '</div>' +
-            '<div class="modal fade" id="yaawPromptModal" tabindex="-1" aria-hidden="true">' +
-            '  <div class="modal-dialog modal-dialog-centered">' +
-            '    <div class="modal-content yaaw-dialog-content">' +
-            '      <div class="modal-header border-0 pb-0">' +
-            '        <h2 class="modal-title h5" id="yaawPromptTitle">Eingabe</h2>' +
-            '        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button>' +
-            '      </div>' +
-            '      <div class="modal-body pt-2">' +
-            '        <label class="form-label" for="yaawPromptInput" id="yaawPromptLabel"></label>' +
-            '        <input type="text" class="form-control" id="yaawPromptInput" autocomplete="off" />' +
-            '      </div>' +
-            '      <div class="modal-footer border-0 pt-0">' +
-            '        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Abbrechen</button>' +
-            '        <button type="button" class="btn yaaw-btn-primary" id="yaawPromptOk">Speichern</button>' +
-            '      </div>' +
-            '    </div>' +
-            '  </div>' +
-            '</div>';
-        document.body.appendChild(dialogRoot);
+        if (!document.getElementById('yaawConfirmModal')) {
+            document.body.insertAdjacentHTML('beforeend', DIALOG_MARKUP);
+        }
+        dialogRoot = document.body;
         return dialogRoot;
     }
 

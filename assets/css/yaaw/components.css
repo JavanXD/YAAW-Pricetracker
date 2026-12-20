@@ -601,12 +601,44 @@ button.nav-link[data-yaaw-theme-toggle] {
 .yaaw-toast-stack {
   z-index: 2100;
   max-width: min(100vw - 1.5rem, 28rem);
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px)) !important;
+  pointer-events: none;
+}
+
+.yaaw-toast-stack .toast {
+  pointer-events: auto;
 }
 
 .yaaw-toast {
-  background: var(--yaaw-surface-raised);
-  color: var(--bs-body-color);
-  border: 1px solid var(--bs-border-color);
+  --bs-toast-bg: #ffffff;
+  --bs-toast-color: #1d1e1f;
+  background-color: #ffffff;
+  color: #1d1e1f;
+  opacity: 1;
+  border: 1px solid var(--yaaw-border-subtle);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+.yaaw-toast.showing,
+.yaaw-toast.show {
+  opacity: 1;
+}
+
+[data-bs-theme='dark'] .yaaw-toast {
+  --bs-toast-bg: #1c2128;
+  --bs-toast-color: #f1f3f5;
+  background-color: #1c2128;
+  color: #f1f3f5;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+}
+
+.yaaw-toast .btn-close {
+  filter: none;
+  opacity: 0.85;
+}
+
+[data-bs-theme='dark'] .yaaw-toast .btn-close {
+  filter: invert(1) grayscale(100%);
 }
 
 .yaaw-toast-danger {
@@ -617,7 +649,35 @@ button.nav-link[data-yaaw-theme-toggle] {
   border-left: 4px solid var(--bs-success);
 }
 
+.yaaw-modal.modal {
+  z-index: 1060;
+}
+
+.yaaw-modal.show .modal-dialog {
+  opacity: 1;
+}
+
 .yaaw-dialog-content {
-  background: var(--yaaw-surface-raised);
-  color: var(--bs-body-color);
+  background-color: #ffffff;
+  color: #1d1e1f;
+  opacity: 1;
+  border: 1px solid var(--yaaw-border-subtle);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+}
+
+.yaaw-dialog-content .modal-header,
+.yaaw-dialog-content .modal-body,
+.yaaw-dialog-content .modal-footer {
+  background-color: transparent;
+  opacity: 1;
+}
+
+[data-bs-theme='dark'] .yaaw-dialog-content {
+  background-color: #1c2128;
+  color: #f1f3f5;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+[data-bs-theme='dark'] .yaaw-dialog-content .btn-close {
+  filter: invert(1) grayscale(100%);
 }

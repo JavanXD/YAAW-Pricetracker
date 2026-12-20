@@ -39,10 +39,29 @@ test.describe('CSS popups (toast + confirm)', () => {
     }, TEST_EMAIL);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/list.html');
+    await page.locator('form.yaaw-add-form').scrollIntoViewIfNeeded();
     await page.locator('form.yaaw-add-form button[type="submit"]').click();
-    await expect(page.locator('.yaaw-toast')).toBeVisible();
-    await expect(page.locator('.yaaw-toast')).toContainText('Amazon-Produkt-URL');
-    await page.screenshot({ path: `${ARTIFACT}/mobile-light-toast.png`, fullPage: true });
+    const toast = page.locator('.yaaw-toast.show');
+    await expect(toast).toBeVisible();
+    await expect(toast).toContainText('Amazon-Produkt-URL');
+    const toastOpacity = await toast.evaluate((el) => getComputedStyle(el).opacity);
+    expect(parseFloat(toastOpacity)).toBeGreaterThan(0.95);
+    await page.screenshot({ path: `${ARTIFACT}/mobile-light-toast.png`, fullPage: false });
+  });
+
+  test('mobile dark: error toast on empty submit', async ({ page }) => {
+    await page.addInitScript((email) => {
+      localStorage.setItem('yaaw_user_email', email);
+      localStorage.setItem('yaaw_theme', 'dark');
+    }, TEST_EMAIL);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/list.html');
+    await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
+    await page.locator('form.yaaw-add-form').scrollIntoViewIfNeeded();
+    await page.locator('form.yaaw-add-form button[type="submit"]').click();
+    const toast = page.locator('.yaaw-toast.show');
+    await expect(toast).toBeVisible();
+    await page.screenshot({ path: `${ARTIFACT}/mobile-dark-toast.png`, fullPage: false });
   });
 
   test('mobile dark: confirm modal for remove', async ({ page }) => {
@@ -54,9 +73,14 @@ test.describe('CSS popups (toast + confirm)', () => {
     await page.goto('/list.html');
     await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark');
     await page.locator('[data-yaaw-action="remove"]').first().click();
-    await expect(page.locator('#yaawConfirmModal')).toBeVisible();
+    const modal = page.locator('#yaawConfirmModal.show');
+    await expect(modal).toBeVisible();
     await expect(page.locator('#yaawConfirmBody')).toContainText('wirklich beenden');
-    await page.screenshot({ path: `${ARTIFACT}/mobile-dark-confirm-modal.png`, fullPage: true });
+    const dialogBg = await page
+      .locator('#yaawConfirmModal .yaaw-dialog-content')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(dialogBg).toMatch(/rgb\(28, 33, 40\)|#1c2128/i);
+    await page.screenshot({ path: `${ARTIFACT}/mobile-dark-confirm-modal.png`, fullPage: false });
     await page.locator('#yaawConfirmCancel').click();
     await expect(page.locator('#yaawConfirmModal')).not.toBeVisible();
   });
