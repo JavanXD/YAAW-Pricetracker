@@ -13,6 +13,34 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test.describe('auto-detection from browser locale', () => {
+  test.describe('de-DE', () => {
+    test.use({ locale: 'de-DE' });
+
+    test('loads German UI when no saved language', async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.removeItem('yaaw_lang');
+      });
+      await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      await expect(page.locator('h1.yaaw-page-title')).toHaveText('Amazon Preis-Tracker');
+    });
+  });
+
+  test.describe('en-US', () => {
+    test.use({ locale: 'en-US' });
+
+    test('loads English UI when no saved language', async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.removeItem('yaaw_lang');
+      });
+      await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.locator('h1.yaaw-page-title')).toHaveText('Amazon price tracker');
+    });
+  });
+});
+
 test('defaults to German UI on list when lang stored as de', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('yaaw_lang', 'de');
