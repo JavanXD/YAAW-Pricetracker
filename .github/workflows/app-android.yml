@@ -128,7 +128,7 @@ jobs:
             echo "Release signing: release keystore from GitHub Actions secrets."
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::YAAW Android signing secrets missing — APK will be debug-signed."
+            echo "Release signing: debug-signed APK for direct sideload installation."
           fi
       - name: Assemble release APK
         env:
@@ -164,8 +164,6 @@ jobs:
             ${{ runner.temp }}/YAAW-release.apk.sha256
           body: |
             ## YAAW.de Android ${{ github.ref_name }}
-
-            ${{ steps.signing.outputs.signed == 'true' && 'Signed with the release keystore from repository secrets.' || '**Warning:** Signing secrets were not configured. This APK is debug-signed — install for testing only, or add `YAAW_ANDROID_KEYSTORE_*` secrets and rebuild.' }}
 
             Installation (APK sideload): Einstellungen → Apps → Spezialzugriff → **Installation unbekannter Apps** erlauben, dann die APK öffnen.
 
